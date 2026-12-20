@@ -22,7 +22,7 @@ rem Qo'shiq butun video davomida chalinadi.
 rem MUSIQA_NAQAROT - qo'shiq faylida "We are the champions" deb boshlanadigan joy
 rem (daqiqa:soniya). 3-video boshlanganda aynan shu joy chalinadi.
 set "MUSIQA=musiqa.mp3"
-set "MUSIQA_NAQAROT=01:00"
+set "MUSIQA_NAQAROT=00:34"
 rem Musiqa balandligi (1 = asl), videolarning asl ovozi (0 = o'chiriladi)
 set "MUSIQA_BALAND=0.8"
 set "ASL_OVOZ=0.3"
