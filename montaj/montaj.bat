@@ -29,7 +29,9 @@ rem Musiqa balandligi (1 = asl), videolarning asl ovozi (0 = o'chiriladi)
 set "MUSIQA_BALAND=0.8"
 set "ASL_OVOZ=0.3"
 
-rem Oxiridagi har bir rasm necha soniya turadi
+rem Oxirida papkadagi BARCHA rasmlar (jpg, png...) nomi bo'yicha tartibda chiqadi.
+rem Rasm ustiga yozuv: rasm bilan bir xil nomli .txt fayl (masalan IMG_1.txt)
+rem Har bir rasm necha soniya turadi
 set "RASM_SONIYA=4"
 
 rem Yakuniy yozuv (yakun.png) necha soniya turadi - videoning eng oxirida
@@ -77,7 +79,9 @@ echo file 'seg03.mp4'>>tmp\keyin.txt
 
 echo [4/6] Rasmlar va yozuvlar qo'shilmoqda...
 set N=0
-for %%f in (rasm*.jpg rasm*.jpeg rasm*.png) do call :rasm "%%f" || goto :xato
+for %%f in (*.jpg *.jpeg *.png *.webp *.bmp) do if /i not "%%~nxf"=="%YAKUN%" call :rasm "%%f" || goto :xato
+if %N% EQU 0 echo DIQQAT: papkada rasm topilmadi.
+echo Rasmlar soni: %N%
 if not exist "%YAKUN%" goto :yakunsiz
 set /a YST=YAKUN_SONIYA-1
 %FF% -loop 1 -t %YAKUN_SONIYA% -i "%YAKUN%" -f lavfi -t %YAKUN_SONIYA% -i anullsrc=r=48000:cl=stereo -vf "%VF%,fade=t=in:d=1,fade=t=out:st=%YST%:d=1" %ENC% -shortest tmp\yakun.mp4 || goto :xato
