@@ -7,10 +7,11 @@ rem ================== SOZLAMALAR (shu yerni o'zgartiring) ==================
 rem 1-video: boshida to'liq qo'yiladi
 set "VIDEO1=1.mp4"
 
+rem 2-video: hozir qo'shilmaydi (V2_SONI=0). Qo'shish uchun V2_SONI=5 qiling
 rem 2-video: butun video emas, qisqa bo'laklar olinadi
 rem (video bo'ylab teng tarqalgan V2_SONI ta bo'lak, har biri V2_UZUNLIK soniya)
 set "VIDEO2=2.mp4"
-set "V2_SONI=5"
+set "V2_SONI=0"
 set "V2_UZUNLIK=3"
 
 rem 3-video: kubok topshirish. V3_OXIR bo'sh bo'lsa, video oxirigacha
@@ -61,9 +62,11 @@ echo [1/6] 1-video tayyorlanmoqda...
 echo file 'seg01.mp4'>>tmp\oldi.txt
 
 echo [2/6] 2-videodan bo'laklar olinmoqda...
+if %V2_SONI% EQU 0 goto :v2siz
 call :davom "%VIDEO2%" D2
 set /a QADAM=D2/(V2_SONI+1)/1000
 for /L %%i in (1,1,%V2_SONI%) do call :bolak %%i || goto :xato
+:v2siz
 
 echo [3/6] 3-videodan kubok qismi kesilmoqda...
 set "TO3="
