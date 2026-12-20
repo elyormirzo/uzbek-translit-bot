@@ -19,7 +19,8 @@ set "VIDEO3=3.mp4"
 set "V3_BOSH=00:00:15"
 set "V3_OXIR="
 
-rem Qo'shiq butun video davomida chalinadi.
+rem Qo'shiq butun video davomida chalinadi. musiqa.mp3 bo'lmasa, papkadagi
+rem birinchi audio fayl (mp3, m4a, wav, aac, ogg, wma) olinadi.
 rem MUSIQA_NAQAROT - qo'shiq faylida "We are the champions" deb boshlanadigan joy
 rem (daqiqa:soniya). 3-video boshlanganda aynan shu joy chalinadi.
 set "MUSIQA=musiqa.mp3"
@@ -89,10 +90,16 @@ echo file 'oldi.mp4'>tmp\hammasi.txt
 type tmp\keyin.txt>>tmp\hammasi.txt
 %FF% -f concat -safe 0 -i tmp\hammasi.txt -c copy tmp\joined.mp4 || goto :xato
 
-if not exist "%MUSIQA%" (
-  copy /y tmp\joined.mp4 "%NATIJA%" >nul
-  goto :tayyor
-)
+if exist "%MUSIQA%" goto :musiqabor
+set "MUSIQA="
+for %%m in (*.mp3 *.m4a *.wav *.aac *.ogg *.wma) do if not defined MUSIQA set "MUSIQA=%%m"
+if defined MUSIQA goto :musiqabor
+echo.
+echo DIQQAT: papkada qo'shiq fayli (mp3, m4a, wav...) topilmadi. Video qo'shiqsiz chiqadi.
+copy /y tmp\joined.mp4 "%NATIJA%" >nul
+goto :tayyor
+:musiqabor
+echo Qo'shiq: %MUSIQA%
 
 echo [6/6] Qo'shiq qo'yilmoqda...
 rem P = 3-video boshlanadigan vaqt, C = naqarot vaqti, L = qo'shiq uzunligi (ms)
