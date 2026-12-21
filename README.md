@@ -10,3 +10,6 @@ Lotin ↔ Kirill ↔ Yangi lotin (Ğ, Ö, Ş, Ç) — matn, TXT, DOCX, PDF.
 Docker: `docker build -t uzbot . && docker run -e BOT_TOKEN=... uzbot`
 
 PDF uchun DejaVu Sans shrifti kerak (`fonts-dejavu-core`), yo‘li `PDF_FONT` bilan o‘zgartiriladi.
+
+## Testlar
+`python -m unittest discover tests`

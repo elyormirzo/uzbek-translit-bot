@@ -19,7 +19,6 @@ TUTUQ = "ʼ"  # tutuq belgisi (U+02BC)
 APOSTROPHES = "ʻʼ'`‘’´"
 
 CYR_VOWELS = set("аеёиоуўэюяАЕЁИОУЎЭЮЯ")
-LAT_VOWELS = set("aeiouAEIOUöÖ")
 
 
 def _case(src: str, out: str, upper_ctx: bool) -> str:
@@ -116,8 +115,13 @@ def lat_to_cyr(text: str) -> str:
             continue
         # tutuq belgisi
         if ch == TUTUQ:
-            # s'h -> сҳ (Isʼhoq)
-            out.append("ъ" if prev in LAT_VOWELS else "")
+            if prev.lower() == "s" and nxt.lower() == "h":
+                # sʼh -> сҳ (Isʼhoq): belgi faqat sh birikmasidan ajratadi
+                out.append("")
+            else:
+                # maʼno -> маъно, masʼul -> масъул, sanʼat -> санъат
+                upper = prev.isupper() and (not nxt.isalpha() or nxt.isupper())
+                out.append("Ъ" if upper else "ъ")
             i += 1
             continue
         # ikki harfli birikmalar
