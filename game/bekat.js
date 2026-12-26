@@ -8,7 +8,7 @@ const WHO = ['Buvi', 'Talaba', 'Novvoy', 'Otaxon']
 let X = ROADX, HALF = 7, FL = .92, SIDE = .15, C = CARS.tram
 
 // ---------------------------------------------------------------- Yo'nalishlar. Gap: [kim, matn, 'bell' = signal so'raydi]
-const UND = { sub: 'Yer osti', max: 19, bell: 'Signal', metro: true, car: 'yumaloq', far: 'yumaloq', env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#ffe3bd', dir: [.2, 1, .25], si: .9, amb: 1.25, fog: '#1d1712', cl: 0, ex: 1.05 }, chunk: () => 'metro' }
+const UND = { sub: 'Yer osti', max: 19, bell: 'Signal', metro: true, car: 'yumaloq', far: 'yumaloq', env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#fff1de', dir: [.2, 1, .25], si: .9, amb: 1.12, fog: '#1d1712', cl: 0, ex: .95 }, chunk: () => 'metro' }
 const TALK = [[1, 'Yozda bu yer eng salqin joy. Bir bekat ortiq yuraman.'], [0, 'Bitta jetonim bor, hali ham saqlayman. Omad keltiradi.'], [3, 'Birinchi marta tushganimda saroymi deb o‘ylaganman.'], [2, 'Vagon eshigidagi yozuvni hamma yoddan biladi.'], [1, 'Tunnelda bir signal bering, aks sadosini eshitamiz!', 1], [3, 'Uchrashuv doim o‘rtadagi ustun yonida bo‘lardi.'], [2, 'Ikki bekat uxlab olaman, uyg‘otib yuboring.']]
 const ROUTES = {
   tram: {
@@ -29,7 +29,7 @@ const ROUTES = {
     lines: [...TALK, [2, 'Vokzalga ulgursam bo‘ldi, Samarqand poyezdi kutmaydi.'], [0, 'Do‘stlikni ilgari Chkalov derdik. Zavoddan shu yerda tushardik.'], [3, 'Toshkent bekatidagi ko‘k pannolarga har safar to‘xtab qarayman.']], end: 'Do‘stlik. Billur ravoqlar yonib turibdi, oxirgi vagon bo‘shadi.' },
   qizil: { ...UND, car: 'chilonzor', name: 'Chilonzor yo‘li', stops: ['Paxtakor', 'Mustaqillik maydoni', 'Amir Temur xiyoboni', 'Hamid Olimjon', 'Pushkin', 'Buyuk ipak yo‘li'],
     lines: [...TALK, [2, 'Mustaqillikdagi qandillarga qarab bekatimni o‘tkazib yuborganman.'], [1, 'Xiyobonda chinorlar soyasida nabiram bilan uchrashamiz.']], end: 'Buyuk ipak yo‘li, oxirgi bekat. Eshiklar yopiladi, chiroqlar yonib turadi.' },
-  yashil: { ...UND, name: 'Yunusobod yo‘li', stops: ['Yunus Rajabiy', 'Abdulla Qodiriy', 'Minor', 'Bodomzor', 'Shahriston', 'Yunusobod'],
+  yashil: { ...UND, car: 'eski', far: 'eski', name: 'Yunusobod yo‘li', stops: ['Yunus Rajabiy', 'Abdulla Qodiriy', 'Minor', 'Bodomzor', 'Shahriston', 'Yunusobod'],
     lines: [...TALK, [0, 'Oloy bozoriga Abdulla Qodiriyda tushiladi, adashmang.'], [3, 'Bodomzorda tushsangiz, Teleminora shundoq yoningizda.']], end: 'Yunusobod. Qora shiftdagi chiroqlar yulduzdek qoldi, poyezd bo‘shadi.' },
   halqa: {
     name: 'Halqa yo‘li', sub: 'Yer usti', max: 19, stops: ['Texnopark', 'Yashnobod', 'Tuzel', 'Olmos', 'Rohat'], bell: 'Signal', metro: true, car: 'metro', far: 'metro', up: true,
@@ -87,7 +87,7 @@ let geos = {}, far, car, train = [], doors = [], S = null, state = 'load', route
 const put = m => { scene.add(m); return m }
 function chunk(i) {
   const R = ROUTES[route], here = S.stops.some(s => Math.floor(s.d / LEN) === i), st = S.stops.findIndex(s => Math.abs(Math.floor(s.d / LEN) - i) <= 1)
-  if (R.up) { const g = new T.Group(), z = R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, route === 'sergeli' ? 'serg' : st % 2 ? 'tall' : 'arch')).make()); return put(g) }
+  if (R.up) { const g = new T.Group(), z = R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, route === 'sergeli' ? 'serg' : st ? 'arch' : 'tall')).make()); return put(g) }
   if (R.metro) return put((geos[st < 0 ? 't' : 'm' + S.stops[st].name] ||= st < 0 ? buildTunnel() : buildStation(HALLS[S.stops[st].name], S.stops[st].name)).make(false))
   const z = here && R.chunk(i) === 'chorsu' ? 'chorsu' : R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + here + route, g = put((geos[q] ||= buildStreet(z, v, here, route === 'tram')).make())
   if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(['#ecebe7', '#ecebe7', '#8f979c', '#2b3036'][(i + d | 0) & 3]); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
