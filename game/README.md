@@ -48,9 +48,9 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `trolleybus.js`: Toshkent trolleybuslari. Škoda 14Tr (6-yo‘nalish, 3054) va ZiU-9 (17-yo‘nalish, 3234) haydaladi, 3200 va 2541 qarshidan keladi. Yo‘nalish va sanalar: uz-electro.narod.ru, gazeta.uz (2010-05-01). Oraliq bekatlar uz-electro.narod.ru dagi surat yozuvlaridan (mashina raqami, yo‘nalish, ko‘cha), tramvay bekatlari 2009-yil sxemasidan.
 
-## Tramvay va trolleybus ovozlari
+## Tramvay, trolleybus va metro ovozlari
 
-`ovoz.js` (tramvay) va `ovoz2.js` (trolleybus): egasi yuklagan yozuvlardan kesilgan qisqa bo‘laklar (mp3, base64). Faqat shu transport reysida yuklanadi.
+`ovoz.js` (tramvay) va `ovoz2.js` (trolleybus), `ovoz3.js` (metro): egasi yuklagan yozuvlardan kesilgan qisqa bo‘laklar (mp3, base64). Faqat shu transport reysida yuklanadi.
 
 | Bo‘lak | Manba fayl | Qayerda |
 |---|---|---|
@@ -64,5 +64,11 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 | `yurT` | “11 trolleybus” | trolleybusning yurishi |
 | `shahar` | Long traffic ambience looping | trolleybus yo‘lidagi shahar shovqini |
 | `otdiT` | Trolley bus fast drive-by | qarshidan o‘tgan trolleybus |
+| `yurM` | “Metro: zvuk poyezda” | metro yurishi |
+| `motorM` | “Ostorojno, dveri zakrivayutsya” (jo‘nash qismi) | tezlikka qarab ko‘tariladigan motor ovozi |
+| metro `elon` | “Ostorojno, dveri zakrivayutsya 1” va “Zvuki metro 7” eshigi | 81-717 poyezdlari (eski, chilonzor) eshik yopganda |
+| metro `eshik`, `eshik2` | “Zvuki metro 7” | eshik ochilishi va yopilishi |
+| metro `shahar` | “Stansiya metro, pribitiye i otxod poyezda” | bekat shovqini |
+| `otdiM` | Series 1000, Subway 1025_41 | qarshidan o‘tgan poyezd |
 
 **Litsenziya:** Sound Ideas tijorat kutubxonasi, qolganlarining muallifi va sharti noma’lum. O‘yinni ommaga chiqarishdan oldin litsenziya olish yoki erkin yozuvlarga almashtirish kerak.
