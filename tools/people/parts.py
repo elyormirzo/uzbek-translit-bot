@@ -46,11 +46,11 @@ def align(a,b):
     a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);c=a@b;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
 def rot(ax,t):
     ax=ax/np.linalg.norm(ax);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*K@K
-def pose(V,curl=.35):
+def pose(V,curl=.5):
     H,T=heads(V); loc={}
     for s,sg in(('L',1),('R',-1)):
         ua=H['lowerarm01.'+s]-H['upperarm01.'+s]; fa=H['wrist.'+s]-H['lowerarm01.'+s]
-        A=align(ua,np.array([sg*.085,-1,-.03])); loc['upperarm01.'+s]=('w',A)
+        A=align(ua,np.array([sg*.1,-1,-.03])); loc['upperarm01.'+s]=('w',A); loc['clavicle.'+s]=('w',rot(np.array([0,0,1.]),-sg*.13))
         loc['lowerarm01.'+s]=('w',align(A@fa,np.array([sg*.03,-1,.1]))@A)
         a=H['upperleg01.'+s]; k=H['lowerleg01.'+s]; f=H['foot.'+s]
         L=align(k-a,np.array([sg*.035,-1,.0])); loc['upperleg01.'+s]=('w',L); loc['lowerleg01.'+s]=('w',align(L@(f-k),np.array([sg*.02,-1,-.05]))@L); loc['foot.'+s]=('w',np.eye(3))

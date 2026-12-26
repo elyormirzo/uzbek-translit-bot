@@ -36,4 +36,4 @@ Boshqaruv: surish yoki strelkalar/WASD, `P` pauza. Rekord va tangalar brauzernin
 
 ## Odamlar
 
-Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 12 xil suyakli model (`people.js`, harakati `people-kit.js`). Qanday yasalgani va litsenziyasi: `tools/people/README.md`.
+Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 20 xil suyakli model (`people.js` va keyinroq yuklanadigan `people2.js`, harakati `people-kit.js`). Qanday yasalgani va litsenziyasi: `tools/people/README.md`.
