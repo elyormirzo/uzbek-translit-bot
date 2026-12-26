@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Oxirgi bekat</title>
+<meta name="claude:search" content="Toshkentning eski jamoat transporti haqidagi sokin 3D o‘yin. O‘yinchi yashil, oq, sariq, krem, Vario yoki eski qizil tramvay, sariq avtobus, yer osti yoki yer usti metrosini haydaydi, bekatda aniq to‘xtab eshik ochadi, yo‘lovchilar xotiralarini aytadi. Tram, bus and metro driving game, cozy simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Russo+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b1a24;--paper:#fbe9c6;--red:#b5232f;--blue:#1f55a5;--yel:#f2b01e;--cap:'Russo One','Arial Black',sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#f0a870;color:var(--ink);font:400 17px/1.45 'PT Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-touch-callout:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--red);color:var(--paper);font:28px var(--cap);z-index:9;padding:24px;text-align:center}
+button{font:400 17px/1.15 var(--cap);color:var(--ink);background:var(--paper);border:0;border-radius:8px;min-height:48px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.screen{position:fixed;inset:0;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;overflow-y:auto}
+#menu{justify-content:space-between;gap:20px;background:linear-gradient(#2b1a2466,#2b1a2400 34%)}
+h1{font:400 clamp(44px,12.5vw,92px)/.95 var(--cap);color:var(--paper);margin:0;text-shadow:0 3px 0 #2b1a2499}
+#menu p{color:var(--paper);margin:8px 0 0;max-width:30em;text-shadow:0 1px 5px #2b1a24}
+#tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:940px;width:100%}
+.ticket{display:grid;gap:3px;text-align:start;padding:14px 16px 14px 26px;color:#fff;border-radius:4px;position:relative;box-shadow:0 5px 14px #2b1a2455;-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0 0/100% 19px;mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0 0/100% 19px}
+.ticket strong{font:400 25px/1.05 var(--cap)}.ticket span{font:400 15px/1.3 'PT Sans',sans-serif}.ticket em{font:700 15px 'PT Sans',sans-serif}
+.ktm,.tramlar{background:#37700f}.vario{background:#7a5a2a}.oq{background:#efece2;color:var(--ink)}.tatra{background:#2f7d2f}.krem{background:#d9ad80;color:var(--ink)}.sariq{background:#e3a10c;color:var(--ink)}#lines.ochiq #lineList{margin-top:auto}#back{align-self:flex-start}#lines.ochiq{background:linear-gradient(#1a1420b8,#1a142000 40%)}.tram{background:var(--red)}.bus{background:var(--yel);color:var(--ink)}.yollar{background:#1b5f8f}.metro,.dostlik{background:#28598c}.qizil{background:#b3261f}.yashil{background:#2f7a38}.sergeli{background:#8f2f3f}.halqa{background:#f0ab1f;color:var(--ink)}#lines{background:#1a1420b8;gap:14px}#lines h2{font:400 34px/1.1 var(--cap);color:#fbeacb;margin:0 0 10px}#lines svg{width:min(100%,430px);max-height:36vh;display:block}#lines svg path{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}#lines svg circle{fill:#fff;stroke:#1a1420;stroke-width:3}#lineList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;max-width:760px}#back{justify-self:start;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#fbeacb;color:var(--ink);font:400 16px var(--cap);cursor:pointer}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}
+#hud button{pointer-events:auto}
+.top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.board{background:#2b1a24ee;color:#ffcf5c;border-radius:8px;padding:9px 14px;flex:0 1 420px}.board b{display:block;font:400 21px/1.1 var(--cap)}.board span{font-size:15px;color:var(--paper);font-variant-numeric:tabular-nums}
+.mood{height:6px;background:#ffffff33;border-radius:6px;margin-top:7px;overflow:hidden}.mood i{display:block;height:100%;background:#ffcf5c;transform-origin:left}
+.side{display:grid;gap:8px;flex:none}.side button{min-height:44px;padding:8px 12px;font-size:15px}
+.foot{display:grid;gap:12px;justify-items:center}
+#say{background:var(--paper);border-radius:12px;padding:11px 16px;max-width:430px;width:100%;box-shadow:0 4px 14px #2b1a2444}#say b{color:var(--red);display:block;font:400 15px var(--cap)}
+#note{font:400 20px/1.2 var(--cap);color:#fff;text-align:center;text-shadow:0 2px 6px #2b1a24,0 0 2px #2b1a24;min-height:24px}
+.ctrl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;width:100%;max-width:620px;align-items:end}
+.pedal{height:104px;font-size:20px;touch-action:none;border-radius:14px}.pedal.on{transform:translateY(4px);filter:brightness(.88)}
+#brake{background:var(--red);color:#fff}#gas{background:#23794a;color:#fff}.mid{display:grid;gap:8px;width:116px}#door{background:var(--yel)}#door:disabled{background:#fbe9c6aa;color:#2b1a24bb;cursor:default}
+.card{margin:auto;background:var(--paper);border-radius:10px;padding:24px;width:min(100%,430px);display:grid;gap:14px}.card h2{font:400 32px/1.05 var(--cap);margin:0}.card p{margin:0}#kirish{justify-content:space-between;align-items:flex-start}#kirish .board{flex:none;max-width:100%}.kfoot{display:grid;gap:10px;justify-items:center;width:100%}#karta{background:#23794a;color:#fff;min-height:64px;font-size:21px;padding:12px 30px}#karta:disabled{opacity:.55}#otkaz{font-size:15px}#fade{position:fixed;inset:0;background:#0d0c10;opacity:0;pointer-events:none;transition:opacity .36s;z-index:8}#fade.on{opacity:1}@media(prefers-reduced-motion:reduce){#fade{transition:none}}#pause,#end{background:#2b1a2488}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:7px 12px}dt{border-bottom:1px solid #2b1a2433}dd{margin:0;font:400 18px var(--cap);text-align:end}
+.card .main{background:var(--red);color:#fff}.row{display:flex;gap:10px}.row button{flex:1}.card button:not(.main){background:#ecd2a0}
+@media(max-width:680px){#tickets,#lineList{grid-template-columns:minmax(0,1fr);gap:9px}.ticket{padding-block:10px;grid-template-columns:1fr auto;align-items:baseline}.ticket span{grid-column:1/-1;grid-row:2}.ticket strong{font-size:22px}}
+@media(max-height:480px){.pedal{height:74px}#tickets{grid-template-columns:repeat(3,minmax(0,1fr))}.mid{grid-template-columns:1fr 1fr;width:210px}h1{font-size:40px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="O‘yin maydoni"></canvas>
+<div id="load">Birinchi reysga chiqyapmiz…</div>
+<section class="screen" id="menu" hidden><div><h1>Oxirgi<br>bekat</h1><p>Shoshilmang. Ohista haydang, bekatda to‘xtang, odamlarni tinglang.</p></div><div id="tickets"></div></section>
+<section class="screen" id="lines" hidden><div><h2 id="lT">Metro yo‘llari</h2>
+<svg id="lS" viewBox="0 0 430 300" aria-hidden="true"><path stroke="#f0ab1f" d="M335 168l38 22-6 42-60 20-90 12-54 26"/><path stroke="#d8352c" d="M88 292l-14-34 24-42 74-62q14-24 50-14t48 0l66-34"/><path stroke="#4a9a52" d="M262 10v96q0 20 14 32t-28 40"/><path stroke="#4f8fd0" d="M40 74l84 26q36 12 46 54 8 28 36 28l42-4 42-14 45 4"/><g><circle cx="88" cy="292" r="6"/><circle cx="74" cy="258" r="6"/><circle cx="40" cy="74" r="6"/><circle cx="98" cy="92" r="6"/><circle cx="136" cy="105" r="6"/><circle cx="171" cy="156" r="8"/><circle cx="184" cy="175" r="6"/><circle cx="212" cy="182" r="6"/><circle cx="248" cy="178" r="8"/><circle cx="335" cy="168" r="8"/><circle cx="278" cy="168" r="6"/><circle cx="306" cy="165" r="6"/><circle cx="216" cy="139" r="6"/><circle cx="272" cy="139" r="8"/><circle cx="336" cy="106" r="6"/><circle cx="262" cy="100" r="6"/><circle cx="262" cy="74" r="6"/><circle cx="262" cy="46" r="6"/><circle cx="373" cy="190" r="6"/><circle cx="370" cy="211" r="6"/><circle cx="367" cy="232" r="6"/><circle cx="307" cy="252" r="6"/></g></svg></div><div id="lineList"></div><button id="back" type="button">Orqaga</button></section>
+<div id="hud" hidden>
+  <div class="top"><div class="board"><b id="next"></b><span id="info"></span><div class="mood" role="img" aria-label="Yo‘lovchilar kayfiyati"><i id="mood"></i></div></div><div class="side"><button id="pauseB" type="button">Pauza</button><button id="camB" type="button">Kabina</button></div></div>
+  <div class="foot"><div id="say" hidden><b id="who"></b><span id="line"></span></div><div id="note" role="status"></div>
+  <div class="ctrl"><button class="pedal" id="brake" type="button">Tormoz</button><div class="mid"><button id="bell" type="button">Signal</button><button id="door" type="button" disabled>Eshik</button></div><button class="pedal" id="gas" type="button">Yurish</button></div></div>
+</div>
+<section class="screen" id="kirish" hidden><div class="board"><b id="kNom"></b><span id="kGap" role="status"></span></div><div class="kfoot"><button id="karta" type="button" disabled>Kartani tekkizish</button><button id="otkaz" type="button">O‘tkazib yuborish</button></div></section>
+<div id="fade"></div>
+<section class="screen" id="pause" hidden><div class="card"><h2>To‘xtab turibmiz</h2><p>Klaviatura: ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera.</p><button class="main" id="resume" type="button">Davom etish</button><div class="row"><button id="mute" type="button"></button><button id="quit" type="button">Menyu</button></div></div></section>
+<section class="screen" id="end" hidden><div class="card"><h2 id="eTitle"></h2><p id="eText"></p><dl><dt>Yo‘lovchilar</dt><dd id="ePax"></dd><dt>Aniq to‘xtashlar</dt><dd id="eStops"></dd><dt>Kayfiyat</dt><dd id="eMood"></dd></dl><button class="main" id="again" type="button">Yana bir reys</button><button id="toMenu" type="button">Boshqa yo‘nalish</button></div></section>
+<script type="module" src="bekat.js"></script>
+</body>
+</html>
