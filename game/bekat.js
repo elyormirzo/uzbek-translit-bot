@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Ma
 const TEL = matchMedia('(pointer: coarse)').matches, VIEW = 240, SEATS = 8, HP = Math.PI / 2, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
 const WHO = ['Buvi', 'Talaba', 'Novvoy', 'Otaxon']
 let X = ROADX, HALF = 7, FL = .92, SIDE = .15, C = CARS.tram
-CARS.sariq = CARS.oq = CARS.krem = CARS.ktm
+CARS.kech = CARS.tatra; CARS.sariq = CARS.oq = CARS.krem = CARS.ktm
 const FZ = z => C.low && Math.abs(z) < C.low ? C.fl : FL // past polli o'rta qism
 
 // ---------------------------------------------------------------- Yo'nalishlar. Gap: [kim, matn, 'bell' = signal so'raydi]
@@ -54,8 +54,14 @@ const ROUTES = {
     lines: [[1, 'Yap-yangi Tatra! Eshiklari ohista yopilarkan.'], [0, 'Shoshmang, bolam. Bozor hech qayoqqa qochmaydi.'], [2, 'Chorsuga erta borsam, ko‘katning sarasi menga tegadi.'], [3, 'Burilishda bir chaling, bolalar relsda o‘ynaydi.', 1], [0, 'Xadrada tushardim, sirk oldida nevaralar kutardi.'], [1, 'Orqa oynadan relslar qochib borayotganini ko‘ring.'], [2, 'Yana bir marta chaling, ko‘nglim ko‘tarildi!', 1]],
     end: 'Samarqand darvoza. Yashil Tatra to‘xtadi, 1998-yilning yozi davom etyapti.'
   },
+  kech: { // Toshkentdagi eng oxirgi tramvay yo'li, 2016-yil 2-may
+    rails: true, tun: true, car: 'kech', no: '17', name: 'Kechki Tatra', sub: '17-yo‘nalish. So‘nggi reys', max: 14, stops: ['Ippodrom', 'Oqtepa', 'Beshqayrag‘och'], bell: 'Qo‘ng‘iroq',
+    env: { top: '#10164a', hor: '#4b4a86', sun: '#8d92d8', dir: [-.5, .5, -.62], si: .8, amb: 1.25, fog: '#23264e', cl: .34, ex: 1.1 }, chunk: i => i % 5 < 2 ? 'mahalla' : 'avenue',
+    lines: [[1, 'Kechqurun shu yashil pardalar uyga chaqirayotgandek.'], [0, 'O‘n yettinchi bo‘lsa, demak kech qolmabman.'], [3, 'Kechasi rels ovozi uzoqdan eshitilardi.'], [2, 'Bir chaling, uydagilar choyni damlab qo‘yishsin!', 1], [0, 'Shu yo‘ldan ertaga avtobus yurarmish.'], [1, 'Oxirgi reys deyishdi. Ataylab chiqdim.'], [3, 'Yana bir chaling, haydovchi. Esda qolsin.', 1]],
+    end: 'Beshqayrag‘och. 2016-yil 2-mayda Toshkentning so‘nggi tramvayi, o‘n yettinchi, shu yo‘lda to‘xtagan edi.'
+  },
   tram: {
-    rails: true, name: 'Eski tramvay', sub: 'Oqshom. Chorsudan O‘rdagacha', max: 14, stops: ['Chorsu', 'Eski Jo‘va', 'Xadra', 'O‘rda'], bell: 'Qo‘ng‘iroq',
+    rails: true, kuz: true, name: 'Eski tramvay', sub: 'Kuz oqshomi. Chorsudan O‘rdagacha', max: 14, stops: ['Chorsu', 'Eski Jo‘va', 'Xadra', 'O‘rda'], bell: 'Qo‘ng‘iroq',
     env: { top: '#3f6391', hor: '#f0b27c', sun: '#ffb574', dir: [-.62, .34, -.72], si: 4.2, amb: 1.5, fog: '#d9ab86', cl: .5, ex: 1.15 }, chunk: i => i < 12 ? 'avenue' : 'mahalla',
     lines: [[0, 'Shu tramvayda maktabga borardim. Derazasi o‘shanda ham ochilmasdi.'], [1, 'Dadam aytgan: bu yerda ilgari tramvay o‘tardi. Endi o‘zim mindim.'], [3, 'Qo‘ng‘irog‘ini bir chalib bering, uka. Sog‘inganman.', 1], [2, 'Non hali issiq. Bir burda oling, haydovchi.'], [0, 'Rels taqillasa, nevaram darrov uxlab qolardi.'], [3, 'Oldinlari hovlidan chiqmay bilardik: tramvay kelyapti.'], [1, 'Oxirgi o‘rindiqni band qilaylik, u yerdan yo‘l yaxshi ko‘rinadi.'], [2, 'Yana bir marta chaling, mahalla eshitsin!', 1]],
     end: 'Toshkent tramvayi 2016-yilda to‘xtagan. Bugun u yana bir reysga chiqdi.'
@@ -91,6 +97,12 @@ let save = { best: {}, mute: false }; try { save = { ...save, ...JSON.parse(loca
 const store = () => { try { localStorage.setItem('oxirgi-bekat', JSON.stringify(save)) } catch { } }
 
 // ---------------------------------------------------------------- Ovoz: motor, rels taqillashi, yomg'ir, sokin tor kuyi
+// tramvay qo'ng'irog'i: po'lat kosaning garmonik bo'lmagan obertonlari, elektr bolg'acha ketma-ket uradi
+let qong; function qongiroq(ac) {
+  const R = ac.sampleRate, n = R * 2.6 | 0, b = ac.createBuffer(1, n, R), a = b.getChannelData(0), F = [[1045, .34, 1.15], [1052, .2, 1.0], [2130, .5, .62], [2146, .26, .55], [3480, .34, .34], [5015, .2, .19], [6890, .11, .1]]
+  let t0 = .004; for (let q = 0; q < 9; q++) { const kuch = (q ? .62 : 1) * (.85 + Math.random() * .3), i0 = t0 * R | 0; for (const [f, v, d] of F) { const w = 2 * Math.PI * f / R, e = Math.exp(-1 / (d * .42 * R)); let g = v * kuch * (.8 + Math.random() * .4), p = Math.random() * 6; for (let i = i0; i < n; i++) { const k = i - i0; a[i] += Math.sin(w * k + p) * g * Math.min(1, k / 30); g *= e } } for (let i = 0; i < R * .006; i++) a[i0 + i] += (Math.random() * 2 - 1) * .5 * kuch * (1 - i / (R * .006)); t0 += .088 + Math.random() * .008 }
+  let m = 0; for (let i = 0; i < n; i++) { a[i] = Math.tanh(a[i] * .8); if (i > n * .8) a[i] *= 1 - (i - n * .8) / (n * .2); m = Math.max(m, Math.abs(a[i])) } for (let i = 0; i < n; i++) a[i] *= .5 / m; return b
+}
 const snd = (() => {
   let ac, out, hum, humG, rainG, nb, next = 0, st = 0, timer; const f = n => 440 * 2 ** ((n - 69) / 12)
   const MEL = [62, 0, 0, 69, 0, 67, 65, 0, 64, 0, 65, 0, 62, 0, 0, 0, 57, 0, 62, 0, 65, 0, 64, 62, 60, 0, 0, 0, 57, 0, 0, 0, 65, 0, 0, 69, 0, 72, 70, 0, 69, 0, 67, 0, 65, 0, 0, 0, 64, 0, 65, 67, 0, 65, 64, 0, 62, 0, 0, 0, 0, 0, 0, 0]
@@ -113,7 +125,7 @@ const snd = (() => {
       if (n === 'clack') { noise(t, .07, .32, 420, 2); noise(t + .1, .07, .24, 360, 2) }
       if (n === 'door') { noise(t, .5, .2, 1900); tone(t + .45, 130, .09, .3, 'square', 70) }
       if (n === 'chime') { tone(t, f(76), .7, .2); tone(t + .3, f(72), 1, .2) }
-      if (n === 'bell') { if (kind === 'tram') for (const d of [0, .17, .34]) { tone(t + d, 1480, .7, .24); tone(t + d, 3730, .3, .09) } else if (kind === 'metro') { for (const [d, v] of [[0, .16], [.45, .07], [.85, .03]]) { tone(t + d, 392, .4, v, 'sawtooth'); tone(t + d, 494, .4, v, 'sawtooth') } } else { tone(t, 330, .4, .16, 'square'); tone(t, 415, .4, .14, 'square') } }
+      if (n === 'bell') { if (kind === 'tram') { const s = ac.createBufferSource(); s.buffer = qong ||= qongiroq(ac); s.connect(out); s.start(t) } else if (kind === 'metro') { for (const [d, v] of [[0, .16], [.45, .07], [.85, .03]]) { tone(t + d, 392, .4, v, 'sawtooth'); tone(t + d, 494, .4, v, 'sawtooth') } } else { tone(t, 330, .4, .16, 'square'); tone(t, 415, .4, .14, 'square') } }
       if (n === 'good') [74, 77, 81].forEach((m, i) => tone(t + i * .1, f(m), .5, .15, 'triangle')); if (n === 'bad') tone(t, 190, .35, .22, 'triangle', 120);
     }
   }
@@ -124,6 +136,7 @@ const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, power
 renderer.toneMapping = T.ACESFilmicToneMapping
 const scene = new T.Scene(); scene.fog = new T.Fog('#ccc', 60, 420); const cam = new T.PerspectiveCamera(50, 1, .08, 1800), sun = new T.DirectionalLight(), lamp = new T.SpotLight('#ffe6bd', 0, 70, .42, .8, 1.2)
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 40, bottom: -30, near: 1, far: 170 }); scene.add(sun, sun.target, lamp, lamp.target)
+const salonNur = new T.PointLight('#dfffe9', 9, 11, 1.6); salonNur.visible = false; scene.add(salonNur)
 const sky = makeSky(); scene.add(sky); const envs = {}
 
 let geos = {}, kq, minora, minoraD = 1e9, far, car, train = [], doors = [], S = null, state = 'load', route = 'tram', cab = false, salon = false, keys = { gas: false, brake: false }, now = 0, last = 0, bank = {}
@@ -133,7 +146,7 @@ function chunk(i) {
   const jy = R.metro && !R.up ? 0 : S.stops.find(s => s.name !== 'Chorsu' && joy(s.name) && i - Math.floor(s.d / LEN) > -2 && i - Math.floor(s.d / LEN) < 3), jk = jy && (TUR[joy(jy.name)[0]] || 'bog')
   if (R.up) { const g = new T.Group(), z = jk || R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(!TEL); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, route === 'sergeli' ? 'serg' : st ? 'arch' : 'tall')).make(!TEL || st >= 0)); return put(g) }
   if (R.metro) return put((geos[st < 0 ? 't' : 'm' + S.stops[st].name] ||= st < 0 ? buildTunnel() : buildStation(HALLS[S.stops[st].name], S.stops[st].name)).make(false))
-  const ch = R.rails ? S.stops.find(s => s.name === 'Chorsu') : 0, cq = ch ? i - Math.floor(ch.d / LEN) : 9, z = cq === 0 || cq === 1 ? 'chorsu' : cq > -2 && cq < 4 ? 'chorsu2' : jk || R.chunk(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), yo = !!R.rails && S.stops.some((s, n) => n < S.stops.length - 1 && Math.floor((s.d + KESISH) / LEN) === i), q = z + v + here + kes + (yo ? 'y' : '') + (R.kuz ? 'k' : '') + (R.rails ? 'r' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes, yo)).make())
+  const ch = R.rails ? S.stops.find(s => s.name === 'Chorsu') : 0, cq = ch ? i - Math.floor(ch.d / LEN) : 9, z = cq === 0 || cq === 1 ? 'chorsu' : cq > -2 && cq < 4 ? 'chorsu2' : jk || R.chunk(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), yo = !!R.rails && S.stops.some((s, n) => n < S.stops.length - 1 && Math.floor((s.d + KESISH) / LEN) === i), q = z + v + here + kes + (yo ? 'y' : '') + (R.kuz ? 'k' : '') + (R.rails ? 'r' : '') + (R.tun ? 't' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes, yo, !!R.tun)).make())
   if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(['#ecebe7', '#ecebe7', '#8f979c', '#2b3036'][(i + d | 0) & 3]); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
   return g
 }
@@ -188,11 +201,11 @@ function newRun(r) {
     else { const y = Math.random() < .5 ? -1 : 1, mk = () => { const m = put(buildSedan(RANG[Math.random() * 5 | 0])); m.visible = false; return m }; S.props.push({ kind: k, d, dz: -y * 2, m: mk(), x: -y * 60, y, w: 2.4, v: 0, m2: mk(), x2: y * 52, v2: 0 }) } })
   car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf(r, 1), carOf(r, 2)] : [])]; for (const c of train) scene.add(c); if (TEL && R.metro) train.slice(1).forEach(soyasiz)
   const e = R.env, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; scene.environment = envs[r] ||= R.metro && !R.up ? hallEnv(renderer) : skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = !R.metro || !!R.up; far.position.y = R.up ? -UP : 0; scene.fog.color.set(e.fog); scene.fog.near = R.metro && !R.up ? 30 : 70; scene.fog.far = R.metro && !R.up ? 200 : 620
-  sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro || !!R.up; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); lamp.intensity = R.metro && !R.up ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; salon = false; $('camB').textContent = cab ? 'Salon' : 'Kabina'
-  if (R.rails) { S.nav = NAV.filter(q => q !== r).reverse(); S.nextTram = 4 }
+  sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro || !!R.up; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); salonNur.visible = !!R.tun; salonNur.position.set(X, 2.3, 0); lamp.intensity = R.tun ? 110 : R.metro && !R.up ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; salon = false; $('camB').textContent = cab ? 'Salon' : 'Kabina'
+  if (R.rails) { S.nav = NAV.filter(q => q !== r && q !== 'kech').reverse(); S.nextTram = 4 }
   keys.gas = keys.brake = false; $('bell').textContent = R.bell
 }
-const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'krem', 'tram'], carOf = (r, n = 0) => { const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.stops.at(-1).toUpperCase(), n) }
+const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem', 'tram'], carOf = (r, n = 0) => { const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.stops.at(-1).toUpperCase(), n) }
 // qarama-qarshi relsda qolgan uch xil tramvay navbat bilan o'tadi
 function say(p, t) { $('who').textContent = WHO[p]; $('line').textContent = t; $('say').hidden = false; S.sayT = 7.5 }
 let noteT = 0; function note(t, s = 3) { $('note').textContent = t; noteT = s }

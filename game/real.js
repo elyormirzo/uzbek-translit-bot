@@ -1,5 +1,6 @@
 // "Oxirgi bekat" uchun real ko'rinish: PBR materiallar, teksturalar, transport, ko'cha va metro. Hammasi kodda yasaladi.
 import * as T from './vendor/three.module.min.js'
+import { apartment, house, UY } from './uylar.js'
 export const LEN = 40
 export const sifat = { q: 1 } // telefonda egri sirtlar sal kamroq bo'lakli
 const sg = (n, d) => { n ||= d; return sifat.q < 1 && n > 11 ? Math.max(10, Math.round(n * sifat.q / 2) * 2) : n }
@@ -12,7 +13,7 @@ const NP = (() => { const r = rng(9), a = new Float32Array(65536); for (let i = 
 function noise(x, y, p) { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => NP[(((b % p) + p) % p) * 256 + ((a % p) + p) % p]; return (h(X, Y) * (1 - u) + h(X + 1, Y) * u) * (1 - v) + (h(X, Y + 1) * (1 - u) + h(X + 1, Y + 1) * u) * v }
 const fbm = (x, y, p, o = 4) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise(x, y, p); x *= 2; y *= 2; p *= 2; a *= .5 } return s }
 export function canvas(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })] }
-function grain(g, w, h, amt, p = 8, fine = .5) { const im = g.getImageData(0, 0, w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = (fbm(x / w * p, y / h * p, p, 4) - .47) * amt + (NP[(x * 73 + y * 151) & 65535] - .5) * amt * fine, i = (y * w + x) * 4; d[i] += n; d[i + 1] += n; d[i + 2] += n } g.putImageData(im, 0, 0) }
+export function grain(g, w, h, amt, p = 8, fine = .5) { const im = g.getImageData(0, 0, w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = (fbm(x / w * p, y / h * p, p, 4) - .47) * amt + (NP[(x * 73 + y * 151) & 65535] - .5) * amt * fine, i = (y * w + x) * 4; d[i] += n; d[i + 1] += n; d[i + 2] += n } g.putImageData(im, 0, 0) }
 function normalOf(c, k) { const w = c.width, h = c.height, s = c.getContext('2d').getImageData(0, 0, w, h).data, [o, g] = canvas(w, h), im = g.createImageData(w, h), L = (x, y) => { const i = (((y + h) % h) * w + (x + w) % w) * 4; return (s[i] + s[i + 1] + s[i + 2]) / 765 }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (L(x - 1, y) - L(x + 1, y)) * k, dy = (L(x, y + 1) - L(x, y - 1)) * k, n = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4; im.data[i] = (dx * n + 1) * 127.5; im.data[i + 1] = (dy * n + 1) * 127.5; im.data[i + 2] = (n + 1) * 127.5; im.data[i + 3] = 255 } g.putImageData(im, 0, 0); return o }
 export const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t }
 const paint = (w, fn, n = 0) => { const [c, g] = canvas(w); fn(g, w); return { map: tex(c), ...(n ? { normalMap: tex(normalOf(c, n), false) } : {}) } }
@@ -134,7 +135,7 @@ export function textMat(t, bg = '#101010', fg = '#ffb340', glow = true, w = 512,
 
 // ---------------------------------------------------------------- Yig'uvchi: material bo'yicha birlashtiradi, UV metrda
 const mt = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), nn = new T.Vector3(), n3 = new T.Matrix3(), col = new T.Color()
-const SC = { asphalt: 5, paving: 2.2, plaster: 4, brick: 1.6, grass: 3, marble: 4, granite: 1.2, terr: 1.6, onyx: 1.9, white: 2.4, majolica: 2.2, smalt: .9, ganch: 1.6, bark: 1.1, tile: 1.6, panelhouse: 6.4, glasshouse: 6 }
+export const SC = { asphalt: 5, paving: 2.2, plaster: 4, brick: 1.6, grass: 3, marble: 4, granite: 1.2, terr: 1.6, onyx: 1.9, white: 2.4, majolica: 2.2, smalt: .9, ganch: 1.6, bark: 1.1, tile: 1.6, panelhouse: 6.4, glasshouse: 6 }
 export class Build {
   b = new Map()
   add(m, geo, x = 0, y = 0, z = 0, c = '#fff', o = {}) {
@@ -328,20 +329,7 @@ export function tree(k, r, x, z, h = 9) {
 function leafCard(k, x, y, z, s, a, b, n, c) { let t = k.b.get(BARG); if (!t) k.b.set(BARG, t = { p: [], n: [], u: [], c: [] }); qt.setFromEuler(eu.set(a, b, a * 1.7, 'XYZ')); for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { v.set((u - .5) * s, (w - .5) * s, 0).applyQuaternion(qt); t.p.push(x + v.x, y + v.y, z + v.z); t.n.push(n[0], n[1] * .7 + .5, n[2]); t.u.push(u, w); t.c.push(c.r, c.g, c.b) } }
 export const bush = (k, r, x, z, s) => { for (let i = 0; i < 16; i++) { const a = r() * TAU, u = r(), q = Math.sqrt(1 - u * u), l = .6 + u * .35; leafCard(k, x + Math.cos(a) * q * s * .6, .15 + u * s * .75, z + Math.sin(a) * q * s * .6, s * .85, r() * 6, r() * 6, [Math.cos(a) * q, u, Math.sin(a) * q], new T.Color(l, l, l)) } }
 export function lampPost(k, s, x, z) { k.cyl('matte', x, 4.3, z, .06, .1, 8.6, '#8e969a'); k.tube('matte', [[x, 8.4, z], [x - s * .5, 9, z], [x - s * 1.7, 9.15, z]], .045, '#8e969a', { n: 8, seg: 6 }); k.box('matte', x - s * 2, 9.13, z, .75, .09, .26, '#5c6468') }
-export function apartment(k, r, s, x, z0, z1, fl, glassy) { // panel uy: balkon, konditsioner, tom peshtoqi
-  const h = fl * 3.2, L = z1 - z0, zc = -(z0 + z1) / 2, m = glassy ? 'glasshouse' : 'panelhouse', c = glassy ? '#fff' : ['#fff', '#f6e8d2', '#e8ecea'][(r() * 3) | 0]
-  k.box('plaster', x + s * 6, h / 2, zc, 11.9, h, L, '#cfc6b6'); const g = new T.PlaneGeometry(L, h); { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * Math.round(L / 3.2) / 2, u.getY(i) * fl / 2) } k.add(m, g, x, h / 2, zc, c, { ry: -s * HP, uv: 1 })
-  for (const q of [z0, z1]) k.box('plaster', x + s * 6, h / 2, -q, 12, h + .1, .3, '#d8cfbf'); k.box('plaster', x + s * 5.7, h + .3, zc, 12.8, .6, L + .5, '#b9b0a0'); const n = Math.round(L / 3.2), w = L / n
-  if (!glassy) { for (let i = 0; i < n; i++) for (let f = 1; f < fl; f++) if (i % 3 === 1) { const z = -z0 - (i + .5) * w, y = f * 3.2; k.box('plaster', x - s * .6, y + .1, z, 1.2, .16, w * .92, '#c9c0b0'); k.box('plaster', x - s * 1.17, y + .62, z, .07, .95, w * .92, ['#d9cdb6', '#b9cbd0', '#d6b89a'][(i + f) % 3]); for (const q of [-1, 1]) k.box('plaster', x - s * .6, y + .62, z + q * w * .46, 1.2, .95, .06, '#d2c8b6'); if (r() > .45) { k.box('dark', x - s * 1.15, y + 1.9, z, .05, 1.6, w * .9, '#56666e'); for (let j = 0; j < 4; j++) k.box('matte', x - s * 1.18, y + 1.9, z - w * .45 + j * w * .3, .05, 1.65, .06, '#e8e6df') } } else if (r() > .72) { k.box('matte', x - s * .22, f * 3.2 + .35, -z0 - (i + .5) * w + .9, .42, .55, .8, '#e6e4dc'); k.cyl('matte', x - s * .44, f * 3.2 + .35, -z0 - (i + .5) * w + .9, .2, .2, .02, '#77787a', { rz: HP, seg: 16 }) }
-    k.box('plaster', x - s * .3, 1.6, zc, .6, 3.2, L, '#a59a88'); for (let i = 0; i < n; i += 2) { const z = -z0 - (i + .9) * w; k.box('dark', x - s * .62, 1.45, z, .05, 2.3, w * 1.5, '#27333a'); k.box('matte', x - s * 1.2, 2.95, z, 1.3, .08, w * 1.6, ['#8c2f2a', '#2e5c56', '#a8772a'][(r() * 3) | 0]); k.add(textMat(['NON', 'DORIXONA', 'CHOYXONA', 'KITOBLAR', 'OSHXONA', 'GULLAR'][(r() * 6) | 0], ['#8c2f2a', '#1f6b4a', '#214a7a'][(r() * 3) | 0], '#fff', false), new T.PlaneGeometry(3.4, .62), x - s * .7, 3.42, z, '#fff', { ry: -s * HP }) } }
-}
-function house(k, r, s, x, z0, w) { // mahalla uyi: darvoza, panjarali deraza, sariq gaz quvuri
-  const h = 3.1 + r() * .7, z = -z0 - w / 2, c = ['#e6dcc4', '#ded6c8', '#e9dfc9', '#d3c4a6'][(r() * 4) | 0]; k.box(r() > .7 ? 'brick' : 'plaster', x + s * 4, h / 2, z, 8, h, w - .02, c); k.box('plaster', x - s * .04, .35, z, .12, .7, w - .02, '#a8a094')
-  k.box('matte', x + s * 3.7, h + .16, z, 9, .1, w + .1, ['#5b6a60', '#7a4438', '#6b6f72'][(r() * 3) | 0], { rz: s * .07 }); k.box('plaster', x - s * .1, h - .1, z, .22, .16, w, '#c9c0ae')
-  const gz = z + w * .24; k.box('plaster', x - s * .03, 1.5, gz, .16, 3, 3.3, '#bfb5a3'); const g = new T.PlaneGeometry(2.9, 2.55); k.add('gate', g, x - s * .13, 1.32, gz, '#fff', { ry: -s * HP }); k.box('matte', x - s * .45, 2.95, gz, .9, .07, 3.4, '#51443b')
-  for (const q of [-.1, -.34]) { const wz = z + w * q; k.box('matte', x - s * .02, 1.75, wz, .1, 1.55, 1.25, '#efece4'); k.box('dark', x - s * .06, 1.75, wz, .06, 1.4, 1.1, '#28323a'); for (let i = 0; i < 7; i++) k.box('matte', x - s * .13, 1.75, wz - .5 + i * .167, .018, 1.45, .018, '#ecebe6'); for (const y of [1.2, 2.3]) k.box('matte', x - s * .13, y, wz, .018, .02, 1.1, '#ecebe6'); k.box('plaster', x - s * .1, .95, wz, .24, .07, 1.4, '#cfc6b4') }
-  k.cyl('matte', x - s * .16, h - .42, z, .03, .03, w, '#d9a514', { rx: HP, seg: 8 }); if (r() > .4) { k.box('matte', x - s * .24, h - .85, z - w * .22, .36, .5, .78, '#e6e4dc'); k.cyl('matte', x - s * .43, h - .85, z - w * .22, .18, .18, .02, '#6f7072', { rz: HP, seg: 16 }) }
-}
+export { apartment }
 export const ROADX = 5, TX = 2.05 // avtobus yo'lagi; tramvay relslari yo'l o'rtasida
 const YOL = () => texts.yol ||= (() => { // relslar orasidagi shag'al va o't (mytashkent.uz, 2016-yil surati)
   const [c, g] = canvas(1024), r = rng(77); g.fillStyle = '#857b6b'; g.fillRect(0, 0, 1024, 1024)
@@ -351,11 +339,20 @@ const YOL = () => texts.yol ||= (() => { // relslar orasidagi shag'al va o't (my
 })()
 let KUZ = 0, BARG = 'leaf' // kuzda daraxtlarning bir qismi sarg'ayadi
 export const kuzda = (on, f) => { KUZ = on ? 1 : 0; try { return f() } finally { KUZ = 0; BARG = 'leaf' } }
-export function buildStreet(kind, i, stop, rails, kuz = false, kes = false, yo = false) { // yo: ko'ndalang mashina yo'li kesib o'tadigan bo'lak
-  KUZ = kuz ? 1 : 0; try { return kocha(kind, i, stop, rails, kes, yo) } finally { KUZ = 0; BARG = 'leaf' }
+export function buildStreet(kind, i, stop, rails, kuz = false, kes = false, yo = false, tun = false) { // yo: ko'ndalang mashina yo'li kesib o'tadigan bo'lak
+  KUZ = kuz ? 1 : 0; try { const k = kocha(kind, i, stop, rails, kes, yo); if (tun) kechki(k, kind, i, stop, rails, yo); return k } finally { KUZ = 0; BARG = 'leaf' }
+}
+// kechki ko'cha: yongan chiroqlar, yerdagi yorug'lik dog'lari, ba'zi derazalarda chiroq
+let nurM = 0; const nurli = () => nurM ||= (() => { const [c, g] = canvas(128), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.35, '#8a8a8a'); q.addColorStop(1, '#000000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })) })()
+export const nur = (k, x, y, z, w, h, c) => k.add(nurli(), new T.PlaneGeometry(w, h), x, y, z, c, { rx: -HP })
+function kechki(k, kind, i, stop, rails, yo) {
+  const r = rng(i * 37 + 5), curb = rails ? 13.2 : 7, LZ = yo ? -24 : -30
+  for (const s of [-1, 1]) { const x = s * (curb + 1.5); k.box('lamp', x - s * 2, 9.07, LZ, .62, .03, .2, '#ffc27a', { glow: 1.5 }); nur(k, x - s * 2.6, .215, LZ, 17, 24, '#a8733a'); nur(k, x - s * 2, 9.0, LZ, 2.6, 2.6, '#8a5c2a'); nur(k, s * (curb + 9), .22, -10, 11, 22, '#5a4a30') }
+  for (const [t, s, x, z, w, y, h] of UY) if (r() < (t ? .42 : .6)) k.add('lamp', new T.PlaneGeometry(w, h), x - s * .05, y, z, ['#e8b266', '#f0cd8e', '#c9d6dc', '#d99a4e'][r() * 4 | 0], { ry: -s * HP, glow: .75 })
+  if (stop && rails) { k.box('lamp', 5.6, 2.69, -20, .16, .03, 5.6, '#fff0d0', { glow: 1.2 }); nur(k, 5.2, .235, -20, 9, 15, '#7a6644') }
 }
 function kocha(kind, i, stop, rails, kes, yo) {
-  const k = new Build(), r = rng(i * 131 + kind.length * 17 + 3), curb = rails ? 13.2 : 7
+  UY.length = 0; const k = new Build(), r = rng(i * 131 + kind.length * 17 + 3), curb = rails ? 13.2 : 7
   const flat = (m, x, y, w, z0, z1, c) => k.add(m, new T.PlaneGeometry(w, z1 - z0, 1, 10), x, y, -(z0 + z1) / 2, c, { rx: -HP })
   const CH = kind.startsWith('chorsu'), och = ['maydon', 'bog', 'anhor'].includes(kind); if (rails) medyan(k, r, flat, stop, kes, CH || och, yo)
   else { flat('asphalt', 0, 0, 14, 0, LEN, '#fff'); for (const x of [-3.5, 3.5]) for (let z = 1; z < LEN; z += 5) flat('plaster', x, .008, .13, z, z + 2.4, '#fff'); for (const x of [-.12, .12]) flat('plaster', x, .008, .1, 0, LEN, '#fff') }
@@ -371,7 +368,7 @@ function kocha(kind, i, stop, rails, kes, yo) {
     const st = stop && s > 0 && !rails; chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (st ? 3.2 : 1.1)), .15, st ? 6 : 1.8, 0, LEN, '#fff'); if (!st) { flat('grass', s * (curb + 3.7), .13, 3.4, 0, LEN, '#fff'); for (let j = 0; j < 90; j++) { const x = s * (curb + 2.1 + r() * 3.2), z = -r() * LEN; if (yo && z < -26.5) continue; k.add('blade', new T.PlaneGeometry(.42, .2 + r() * .16), x, .22, z, `hsl(80 20% ${70 + r() * 25}%)`, { ry: r() * 3 }) } } flat('paving', s * (curb + 8), .14, 5.2, 0, LEN, '#e9e2d8'); if (!st) chet(s * (curb + 2), .13, .1, .16, '#b9b4aa')
     if (!st) { for (let z = 4 + r() * 2; z < LEN && bosh(z); z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN && bosh(z); z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : LZ)
     if (kind === 'mahalla') { let z = 0; for (const w of yo ? [11, 14] : [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } 
-    else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), 3, yo ? 29 : 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails) for (let z = 6; z < LEN; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
+    else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), fl > 6 ? 6.4 : 3, yo ? 28.6 : 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails) for (let z = 6; z < LEN; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
     if (!st && !CH && r() > .3) { const g = [[-1.6, 6], [1.2, 27]]; for (const [, z] of g) parked.push([kind + i, s, z + r() * 4]) }
   }
   if (stop) { const x = rails ? 5.45 : curb + 3.6, z = -20, bx = rails ? 4.1 : curb + .6; for (const q of [-3, 0, 3]) k.box('metal', x + 1.1, 1.4, z + q, .08, 2.6, .08, '#6e767a'); k.box('glass', x + 1.12, 1.35, z, .03, 2, 6.2, '#a9c4c6'); k.box('matte', x + .3, 2.76, z, 2.1, .1, 6.8, '#39474d'); k.box('metal', x - .74, 2.76, z, .05, .16, 6.8, '#aab0b3'); for (let j = 0; j < 4; j++) k.box('bark', x + .75, .62, z - .0, .42 - j * .0, .05, 4.4, '#c39a6b'); for (const q of [-1.8, 1.8]) k.box('metal', x + .75, .38, z + q, .4, .46, .06, '#777'); k.cyl('metal', bx, 1.7, -11.6, .04, .04, 3.1, '#8a9094'); k.box('matte', bx, 3.0, -11.6, .8, .8, .06, '#1b5fae'); k.add(textMat('BEKAT', '#1b5fae', '#fff', false, 256, 256), new T.PlaneGeometry(.72, .72), bx, 3.0, -11.56, '#fff'); k.cyl('metal', x + .9, .65, z + 4.3, .2, .17, .7, '#5d6b62') }
