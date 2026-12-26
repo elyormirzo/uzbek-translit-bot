@@ -1,4 +1,5 @@
 // "Oxirgi bekat" uchun real ko'rinish: PBR materiallar, teksturalar, transport, ko'cha va metro. Hammasi kodda yasaladi.
+import { yolka } from './yolka.js'
 import * as T from './vendor/three.module.min.js'
 import { apartment, house, UY } from './uylar.js'
 export const LEN = 40
@@ -357,6 +358,7 @@ function kocha(kind, i, stop, rails, kes, yo) {
     if (CH && (s > 0 || kind === 'chorsu')) { chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (s > 0 ? 50 : 27)), .15, s > 0 ? 100 : 54, 0, LEN, '#c4b8a4'); lampPost(k, s, s * (curb + .7), LZ); if (s > 0) { apartment(k, r, s, 122, 3, 37, [9, 5, 9, 4][i & 3], false); for (let z = 5; z < LEN; z += 8) tree(k, r, 111, -z, 9 + r() * 2) } else for (let z = 6; z < LEN; z += 13) bush(k, r, -curb - 3.2, -z, 1.3); continue }
     const st = stop && s > 0 && !rails; chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (st ? 3.2 : 1.1)), .15, st ? 6 : 1.8, 0, LEN, '#fff'); if (!st) { flat('grass', s * (curb + 3.7), .13, 3.4, 0, LEN, '#fff'); for (let j = 0; j < 90; j++) { const x = s * (curb + 2.1 + r() * 3.2), z = -r() * LEN; if (yo && z < -26.5) continue; k.add('blade', new T.PlaneGeometry(.42, .2 + r() * .16), x, .22, z, `hsl(80 20% ${70 + r() * 25}%)`, { ry: r() * 3 }) } } flat('paving', s * (curb + 8), .14, 5.2, 0, LEN, '#e9e2d8'); if (!st) chet(s * (curb + 2), .13, .1, .16, '#b9b4aa')
     if (!st) { for (let z = 4 + r() * 2; z < LEN && bosh(z); z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN && bosh(z); z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : LZ)
+    if (!st) yolka(k, rng(i * 71 + s * 13 + kind.length * 29 + 200), s, curb, kind, i, { yo, kuz: KUZ })
     if (kind === 'mahalla') { let z = 0; for (const w of yo ? [11, 14] : [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } 
     else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), fl > 6 ? 6.4 : 3, yo ? 28.6 : 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails) for (let z = 6; z < LEN; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
     if (!st && !CH && r() > .3) { const g = [[-1.6, 6], [1.2, 27]]; for (const [, z] of g) parked.push([kind + i, s, z + r() * 4]) }

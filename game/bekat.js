@@ -260,7 +260,7 @@ function step(dt) {
   if (S.rung > 0) S.rung -= dt; if (S.sayT > 0 && (S.sayT -= dt) <= 0 && !(S.want && S.want < 14)) $('say').hidden = true; if (S.want) { S.want += dt; if (S.want > 16) { S.want = 0; $('say').hidden = true } }
   if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''
   S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (route !== 'bus') snd.fx('clack') } snd.motor(S.v, S.held)
-  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3; for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan()); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
+  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3 && !S.props.some(p => (p.kind === 'odam' || p.kind === 'mashina') && p.d < S.d && p.d > S.d - 65); for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan()); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
   if (R.rails && (S.nextTram -= dt) < 0) { if (S.cars.some(c => c.x === -TX)) S.nextTram = 2; else { const n = S.nav.shift(), m = carOf(n); S.nav.push(n); S.nextTram = 9 + Math.random() * 6; m.rotation.set(0, Math.PI, 0); for (const d of m.userData.doors) { d.rotation.y = 0; d.position.z = d.userData.z } put(m); S.cars.push({ d: S.d + VIEW + 10, m, v: 9, x: -TX }) } }
   for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt * (R.rails ? yol(c) : 1); if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
 }
@@ -279,9 +279,11 @@ function kesib(p, f, dt) {
   } else if (!p.done && f < 2) { p.done = true; if (!p.bad) { if (p.min > 1) { mood(5); snd.fx('good'); note('Yaxshi, to‘xtamasdan o‘tdik') } else note('To‘xtash shart emas edi, sal sekinlash kifoya', 4) } }
   if (p.kut && ket) { p.kut = false; p.v = p.v0 }
   const chek = odam ? 17 : 75; if (p.kut) { p.v = damp(p.v, 0, 7, dt); p.x += p.y * Math.max(0, Math.min(p.v * dt, -1.95 - p.w - r)) } else if (Math.abs(p.x) < chek || p.x * p.y < 0) p.x += p.y * p.v * dt; else p.v = 0
-  if (p.m2) { const q = Math.abs(p.x2), yur = ket || p.yurdi; if (yur) { p.yurdi = true; p.v2 = Math.min(7.5, p.v2 + 2.4 * dt) } else p.v2 = Math.min(7, Math.max(0, (q - 16.9) * .9)); if (p.x2 * p.y > -75) p.x2 -= p.y * p.v2 * dt }
+  if (p.m2) { const q = Math.abs(p.x2), yur = ket || p.yurdi; if (yur) p.yurdi = true; if (yur && !band(p)) p.v2 = Math.min(7.5, p.v2 + 2.4 * dt); else p.v2 = Math.min(7, Math.max(0, (q - 16.9) * .9)); if (p.x2 * p.y > -75) p.x2 -= p.y * p.v2 * dt }
   p.band = p.x * p.y < 15 || !!p.m2 && p.yurdi && p.x2 * p.y > -15
 }
+// Chorrahaga kirib bo'lgan, hali chiqmagan mashina yoki tramvay bormi
+const band = p => S.cars.some(c => { const h = Math.abs(c.x) < 3 ? 15 : 3, m = (c.d - p.d) * Math.sign(c.v) - 9 - h; return m <= -2 && m > -14 - 2 * h })
 // Asosiy yo'ldagi mashina va qarshi tramvay chorraha bo'shashini hamda oldidagini kutadi
 function yol(c) {
   let g = 99; const yon = Math.sign(c.v), h = Math.abs(c.x) < 3 ? 15 : 3

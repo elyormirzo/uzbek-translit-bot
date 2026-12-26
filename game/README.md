@@ -41,3 +41,5 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 20 xil suyakli model (`people.js` 
 `uylar.js`: yo‘l chetidagi uylar. 9 qavatli ravoqli, 5 qavatli panjarali (torsida koshin mozaika), 4 qavatli g‘ishtin uy va mahalla uylari; naqshlar shu yerda chiziladi, namunalar gazeta.uz va mytashkent.uz suratlari.
 
 `mashina.js`: ko‘chadagi mashinalar. Neksiya, Kobalt, Matiz va Damasga o‘xshash to‘rt shakl, zavod belgisiz; ko‘pi oq.
+
+`yolka.js`: yo‘lka hayoti. Ariq va ko‘prikchalar, so‘ri, skameyka, tarvuz yoki qovun uyumi (kuzda), kvas bochkasi, gazeta do‘koni.
