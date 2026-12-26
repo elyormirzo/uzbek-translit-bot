@@ -10,7 +10,7 @@ Eski tramvay, sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi s
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
 
-Uch xil poyezd: yangi oq-ko‘k, eski moviy 81-717 va oq-to‘q ko‘k (`CARS`, `buildCar`). Kamera uch holatda: tashqari, kabina, salon.
+To‘rt xil poyezd: yangi oq-ko‘k, eski moviy 81-717, oq-to‘q ko‘k va Chilonzor yo‘lidagi qora yuzli 8755 (`CARS`, `buildCar`). Kamera uch holatda: tashqari, kabina, salon.
 
 Boshqaruv: ekrandagi pedallar yoki ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera, P pauza.
 

@@ -27,7 +27,7 @@ const ROUTES = {
     lines: [...TALK, [1, 'Chorsudan ko‘kat oldim, vagon rayhon hidiga to‘ldi.'], [0, 'Navoiyning gumbazlariga har safar boshimni ko‘tarib qarayman.'], [3, 'Kosmonavtlarda har safar yulduzlarni sanayman.']], end: 'Poyezd bo‘shadi, ko‘k devorlar jim. Ertaga yana shu yerda.' },
   dostlik: { ...UND, car: 'eski', far: 'yumaloq', name: 'O‘zbekiston yo‘li, davomi', stops: ['Oybek', 'Toshkent', 'Mashinasozlar', 'Do‘stlik'],
     lines: [...TALK, [2, 'Vokzalga ulgursam bo‘ldi, Samarqand poyezdi kutmaydi.'], [0, 'Do‘stlikni ilgari Chkalov derdik. Zavoddan shu yerda tushardik.'], [3, 'Toshkent bekatidagi ko‘k pannolarga har safar to‘xtab qarayman.']], end: 'Do‘stlik. Billur ravoqlar yonib turibdi, oxirgi vagon bo‘shadi.' },
-  qizil: { ...UND, name: 'Chilonzor yo‘li', stops: ['Paxtakor', 'Mustaqillik maydoni', 'Amir Temur xiyoboni', 'Hamid Olimjon', 'Pushkin', 'Buyuk ipak yo‘li'],
+  qizil: { ...UND, car: 'chilonzor', name: 'Chilonzor yo‘li', stops: ['Paxtakor', 'Mustaqillik maydoni', 'Amir Temur xiyoboni', 'Hamid Olimjon', 'Pushkin', 'Buyuk ipak yo‘li'],
     lines: [...TALK, [2, 'Mustaqillikdagi qandillarga qarab bekatimni o‘tkazib yuborganman.'], [1, 'Xiyobonda chinorlar soyasida nabiram bilan uchrashamiz.']], end: 'Buyuk ipak yo‘li, oxirgi bekat. Eshiklar yopiladi, chiroqlar yonib turadi.' },
   yashil: { ...UND, name: 'Yunusobod yo‘li', stops: ['Yunus Rajabiy', 'Abdulla Qodiriy', 'Minor', 'Bodomzor', 'Shahriston', 'Yunusobod'],
     lines: [...TALK, [0, 'Oloy bozoriga Abdulla Qodiriyda tushiladi, adashmang.'], [3, 'Bodomzorda tushsangiz, Teleminora shundoq yoningizda.']], end: 'Yunusobod. Qora shiftdagi chiroqlar yulduzdek qoldi, poyezd bo‘shadi.' },
