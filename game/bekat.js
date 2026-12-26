@@ -2,7 +2,7 @@
 import * as T from './vendor/three.module.min.js'
 import { Person, ready as peopleReady } from './people-kit.js'
 import { Lobby, platformEnd, endOf, climb } from './kirish.js'
-import { sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, buildSedan, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildSheep, buildMark } from './real.js'
+import { sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, buildSedan, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
 import { buildChorsu, RASTA } from './chorsu.js'
 import { joy, TUR, KADR, buildAtrof, buildMinora } from './atrof.js'
 import { buildTram } from './tramvay.js'
@@ -114,7 +114,7 @@ const snd = (() => {
       if (n === 'door') { noise(t, .5, .2, 1900); tone(t + .45, 130, .09, .3, 'square', 70) }
       if (n === 'chime') { tone(t, f(76), .7, .2); tone(t + .3, f(72), 1, .2) }
       if (n === 'bell') { if (kind === 'tram') for (const d of [0, .17, .34]) { tone(t + d, 1480, .7, .24); tone(t + d, 3730, .3, .09) } else if (kind === 'metro') { for (const [d, v] of [[0, .16], [.45, .07], [.85, .03]]) { tone(t + d, 392, .4, v, 'sawtooth'); tone(t + d, 494, .4, v, 'sawtooth') } } else { tone(t, 330, .4, .16, 'square'); tone(t, 415, .4, .14, 'square') } }
-      if (n === 'good') [74, 77, 81].forEach((m, i) => tone(t + i * .1, f(m), .5, .15, 'triangle')); if (n === 'bad') tone(t, 190, .35, .22, 'triangle', 120); if (n === 'baa') { tone(t, 420, .5, .12, 'sawtooth', 340) }
+      if (n === 'good') [74, 77, 81].forEach((m, i) => tone(t + i * .1, f(m), .5, .15, 'triangle')); if (n === 'bad') tone(t, 190, .35, .22, 'triangle', 120);
     }
   }
 })()
@@ -182,10 +182,9 @@ function newRun(r) {
   if (R.rails) for (const s of S.stops) if (s.name === 'Chorsu') S.props.push({ kind: 'chorsu', d: s.d, m: put((geos.chorsu ||= buildChorsu()).make()) })
   if (!R.metro || R.up) for (const s of S.stops) { const j = s.name !== 'Chorsu' && joy(s.name); if (j) { const m = () => (geos['joy' + j + !!R.kuz] ||= buildAtrof(j, R.kuz)).make(!(TEL && R.up)); S.props.push({ kind: 'joy', d: s.d, y: R.up ? -UP : 0, make: m, m: null }) } }
   minoraD = (S.stops.find(s => s.name === 'Bodomzor' && !R.metro) || { d: 1e9 }).d
-  const nima = []; while (nima.length < S.stops.length) nima.push(...['odam', 'mashina', 'sheep'].sort(() => Math.random() - .5)); if (nima[0] === 'sheep') nima.push(nima.shift())
+  const nima = []; while (nima.length < S.stops.length) nima.push(...['odam', 'mashina'].sort(() => Math.random() - .5))
   if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + (R.rails ? 205 : 165), red: i % 2 === 0 || Math.random() < .4, m: put((geos['lr' + !!R.rails] ||= buildLight('r', R.rails)).make()), g: put((geos['lg' + !!R.rails] ||= buildLight('g', R.rails)).make()), t: 0 }; S.props.push(L); if (!R.rails) return; const d = s.d + KESISH, k = nima[i]
-    if (k === 'sheep') S.props.push({ kind: 'sheep', d, m: put((geos.sheep ||= buildSheep()).make()), off: 0 })
-    else if (k === 'odam') { const P = person(ARALASH[Math.random() * 16 | 0]); S.props.push({ kind: k, d, dz: -6.3, P, x: 6.4, y: -1, w: .3, v: 0 }) }
+    if (k === 'odam') { const P = person(ARALASH[Math.random() * 16 | 0]); S.props.push({ kind: k, d, dz: -6.3, P, x: 6.4, y: -1, w: .3, v: 0 }) }
     else { const y = Math.random() < .5 ? -1 : 1, mk = () => { const m = put(buildSedan(RANG[Math.random() * 5 | 0])); m.visible = false; return m }; S.props.push({ kind: k, d, dz: -y * 2, m: mk(), x: -y * 60, y, w: 2.4, v: 0, m2: mk(), x2: y * 52, v2: 0 }) } })
   car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf(r, 1), carOf(r, 2)] : [])]; for (const c of train) scene.add(c); if (TEL && R.metro) train.slice(1).forEach(soyasiz)
   const e = R.env, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; scene.environment = envs[r] ||= R.metro && !R.up ? hallEnv(renderer) : skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = !R.metro || !!R.up; far.position.y = R.up ? -UP : 0; scene.fog.color.set(e.fog); scene.fog.near = R.metro && !R.up ? 30 : 70; scene.fog.far = R.metro && !R.up ? 200 : 620
@@ -242,9 +241,7 @@ function step(dt) {
   for (const p of S.props) {
     const u = p.d - S.d
     if (p.kind === 'light') { if (p.red && u < 42 && !p.pass) { p.t += dt * (S.v < 2 ? 1 : .22); if (p.t > 2.6) p.red = false } if (u < HALF - 1 && !p.pass) { p.pass = true; if (p.red) { mood(-12); note('Qizil chiroqdan o‘tib ketdik'); snd.fx('bad') } } else if (p.red && u < 75 && !p.told) { p.told = true; note('Oldinda qizil chiroq') } }
-    if (p.kind === 'sheep' && !p.gone) { if (u < 60 && !p.told) { p.told = true; note(`Relsda qo‘ylar! ${R.bell}ni bosing`, 5); snd.fx('baa') } if (S.rung > 0 && u < 65) { p.gone = true; mood(4); snd.fx('baa') } else if (u < HALF + 4.5 && S.v > 0) { S.v = 0; if (!p.hit) { p.hit = true; mood(-6); note(`${R.bell}ni bosing, qo‘ylar o‘tsin`, 6) } } }
     if (p.kind === 'odam' || p.kind === 'mashina') kesib(p, u + p.dz * (p.kind === 'odam' ? 1 : 0) - HALF, dt)
-    if (p.kind === 'sheep' && p.gone) p.off = Math.min(9, p.off + dt * 3.2)
   }
   if (S.rung > 0) S.rung -= dt; if (S.sayT > 0 && (S.sayT -= dt) <= 0 && !(S.want && S.want < 14)) $('say').hidden = true; if (S.want) { S.want += dt; if (S.want > 16) { S.want = 0; $('say').hidden = true } }
   if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''
@@ -274,7 +271,7 @@ function kesib(p, f, dt) {
 // Asosiy yo'ldagi mashina va qarshi tramvay chorraha bo'shashini hamda oldidagini kutadi
 function yol(c) {
   let g = 99; const yon = Math.sign(c.v), h = Math.abs(c.x) < 3 ? 15 : 3
-  for (const p of S.props) if (p.kind === 'sheep' ? p.told && p.off < 9 : p.told && (p.band || !p.on)) { const m = (c.d - p.d) * yon - 9 - h; if (m > -2) g = Math.min(g, m) }
+  for (const p of S.props) if ((p.kind === 'odam' || p.kind === 'mashina') && p.told && (p.band || !p.on)) { const m = (c.d - p.d) * yon - 9 - h; if (m > -2) g = Math.min(g, m) }
   for (const o of S.cars) if (o !== c && o.x === c.x && Math.sign(o.v) === yon) { const m = (c.d - o.d) * yon - 6; if (m > -3) g = Math.min(g, m) }
   return clamp(g / 12, 0, 1)
 }
@@ -294,7 +291,7 @@ function draw(dt) {
   for (const p of S.props) {
     if (p.kind === 'odam') { const g = p.P.g, yu = p.on && !p.kut && Math.abs(p.x) < 17; g.position.set(p.x, Math.abs(p.x) > 13.2 ? .19 : .04, S.d - p.d - p.dz); g.rotation.set(0, -HP, 0); p.P.pose(now, yu ? 1 : 0, p.x * 4.6, 0, p.kut ? -.8 : 0); continue }
     if (p.kind === 'mashina') { for (const [m, x, y, z] of [[p.m, p.x, p.y, p.dz], [p.m2, p.x2, -p.y, -p.dz]]) { m.visible = !!p.told && Math.abs(x) < 74 && Math.abs(p.d - S.d) < 200; m.position.set(x, .185 * clamp((Math.abs(x) - 11.5) / 1.8, 0, 1), S.d - p.d - z); m.rotation.y = -y * HP } continue }
-    if (p.make) { const on = Math.abs(p.d - S.d) < 520; if (on && !p.m) p.m = put(p.make()); if (p.m) { p.m.position.set(0, p.y, S.d - p.d); p.m.visible = on } continue } p.m.position.set(p.kind === 'sheep' ? X + (p.off || 0) : 0, p.gone ? Math.abs(Math.sin(now * 11)) * .07 : 0, S.d - p.d); p.m.visible = p.kind === 'light' ? p.red : p.kind !== 'chorsu' || Math.abs(p.d - S.d) < 640; if (p.g) { p.g.position.copy(p.m.position); p.g.visible = !p.red } }
+    if (p.make) { const on = Math.abs(p.d - S.d) < 520; if (on && !p.m) p.m = put(p.make()); if (p.m) { p.m.position.set(0, p.y, S.d - p.d); p.m.visible = on } continue } p.m.position.set(0, 0, S.d - p.d); p.m.visible = p.kind === 'light' ? p.red : p.kind !== 'chorsu' || Math.abs(p.d - S.d) < 640; if (p.g) { p.g.position.copy(p.m.position); p.g.visible = !p.red } }
   for (const c of S.cars) c.m.position.set(c.x, 0, S.d - c.d)
   const k = S.v / R.max, shakeY = CALM ? 0 : Math.sin(S.d * 2.1) * .012 * k; S.sway = damp(S.sway, cur * 30, 3, dt); train.forEach((c, i) => c.position.set(X, i ? 0 : shakeY, i * 19.5)); for (const w of car.userData.wheels) w.rotation.x = -S.d / .5 * (w.rotation.y ? -1 : 1); car.rotation.set(-S.a * .004, 0, S.sway + (CALM ? 0 : Math.sin(S.d * .5) * .006 * k))
   for (const d of doors) { const { z, q, s, w } = d.userData; if (s < 0) continue; if (R.metro) { d.position.z = z + q * S.open * .6; d.position.x = C.W / 2 - .005 + S.open * .035 } else { d.rotation.y = -q * S.open * 1.35; d.position.z = z + q * S.open * w * .42; d.position.x = C.W / 2 - .005 - S.open * .12 } }
