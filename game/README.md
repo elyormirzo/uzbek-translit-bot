@@ -6,7 +6,7 @@ Eski tramvay, sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi s
 
 - `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
 - `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
-- `kirish.js`: metroga kirish zali (karta, turniket, eskalator) va platforma uchidagi eskalatorlar
+- `kirish.js`: metroga kirish zallari (oltita boshlang‘ich bekatning har biri suratiga qarab), turniket, eskalator, zina
 - `metro-logo.png`: Toshkent metrosining rasmiy belgisi (poyezd va bekat ustunlarida). Ommaviy yoki tijoriy chiqarishdan oldin ruxsat kerak
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).

@@ -9,10 +9,10 @@ export const rng = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s /
 const NP = (() => { const r = rng(9), a = new Float32Array(65536); for (let i = 0; i < 65536; i++) a[i] = r(); return a })()
 function noise(x, y, p) { const X = Math.floor(x), Y = Math.floor(y), f = x - X, g = y - Y, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => NP[(((b % p) + p) % p) * 256 + ((a % p) + p) % p]; return (h(X, Y) * (1 - u) + h(X + 1, Y) * u) * (1 - v) + (h(X, Y + 1) * (1 - u) + h(X + 1, Y + 1) * u) * v }
 const fbm = (x, y, p, o = 4) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise(x, y, p); x *= 2; y *= 2; p *= 2; a *= .5 } return s }
-function canvas(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })] }
+export function canvas(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })] }
 function grain(g, w, h, amt, p = 8, fine = .5) { const im = g.getImageData(0, 0, w, h), d = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = (fbm(x / w * p, y / h * p, p, 4) - .47) * amt + (NP[(x * 73 + y * 151) & 65535] - .5) * amt * fine, i = (y * w + x) * 4; d[i] += n; d[i + 1] += n; d[i + 2] += n } g.putImageData(im, 0, 0) }
 function normalOf(c, k) { const w = c.width, h = c.height, s = c.getContext('2d').getImageData(0, 0, w, h).data, [o, g] = canvas(w, h), im = g.createImageData(w, h), L = (x, y) => { const i = (((y + h) % h) * w + (x + w) % w) * 4; return (s[i] + s[i + 1] + s[i + 2]) / 765 }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (L(x - 1, y) - L(x + 1, y)) * k, dy = (L(x, y + 1) - L(x, y - 1)) * k, n = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4; im.data[i] = (dx * n + 1) * 127.5; im.data[i + 1] = (dy * n + 1) * 127.5; im.data[i + 2] = (n + 1) * 127.5; im.data[i + 3] = 255 } g.putImageData(im, 0, 0); return o }
-const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t }
+export const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t }
 const paint = (w, fn, n = 0) => { const [c, g] = canvas(w); fn(g, w); return { map: tex(c), ...(n ? { normalMap: tex(normalOf(c, n), false) } : {}) } }
 
 export const M = {}
