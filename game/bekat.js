@@ -5,7 +5,8 @@ import { Lobby, platformEnd, endOf, climb } from './kirish.js'
 import { hol, osmon, vaqt, tomchilar, oynaTomchi, soyabon, chegara, surish } from './yomgir.js'
 import { mashina, TURLAR } from './mashina.js'
 import { jonla, yurgiz } from './jon.js'
-import { buildBozor, bozorOch, bozorYop, bozorYur } from './bozor.js'
+import { BozorOvoz } from './bozor-ovoz.js'
+import { buildBozor, bozorOch, bozorYop, bozorYur, bozorEshit } from './bozor.js'
 import { M, nurY, nurR, sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
 import { buildChorsu } from './chorsu.js'
 import { joy, TUR, KADR, buildAtrof, buildMinora } from './atrof.js'
@@ -120,7 +121,7 @@ let qong; function qongiroq(ac) {
   let m = 0; for (let i = 0; i < n; i++) { a[i] = Math.tanh(a[i] * .8); if (i > n * .8) a[i] *= 1 - (i - n * .8) / (n * .2); m = Math.max(m, Math.abs(a[i])) } for (let i = 0; i < n; i++) a[i] *= .5 / m; return b
 }
 const snd = (() => {
-  let ac, out, hum, humG, rainG, nb, next = 0, st = 0, timer, yomV = -1, tur = '', YOZ = {}, yoz = null, kut = [], loop, loopG, shahar, shaharG, dvig, dvigG, kel; const f = n => 440 * 2 ** ((n - 69) / 12)
+  let ac, out, hum, humG, rainG, nb, next = 0, st = 0, timer, yomV = -1, tur = '', YOZ = {}, yoz = null, kut = [], loop, loopG, shahar, shaharG, dvig, dvigG, kel, boz; const f = n => 440 * 2 ** ((n - 69) / 12)
   const MEL = [62, 0, 0, 69, 0, 67, 65, 0, 64, 0, 65, 0, 62, 0, 0, 0, 57, 0, 62, 0, 65, 0, 64, 62, 60, 0, 0, 0, 57, 0, 0, 0, 65, 0, 0, 69, 0, 72, 70, 0, 69, 0, 67, 0, 65, 0, 0, 0, 64, 0, 65, 67, 0, 65, 64, 0, 62, 0, 0, 0, 0, 0, 0, 0]
   const tone = (t, fr, d, v, type = 'sine', to) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(fr, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05) }
   const noise = (t, d, v, fr, q = 1) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d) }
@@ -132,6 +133,8 @@ const snd = (() => {
   const yurish = () => { jim(); const [n, l] = NOM[tur] || ['yur', 9]; if (!tur || !yoz?.[n]) return; loop = aylan(yoz[n], l, loopG ||= ac.createGain()); if (yoz.shahar) { shahar = aylan(yoz.shahar, tur === 'm' ? 6.5 : 12, shaharG ||= ac.createGain()); shaharG.gain.setTargetAtTime(.22, ac.currentTime, .8) } if (yoz.motorM) dvig = aylan(yoz.motorM, 3.2, dvigG ||= ac.createGain()) }
   const yukla = async () => { const f = tur === 's' ? 'ovoz2' : tur === 'm' ? 'ovoz3' : 'ovoz'; yoz = YOZ[f]; if (yoz) return; const y = yoz = YOZ[f] = {}; kut = []; try { const { OVOZ } = await (f === 'ovoz2' ? import('./ovoz2.js') : f === 'ovoz3' ? import('./ovoz3.js') : import('./ovoz.js')); await Promise.all(Object.entries(OVOZ).map(async ([k, v]) => { y[k] = await ac.decodeAudioData(Uint8Array.from(atob(v), c => c.charCodeAt(0)).buffer) })); y.tayyor = true; if (yoz === y && (state === 'run' || state === 'kirish')) { yurish(); for (const [n, v, t] of kut) if (performance.now() - t < 1500) chal(n, v) } } catch { YOZ[f] = null; if (yoz === y) yoz = null } kut = [] }
   return {
+    // bozor ovozi: birinchi marta bozorga yaqinlashganda tayyorlanadi
+    bozor(o) { if (!ac || !o && !boz) return; boz ||= new BozorOvoz(ac, out, TEL); o ? boz.yur(o) : boz.v && boz.yur({ v: 0, mangal: 0, ochiq: 0, yon: 0, kam: 0 }) }, get boz() { return boz },
     get yoz() { return { tur, dvig: !!dvig, shahar: !!shahar, tayyor: !!yoz?.tayyor, loop: !!loop, g: loopG?.gain.value, r: loop?.playbackRate.value } },
     start(kind) {
       try {
@@ -141,7 +144,7 @@ const snd = (() => {
         ac.resume(); const q = ROUTES[kind]; tur = q?.rails ? kind === 'tram' ? 'e' : kind === 'tatra' ? 't' : 'y' : q?.sim ? 's' : q?.metro ? 'm' : ''; if (tur) yukla(); else yoz = null; yurish(); this.mute(save.mute); yomV = -1; clearInterval(timer); next = ac.currentTime + .1; timer = setInterval(tick, 60)
       } catch { ac = null }
     },
-    stop() { clearInterval(timer); yomV = -1; if (ac) { humG.gain.value = 0; jim(); rainG.gain.cancelScheduledValues(0); rainG.gain.value = 0 } }, yomgir(v) { if (ac && v !== yomV) { yomV = v; rainG.gain.setTargetAtTime(v, ac.currentTime, .35) } }, mute(v) { if (out) out.gain.value = v ? 0 : .8 },
+    stop() { clearInterval(timer); yomV = -1; if (ac) { boz?.jim(); humG.gain.value = 0; jim(); rainG.gain.cancelScheduledValues(0); rainG.gain.value = 0 } }, yomgir(v) { if (ac && v !== yomV) { yomV = v; rainG.gain.setTargetAtTime(v, ac.currentTime, .35) } }, mute(v) { if (out) out.gain.value = v ? 0 : .8 },
     motor(v, gas) { if (ac) { hum.frequency.setTargetAtTime(38 + v * 8, ac.currentTime, .1); humG.gain.setTargetAtTime((v < .1 ? .02 : .05 + gas * .06) * (loop ? .55 : 1), ac.currentTime, .15); if (loop) { loop.playbackRate.setTargetAtTime(.72 + v * .024, ac.currentTime, .2); loopG.gain.setTargetAtTime(v < .1 ? 0 : Math.min(1, .15 + v / 9) * .55, ac.currentTime, .25) } if (dvig) { dvig.playbackRate.setTargetAtTime(.22 + v * .045, ac.currentTime, .15); dvigG.gain.setTargetAtTime(v < .3 ? 0 : .1 + gas * .16, ac.currentTime, .2); shaharG.gain.setTargetAtTime(v < 1 ? .5 : .06, ac.currentTime, .6) } } },
     fx(n, kind) {
       if (!ac) return; const t = ac.currentTime
@@ -234,6 +237,7 @@ function crowd(dt) {
   const R = ROUTES[route]; let n = S.stops.findIndex(s => s.d > S.d - 34); if (n < 0 || S.stops[n].d - S.d > 175) n = -1
   if (n !== S.crowdN) { for (const c of S.crowd) letGo(c.P); S.crowd = n < 0 ? [] : crowdAt(S.stops[n], n); S.crowdN = n; bozorgaChiq(); const b = n >= 0 && bozorTuri(S.stops[n]); if (b) S.bz = bozorOch(b, S.stops[n].d, { person, put, tel: TEL, tun: !!R.tun, yom: YOM, soy: SOY }); if (S.bz) for (const c of S.bz.L) c.P.bz = 1 }
   if (S.bz) bozorYur(S.bz, now, dt, S.d, renderer.domElement.height)
+  if (state === 'run') { const e = S.bz && bozorEshit(S.bz, S.d); if (e) { e.ochiq = cab || salon ? .12 + .88 * S.open : .55 + .45 * S.open; e.v *= .55 + .45 * e.ochiq; e.yon = .3; e.kam = (R.tun ? .6 : 1) * (YOM ? .7 : 1) } snd.bozor(e) }
   for (const c of S.crowd) if (c.esc != null) { const W = 9, E = c.E ||= endOf(S.stops[n].name, c.esc, !!R.up), L = W + E.H + .3, a = (now * .75 + c.ph) % L, s = c.up ? a : L - a, h = s - W, q = c.esc ? -1 : 1, z = 59.95 - E.z0 + h, x0 = escX({ name: S.stops[n].name }), ride = h > 0
     c.P.g.position.set(q * (x0 - (x0 === 7.4 ? 1.8 * clamp((.3 - h) / 1.5, 0, 1) : 0) + (c.up ? -.72 : .72) * clamp(1 + h * .4, .3, 1)), SIDE + (ride ? E.sg * climb(h, E.rise) : 0), S.d - c.d - q * z); c.P.g.rotation.set(0, (c.up ? 1 : 0) !== c.esc ? Math.PI : 0, 0); c.P.pose(now, ride && !E.zina ? 0 : .7, a * 4.6) }
   else { if (c.go) { c.z += dt * c.go * (c.ry ? -1 : 1); if (c.z > 30) c.z = -26; if (c.z < -26) c.z = 30 } c.P.g.position.set(c.x, c.y, S.d - c.d + c.z); c.P.g.rotation.set(0, c.ry + (c.go ? 0 : Math.sin(now * .22 + c.ph) * .14), 0); !c.go && !c.P.s && !PHONE.includes(c.P.i) && c.ph > 3 ? c.P.jon(now, { tur: 'gap' }) : c.P.pose(now, c.go ? 1 : 0, c.z * (c.ry ? -1 : 1) * 4.6 + c.ph, !c.go && !c.P.s && PHONE.includes(c.P.i) ? 1 : 0) }
@@ -438,4 +442,4 @@ async function start(d) {
 window.claude?.hot?.snapshot(() => state === 'run' || state === 'pause' ? { run: { id: route, at: Math.max(0, S.at - (S.phase === 'drive' ? 1 : 0)), mood: S.mood, served: S.served, good: S.good } } : {})
 const boot = d => start(d).catch(e => { const l = $('load'); if (l) l.textContent = 'O‘yin ochilmadi: brauzeringiz WebGL’ni qo‘llamasligi mumkin.'; console.error(e) })
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data)
-window.__ob = { get S() { return S }, get state() { return state }, get ovoz() { return snd.yoz }, keys, step, draw, hud, door, bell, begin, err, view, renderer, people: peopleReady, enter, tapCard, get lobby() { return lobby }, drawLobby } // sinov uchun
+window.__ob = { get S() { return S }, get state() { return state }, get ovoz() { return snd.yoz }, get boz() { return snd.boz }, keys, step, draw, hud, door, bell, begin, err, view, renderer, people: peopleReady, enter, tapCard, get lobby() { return lobby }, drawLobby } // sinov uchun

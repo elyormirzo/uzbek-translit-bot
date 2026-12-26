@@ -85,9 +85,11 @@ export function bozorOch(tur, d, { person, put, tel, tun, yom, soy }) {
   if (J.zina) [-27, -34, -42, -49].forEach((z, i) => { if (i > 1 && tel) return; const P = person([1, 18, 4, 7][i]); if (i % 2) P.buyum(Q.sumka(i % 3)); if (yom) soy(P); L.push({ P, zina: 1, s: i * 5.3, v: .62, z0: z, ry: 0, y: .15, o: { tur: 'yuk', walk: 1 } }) })
   const tut = put(tutun([[mx, 1.05, mz, 1], [mx, 1.05, mz - .7, 1], [mx, 1.05, mz + .7, 1], [qx, 1.1, qz, .7], [tx + .3, 1.6, tz, .55], [cx - .2, 1.75, cz - 2.1, .3]], tun)), qush = !tun && !yom ? kaptar(J.kaptar, tel ? 9 : 16) : 0; if (qush) for (const m of qush.m) put(m)
   if (qush) { const [kx, kz] = J.kaptar; odam(25, kx + 1.6, kz - .9, YOL - .5, { tur: 'tanla' }); odam(24, kx + 1.7, kz + .5, YOL + .3, { tur: 'gap' }, 0, 1) }
-  return { L, d, tut, qush }
+  return { L, J, d, tut, qush }
 }
 export function bozorYop(B, { letGo, olib }) { for (const c of B.L) { letGo(c.P); if (c.m) olib(c.m) } olib(B.tut); B.tut.geometry.dispose(); B.tut.material.dispose(); if (B.qush) for (const m of B.qush.m) { olib(m); m.dispose() } }
+// ovoz uchun: bozor qanchalik yaqin, mangal qayerda (tinglovchi yo'lda turibdi)
+export function bozorEshit(B, Sd, tel) { const z = B.d - Sd, [mx, mz] = B.J.mangal, u = Math.max(0, z - 42, -58 - z); return { v: 1 / (1 + (u / 24) ** 2) * Math.max(0, Math.min(1, (150 - u) / 60)), mangal: 1 / (1 + ((mz - z) ** 2 + (mx - 8) ** 2) / 260), uch: !!B.qush && B.qush.uch >= 0, qush: !!B.qush } }
 export function bozorYur(B, t, dt, Sd, bal) {
   const Z = Sd - B.d
   for (const c of B.L) {
