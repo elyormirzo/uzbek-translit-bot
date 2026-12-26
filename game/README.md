@@ -43,6 +43,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 `mashina.js`: ko‘chadagi mashinalar. Neksiya, Kobalt, Matiz va Damasga o‘xshash to‘rt shakl, zavod belgisiz; ko‘pi oq.
 
 `mozaika.js`: uylar torsidagi 9 ta koshin panno (kosmonavt, samolyotlar, dirijabl, “Suv”, karnaychi, dutorchi va raqqosa, Shirin, Chilonzordagi birinchi mozaika, aeroport naqshi). Namuna: gazeta.uz, “Гид по знаковым мозаикам Ташкента”; suratlar olinmagan, hammasi kodda chizilgan, bitta atlasda.
+- `bozor.js`: bozor hayoti (Chorsu, Farg‘ona yo‘li, Farhod): mangal, osh qozoni, tandir, choyxona, sopol laganlar, ziravor, do‘ppi, tarvuz; sotuvchi va xaridorlar, aravakash, non ko‘targan yigit, kaptarlar, tutun, kechki chiroqlar
 
 `dokon.js`: do‘konlar. 9 xil vitrina (non, dorixona, choyxona, kitob, oshxona, gul, market, sartarosh, meva), 5 xil peshlavha (lotin va kirill) va eshik oldidagi mollar.
 

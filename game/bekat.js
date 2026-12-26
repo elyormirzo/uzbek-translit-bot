@@ -5,8 +5,9 @@ import { Lobby, platformEnd, endOf, climb } from './kirish.js'
 import { hol, osmon, vaqt, tomchilar, oynaTomchi, soyabon, chegara, surish } from './yomgir.js'
 import { mashina, TURLAR } from './mashina.js'
 import { jonla, yurgiz } from './jon.js'
+import { buildBozor, bozorOch, bozorYop, bozorYur } from './bozor.js'
 import { M, nurY, nurR, sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
-import { buildChorsu, RASTA } from './chorsu.js'
+import { buildChorsu } from './chorsu.js'
 import { joy, TUR, KADR, buildAtrof, buildMinora } from './atrof.js'
 import { buildTram } from './tramvay.js'
 
@@ -192,7 +193,7 @@ function chunk(i) {
   return g
 }
 
-const SOY = P => P.soya(soyabon(Math.random() * 6 | 0)), free = [], person = w => { const i = free.findIndex(p => p.i === w), p = i < 0 ? new Person(w, patch) : free.splice(i, 1)[0]; scene.add(p.g); return p }, letGo = p => { p.soya(); scene.remove(p.g); free.push(p) }
+const SOY = P => P.soya(soyabon(Math.random() * 6 | 0)), free = [], person = w => { const i = free.findIndex(p => p.i === w), p = i < 0 ? new Person(w, patch) : free.splice(i, 1)[0]; scene.add(p.g); return p }, letGo = p => { p.bz = 0; p.soya(); scene.remove(p.g); free.push(p) }
 const YOMGAP = [[1, 'Soyabonim uyda qolibdi. Yaxshiyam siz keldingiz.'], [2, 'Yomg‘irda oynaga suyanib ketishning o‘zi bir rohat.'], [0, 'Yomg‘ir – baraka, bolam. Shoshilmang, yo‘l ho‘l.']], PHONE = [1, 6, 7, 9, 18], ARALASH = [14, 8, 10, 5, 12, 17, 15, 4, 16, 9, 19, 6, 13, 7, 18, 11] // bekatda bir xil odam yonma-yon turmasin
 // bekatdagi boshqa odamlar: kutib turganlar, o'tib ketayotganlar, narigi platforma
 function crowdAt(s, n) {
@@ -200,8 +201,8 @@ function crowdAt(s, n) {
   const zs = R.metro ? [-17.2, -15.6, -13.4, -12.6, -10.8, -9.7, -8.9, -6.6, -5.8, 14.8, 15.6, 17.8, 21, 25] : [-9.4, -8.4, -6.3]
   zs.forEach((z, i) => add(kim(), e + 1.25 + r(i) * .55, z + r(i + 20) * .8, -HP + (r(i + 40) - .5) * 1.5))
   if (R.metro) { for (let i = 0; i < 4; i++) add(kim(), 9.35 + r(i + 80) * .5, -14 + i * 11 + r(i) * 5, i % 2 ? 0 : Math.PI, 1.05 + r(i + 9) * .35); for (let i = 0; i < 5; i++) add(kim(), -e - 1.3 - r(i + 30) * .5, -11 + i * 6.5 + r(i + 33) * 2, HP + (r(i + 50) - .5) * 1.2) }
-  if (R.rails && s.name === 'Chorsu') { RASTA.forEach(([x, z], i) => { if (i % 2 === 0 || i > 8) add([19, 2, 10, 15, 16, 14, 11][i % 7], x + 1.15, z, -HP) }); for (let i = 0; i < 5; i++) add(kim(), 14.6 + (i % 2) * .8, -24 + i * 11, i % 2 ? 0 : Math.PI, .9 + r(i) * .4) }
-  const jy = !R.metro && s.name !== 'Chorsu' && joy(s.name); if (jy) { const x0 = R.rails ? 15.4 : 13.6; for (let i = 0; i < 6; i++) add(kim(), x0 + (i % 3) * .75, -24 + i * 9, i % 2 ? 0 : Math.PI, .85 + r(i) * .45); if (jy[0] === 'bozor') [-58, -51, -44, -8.5, -5, 8, 15].forEach((z, i) => add([19, 2, 10, 15, 16, 14, 11][i], 21.55, z, -HP)); else for (let i = 0; i < 3; i++) add(kim(), 18.2 + i * .8, -15 + (i % 2) * .5, HP + (i - 1) * .7) }
+  if (R.rails && s.name === 'Chorsu') { for (let i = 0; i < 5; i++) add(kim(), 14.6 + (i % 2) * .8, -24 + i * 11, i % 2 ? 0 : Math.PI, .9 + r(i) * .4) }
+  const jy = !R.metro && s.name !== 'Chorsu' && joy(s.name); if (jy) { const x0 = R.rails ? 15.4 : 13.6; for (let i = 0; i < 6; i++) add(kim(), jy[0] === 'bozor' ? 14.5 + (i % 3) * .4 : x0 + (i % 3) * .75, -24 + i * 9, i % 2 ? 0 : Math.PI, .85 + r(i) * .45); if (jy[0] !== 'bozor') for (let i = 0; i < 3; i++) add(kim(), 18.2 + i * .8, -15 + (i % 2) * .5, HP + (i - 1) * .7) }
   if (R.metro) for (let i = 0; i < 3; i++) L.push({ P: person(kim()), esc: i === 1 ? 1 : 0, up: i !== 2, x: 0, z: 0, ry: 0, y: SIDE, d: s.d, ph: i * 9 })
   if (YOM && !R.metro) for (const c of L) if (c.go || c.x < 10 && c.z < -7) SOY(c.P)
   return L
@@ -226,14 +227,17 @@ function yurar(dt) {
   for (const c of S.yur) { if (!ok(c.d + c.y * 2.2, c.s)) c.y *= -1; const bola = c.P.i > 23 && !c.P.s, u = c.d - S.d; if (bola && !c.sal && u < 26 && u > 12 && Math.random() < dt * 1.2) c.sal = 4.2; if (c.sal > 0) { c.sal -= dt; const k = clamp(Math.min(c.sal, 4.2 - c.sal) * 2.2, 0, 1), y0 = c.s > 0 ? -HP : HP; c.ry = damp(c.ry, y0 + (u > 0 ? .4 : -.4) * c.s, 6, dt); if (c.sal <= 0) c.sal = -1; c.P.g.position.set(c.x, .15, S.d - c.d); c.P.g.rotation.set(0, c.ry, 0); c.P.jon(now, { tur: 'salom', u: k }); continue }
     const q = c.y > 0 ? Math.PI : 0, bur = Math.abs(c.ry - q) > .5; c.ry = damp(c.ry, q, 4, dt); if (!bur) { c.d += c.y * c.v * dt; c.yo += c.v * dt } c.P.g.position.set(c.x, .15, S.d - c.d); c.P.g.rotation.set(0, c.ry, 0); c.P.pose(now, 1, c.yo * 4.6 * .92 / (c.P.hip || .92), 0, 0) }
 }
+// bekat bozor yonidami
+const bozorTuri = s => { const R = ROUTES[route]; return R.metro ? '' : s.name === 'Chorsu' ? R.rails ? 'chorsu' : '' : joy(s.name)?.[0] === 'bozor' && R.rails ? 'bozor' : '' }, bozorgaChiq = () => { if (S.bz) bozorYop(S.bz, { letGo, olib: m => scene.remove(m) }); S.bz = null }
 function crowd(dt) {
   yurar(dt)
   const R = ROUTES[route]; let n = S.stops.findIndex(s => s.d > S.d - 34); if (n < 0 || S.stops[n].d - S.d > 175) n = -1
-  if (n !== S.crowdN) { for (const c of S.crowd) letGo(c.P); S.crowd = n < 0 ? [] : crowdAt(S.stops[n], n); S.crowdN = n }
+  if (n !== S.crowdN) { for (const c of S.crowd) letGo(c.P); S.crowd = n < 0 ? [] : crowdAt(S.stops[n], n); S.crowdN = n; bozorgaChiq(); const b = n >= 0 && bozorTuri(S.stops[n]); if (b) S.bz = bozorOch(b, S.stops[n].d, { person, put, tel: TEL, tun: !!R.tun, yom: YOM, soy: SOY }); if (S.bz) for (const c of S.bz.L) c.P.bz = 1 }
+  if (S.bz) bozorYur(S.bz, now, dt, S.d, renderer.domElement.height)
   for (const c of S.crowd) if (c.esc != null) { const W = 9, E = c.E ||= endOf(S.stops[n].name, c.esc, !!R.up), L = W + E.H + .3, a = (now * .75 + c.ph) % L, s = c.up ? a : L - a, h = s - W, q = c.esc ? -1 : 1, z = 59.95 - E.z0 + h, x0 = escX({ name: S.stops[n].name }), ride = h > 0
     c.P.g.position.set(q * (x0 - (x0 === 7.4 ? 1.8 * clamp((.3 - h) / 1.5, 0, 1) : 0) + (c.up ? -.72 : .72) * clamp(1 + h * .4, .3, 1)), SIDE + (ride ? E.sg * climb(h, E.rise) : 0), S.d - c.d - q * z); c.P.g.rotation.set(0, (c.up ? 1 : 0) !== c.esc ? Math.PI : 0, 0); c.P.pose(now, ride && !E.zina ? 0 : .7, a * 4.6) }
   else { if (c.go) { c.z += dt * c.go * (c.ry ? -1 : 1); if (c.z > 30) c.z = -26; if (c.z < -26) c.z = 30 } c.P.g.position.set(c.x, c.y, S.d - c.d + c.z); c.P.g.rotation.set(0, c.ry + (c.go ? 0 : Math.sin(now * .22 + c.ph) * .14), 0); !c.go && !c.P.s && !PHONE.includes(c.P.i) && c.ph > 3 ? c.P.jon(now, { tur: 'gap' }) : c.P.pose(now, c.go ? 1 : 0, c.z * (c.ry ? -1 : 1) * 4.6 + c.ph, !c.go && !c.P.s && PHONE.includes(c.P.i) ? 1 : 0) }
-  const all = [...S.crowd.map(c => c.P), ...S.yur.map(c => c.P), ...[...S.jon.values()].flat().filter(c => c.P).map(c => c.P), ...S.pax.map(p => p.P), ...S.props.filter(p => p.P).map(p => p.P)]; cam.getWorldDirection(cd); for (const P of all) { const p = P.g.position; P.dist = p.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false && (P.dist < 9 || (p.x - cp.x) * cd.x + (p.y + 1 - cp.y) * cd.y + (p.z - cp.z) * cd.z > -1) } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > (TEL && R.metro ? 2 : 3) || P.dist > 80))
+  const all = [...S.crowd.map(c => c.P), ...(S.bz ? S.bz.L.map(c => c.P) : []), ...S.yur.map(c => c.P), ...[...S.jon.values()].flat().filter(c => c.P).map(c => c.P), ...S.pax.map(p => p.P), ...S.props.filter(p => p.P).map(p => p.P)]; cam.getWorldDirection(cd); for (const P of all) { const p = P.g.position; P.dist = p.distanceToSquared(cp); P.g.visible = P.dist < (TEL && P.bz ? 2500 : 8100) && P.show !== false && (P.dist < 9 || (p.x - cp.x) * cd.x + (p.y + 1 - cp.y) * cd.y + (p.z - cp.z) * cd.z > -1) } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > (TEL && R.metro ? 2 : 3) || P.dist > 80))
 }
 const cd = new T.Vector3(), KESISH = 135 // tramvay: bekatdan shuncha narida ko'ndalang yo'l kesib o'tadi
 const RANG = ['#ecebe7', '#ecebe7', '#ecebe7', '#ecebe7', '#a9afb3', '#26292d', '#ecebe7', '#7a2420'], TIKO = ['#ecebe7', '#b3262a', '#ecebe7', '#5d7f9c', '#d8b13a'], buildSedan = n => { n ??= Math.random() * 40 | 0; const t = TURLAR[n % 6]; const m = mashina(t, t === 'damas' ? '#ecebe7' : t === 'tiko' ? TIKO[n % 5] : RANG[n % 8]); m.traverse(q => { if (q.isMesh) q.castShadow = q.material === M.paint }); return m } // soyani kuzovning o'zi beradi
@@ -244,12 +248,13 @@ function yengil(on) {
 }
 function newRun(r) {
   yengil(TEL)
-  if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g); o.m2 && scene.remove(o.m2); o.P && letGo(o.P) } for (const o of [...S.pax, ...S.crowd, ...S.yur]) letGo(o.P); for (const L of S.jon.values()) for (const c of L) c.P ? letGo(c.P) : scene.remove(c.kop.m); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
+  if (S) { bozorgaChiq(); for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g); o.m2 && scene.remove(o.m2); o.P && letGo(o.P) } for (const o of [...S.pax, ...S.crowd, ...S.yur]) letGo(o.P); for (const L of S.jon.values()) for (const c of L) c.P ? letGo(c.P) : scene.remove(c.kop.m); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
   route = r; const R = ROUTES[r]; YOM = !!save.yomgir && !(R.metro && !R.up); M.sath.visible = !YOM; C = CARS[R.car || r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : R.rails ? TX : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
   S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], crowd: [], yur: [], jon: new Map(), yurF: [0, 0], crowdN: -1, esc: [], escN: -1, chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...(YOM ? YOMGAP.slice(Math.random() * 3 | 0).slice(0, 1) : []), ...[...R.lines].sort(() => Math.random() - .5)], want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
   S.stops.forEach((s, i) => { S.props.push({ d: s.d, m: put((geos['mark' + r] ||= buildMark(X + C.W / 2 + .5, SIDE + .012, C.L)).make(false)) }); const last = i === S.stops.length - 1; if (!last) for (let j = 0; j < (i === 0 ? 3 : 2 + (Math.random() * 2 | 0)); j++) { const w = (i * 2 + j) % 4, P = person(w), p = { w, P, m: P.g, st: 'wait', x: X + C.W / 2 + 1.7 + (j % 2) * .7, z: -3.4 + j * 1.9, d: s.d, t: 0, ph: Math.random() * 6 }; if (YOM && !R.metro && j !== 1) SOY(P); s.wait.push(p); S.pax.push(p) } })
   if (R.rails) for (const s of S.stops) if (s.name === 'Chorsu') S.props.push({ kind: 'chorsu', d: s.d, m: put((geos.chorsu ||= buildChorsu()).make()) })
-  if (!R.metro || R.up) for (const s of S.stops) { const j = s.name !== 'Chorsu' && joy(s.name); if (j) { const m = () => (geos['joy' + j + !!R.kuz] ||= buildAtrof(j, R.kuz)).make(!(TEL && R.up)); S.props.push({ kind: 'joy', d: s.d, y: R.up ? -UP : 0, make: m, m: null }) } }
+  if (!R.metro || R.up) for (const s of S.stops) { const j = s.name !== 'Chorsu' && joy(s.name); if (j) { const m = () => (geos['joy' + j + !!R.kuz + !!R.tun] ||= buildAtrof(j, R.kuz, !!R.tun)).make(!(TEL && R.up)); S.props.push({ kind: 'joy', d: s.d, y: R.up ? -UP : 0, make: m, m: null }) } }
+  for (const s of S.stops) { const b = bozorTuri(s); if (b) S.props.push({ kind: 'joy', d: s.d, y: 0, make: () => (geos['bz' + b + !!R.tun] ||= buildBozor(b, !!R.tun)).make(!TEL), m: null }) }
   minoraD = (S.stops.find(s => s.name === 'Bodomzor' && !R.metro) || { d: 1e9 }).d
   const nima = []; while (nima.length < S.stops.length) nima.push(...['odam', 'mashina'].sort(() => Math.random() - .5))
   if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + (R.rails ? 205 : 165), red: i % 2 === 0 || Math.random() < .4, m: put((geos['lr' + !!R.rails] ||= buildLight('r', R.rails)).make()), g: put((geos['lg' + !!R.rails] ||= buildLight('g', R.rails)).make()), t: 0 }; S.props.push(L); if (!R.rails) return; const d = s.d + KESISH, k = nima[i]

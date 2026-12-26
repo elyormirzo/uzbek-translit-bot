@@ -12,7 +12,7 @@ const eskir = (m, kuch = 1) => { const e = m.onBeforeCompile; m.onBeforeCompile 
 ` + q.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 {float o=vDv.z+vDv.x*.83,a=dn(vec2(o*1.05,vDv.y*.07+9.)),b=dn(vec2(o*4.6,vDv.y*.24)),c=dn(vec2(o*.24,vDv.y*.31)),d=smoothstep(.42,.86,a*.62+b*.38)*.5+(1.-smoothstep(.2,1.9,vDv.y))*(.18+.3*b);diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.5,.43),d*vTk*${kuch.toFixed(2)})*(.88+.2*c);}`) }; return m }
 let bor = false
-function tayyorla() {
+export function tayyorla() {
   if (bor) return; bor = true; const r = rng(77)
   // fasad: 2x2 xona. g'isht bo'lsa terimi ko'rinadi
   const fasad = (wall, frame, gisht) => { const [c, g] = canvas(1024), [q, h] = canvas(512); g.fillStyle = wall; g.fillRect(0, 0, 1024, 1024); if (gisht) for (let y = 0; y < 48; y++) for (let x = -1; x < 26; x++) { g.fillStyle = `hsl(${26 + r() * 9} ${28 + r() * 16}% ${57 + r() * 14}%)`; g.fillRect(x * 40 + (y % 2) * 20 + 1, y * 21.33 + 1, 37, 18.5) } grain(g, 1024, 1024, 24, 6, .5); h.fillStyle = '#f0f0f0'; h.fillRect(0, 0, 512, 512)

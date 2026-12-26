@@ -1,7 +1,7 @@
 // Bekatlar atrofi: har bekatning haqiqiy belgisi, suratlarga qarab (gazeta.uz, mytashkent.uz, advantour.com, sputniknews.uz).
 // Koordinata: bekat o'rtasi 0, o'ng tomon +x, oldinga -z. Binolar yo'lga (-x) qaraydi.
 import * as T from './vendor/three.module.min.js'
-import { Build, grid, canvas, tex, patch, rng, tree, bush, kuzda, textMat } from './real.js'
+import { Build, grid, canvas, tex, patch, rng, tree, bush, kuzda, textMat, nur } from './real.js'
 import { mat, parcha, quti, aylana, ravoq, devor, qosh, uv, koshinMat, atlasMat, rasta } from './chorsu.js'
 const HP = Math.PI / 2, TAU = HP * 4
 export const JOY = { 'Toshkent vokzali': 'vokzal', 'Shimoliy vokzal': 'vokzal', 'Xadra': 'sirk', 'O‘rda': 'anhor', 'Muqimiy': 'teatr', 'Traktor zavodi': 'zavod', 'Xiyobon': 'xiyobon', 'Abdulla Qodiriy': 'qodiriy', 'Minor': 'minor', 'Bodomzor': 'minora',
@@ -28,7 +28,8 @@ const W = { ry: -HP }
 const old = (k, m, g, x, y, z, c = '#fff') => k.add(m, g, x, y, z, c, W) // yo'lga qaragan shakl: shakl x o'qi -> +z, qalinligi -> -x
 const daraxt = (k, r, L) => L.forEach(([x, z, h = 8]) => tree(k, r, x, z, h + r() * 1.5)), buta = (k, r, L, s = .9) => L.forEach(([x, z]) => bush(k, r, x, z, s + r() * .3))
 const archa = (k, x, z, h = 5) => { k.cyl('bark', x, .5, z, .1, .14, 1, '#6d5a44', { seg: 6 }); const s = x * 7 + z; for (let i = 0; i < 9; i++) { const t = i / 9, R = h * .23 * (1 - t) ** .8 + .06, y = h * (.1 + t * .86), H = h * .2; k.add('cloth', grid(18, 2, (u, v) => { const a = u * TAU + i * .7, q = R * v * (1 + (Math.round(u * 18) % 2 ? .2 : -.12) + Math.sin(a * 3 + s + i) * .07); return [Math.cos(a) * q, y + H * (1 - v) - (v > .9 ? .1 : 0), -Math.sin(a) * q] }), x, 0, z, ['#4c6b45', '#58784c', '#648555'][(i + (s | 0) & 3) % 3]) } }
-const fonar = (k, x, z, c = '#f2f1ec', n = 4) => { k.cyl('matte', x, 1.9, z, .05, .09, 3.8, c, { seg: 8 }); k.cyl('matte', x, .3, z, .14, .24, .6, c, { seg: 8 }); for (let i = 0; i < n; i++) { const a = i / n * TAU; k.ball('paint', x + Math.cos(a) * .5, 3.8, z + Math.sin(a) * .5, .23, '#f6f4ea', { seg: 10 }) } k.ball('paint', x, 4.25, z, .27, '#f6f4ea', { seg: 10 }) }
+let TUN = false; const shar = (k, x, y, z, R) => TUN ? k.ball('lamp', x, y, z, R, '#ffe2ae', { seg: 10, glow: 1.25 }) : k.ball('paint', x, y, z, R, '#f6f4ea', { seg: 10 })
+const fonar = (k, x, z, c = '#f2f1ec', n = 4) => { if (TUN) nur(k, x, .23, z, 11, 11, '#7a5a34'); k.cyl('matte', x, 1.9, z, .05, .09, 3.8, c, { seg: 8 }); k.cyl('matte', x, .3, z, .14, .24, .6, c, { seg: 8 }); for (let i = 0; i < n; i++) { const a = i / n * TAU; shar(k, x + Math.cos(a) * .5, 3.8, z + Math.sin(a) * .5, .23) } shar(k, x, 4.25, z, .27) }
 const skam = (k, x, z) => { for (let j = 0; j < 4; j++) k.box('bark', x - .2 + j * .14, .6, z, .11, .05, 1.9, '#b98a55'); for (let j = 0; j < 3; j++) k.box('bark', x + .34, .78 + j * .15, z, .04, .1, 1.9, '#b98a55'); for (const e of [-.8, .8]) { k.box('metal', x, .38, z + e, .5, .45, .06, '#2c2f31') } }
 const zina = (k, x0, x1, z, w, h, c = '#cbc5b8') => { const n = Math.round(h / .16); for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n; k.box('plaster', (a + x1) / 2, .15 + h * (i + .5) / n, z, x1 - a, h / n, w, i % 2 ? c : '#d8d2c6') } }
 const bayroq = (k, x, y, z, h) => { k.cyl('metal', x, y + h / 2, z, .05, .08, h, '#dfe2e3', { seg: 8 }); const f = (a, b, c) => k.add('cloth', grid(8, 1, (u, v) => [Math.sin(u * 5) * .22, y + h - 1.9 * (a + (b - a) * v) - .1, z + .1 + u * 2.9]), x, 0, 0, c); f(0, .31, '#1f9ad6'); f(.31, .35, '#d0202e'); f(.35, .65, '#f6f6f4'); f(.65, .69, '#d0202e'); f(.69, 1, '#2aa14a') }
@@ -179,7 +180,7 @@ const QUR = {
     let n = 0; for (const z of [-58, -54.5, -51, -47.5, -44, -40.5, -12, -8.5, -5, 8, 11.5, 15]) rasta(k, r, ATL, 20.4, z, n++)
     for (const [x, z, c] of [[24, -20, '#c9302f'], [23, -31, '#2b62b4'], [25, -35.5, '#2f9a55']]) { k.cyl('metal', x, 1.5, z, .04, .04, 2.8, '#ddd', { seg: 6 }); for (let i = 0; i < 8; i++) k.add('cloth', new T.ConeGeometry(1.8, .7, 1, 1, true, i / 8 * TAU, TAU / 8), x, 3, z, i % 2 ? c : '#f3efe4'); k.box('bark', x, .75, z, 1.4, .08, 1.8, '#a9825a'); for (let i = 0; i < 12; i++) k.ball('paint', x + (r() - .5) * 1.1, .87, z + (r() - .5) * 1.4, .1, ['#d9341f', '#e5b22b', '#7da23a'][i % 3], { seg: 7 }) }
     // supurgi ortilgan arava
-    k.box('metal', 18.4, .85, -22, 1.5, .4, 2.6, '#c9ced0'); for (const e of [-.8, .8]) k.cyl('cloth', 18.4 + e, .5, -22, .34, .34, .16, '#222', { rz: HP, seg: 14 }); for (let i = 0; i < 26; i++) k.cyl('cloth', 18.4 + (r() - .5) * 1.2, 1.3 + r() * .9, -22 + (r() - .5) * 1.6, .06, .26, 1.3, ['#c3a066', '#b08c52', '#cfb27c', '#a8684a'][i % 4], { rx: HP + (r() - .5) * .6, seg: 6 })
+    k.box('metal', 18.4, .85, -22, 1.5, .4, 2.6, '#c9ced0'); for (const e of [-.8, .8]) k.cyl('cloth', 18.4 + e, .5, -22, .34, .34, .16, '#222', { rz: HP, seg: 14 }); for (let i = 0; i < 40; i++) k.cyl('cloth', 18.4 + (r() - .5) * 1.2, 1.12 + r() * .55, -22 + (r() - .5) * 1.5, .025, .13, .95, ['#c3a066', '#b08c52', '#cfb27c', '#a8684a'][i % 4], { rx: HP + (r() - .5) * .6, seg: 6 })
     for (const [x, z] of [[24, 24], [38, 20], [52, 22], [28, 42], [46, 42], [28, -78], [44, -80], [58, -76]]) tree(k, r, x, z, 8 + r() * 2); for (const z of [-66, -34, -18, 1, 22]) fonar(k, 17, z, '#55606a', 2)
   },
   // -------------------------------------------------- daha: koshin rasmli to'qqiz qavatlar, bolalar maydonchasi
@@ -221,7 +222,7 @@ function mozaika(v) { return once('mz' + v, () => { const [c, g] = canvas(512, 1
   }
   parcha(g, 512, 1024, r, 9000); g.strokeStyle = '#f0ede3'; g.lineWidth = 7; for (let i = 1; i < 9; i++) { g.beginPath(); g.moveTo(0, i * 113.8); g.lineTo(512, i * 113.8); g.stroke() } for (const x of [150, 362]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1024); g.stroke() } return mat(c, { roughness: .6 }) }) }
 
-export function buildAtrof([tur, x], kuz) { const k = new Build(), r = rng(tur.length * 31 + (x || '').length); kuzda(kuz, () => QUR[tur](k, r, x)); return k }
+export function buildAtrof([tur, x], kuz, tun = false) { TUN = tun; const k = new Build(), r = rng(tur.length * 31 + (x || '').length); kuzda(kuz, () => QUR[tur](k, r, x)); return k }
 
 // Toshkent teleminorasi: uch oyoq, yashil-oq halqa, panjarali tana (haqiqiysi 375 m, bu yerda 165 m)
 export function buildMinora() {
