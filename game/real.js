@@ -16,7 +16,7 @@ const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.
 const paint = (w, fn, n = 0) => { const [c, g] = canvas(w); fn(g, w); return { map: tex(c), ...(n ? { normalMap: tex(normalOf(c, n), false) } : {}) } }
 
 export const M = {}
-const patch = m => { m.onBeforeCompile = s => { s.uniforms.uBend = bend; s.vertexShader = 'uniform vec2 uBend;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nfloat bz=max(0.,-mvPosition.z-14.);mvPosition.xy+=vec2(uBend.x,-uBend.y)*bz*bz;gl_Position=projectionMatrix*mvPosition;') }; return m }
+export const patch = m => { m.onBeforeCompile = s => { s.uniforms.uBend = bend; s.vertexShader = 'uniform vec2 uBend;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nfloat bz=max(0.,-mvPosition.z-14.);mvPosition.xy+=vec2(uBend.x,-uBend.y)*bz*bz;gl_Position=projectionMatrix*mvPosition;') }; return m }
 export function makeMaterials() {
   const r = rng(4), std = (o, P) => patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, ...P, ...o }))
   M.asphalt = std({ roughness: .86 }, paint(512, (g, w) => { g.fillStyle = '#6d6d70'; g.fillRect(0, 0, w, w); grain(g, w, w, 46, 6, 1.1); g.strokeStyle = '#4b4b4f'; g.lineWidth = 1.5; for (let i = 0; i < 5; i++) { let x = r() * w, y = r() * w; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 14; j++) g.lineTo(x += (r() - .5) * 38, y += r() * 24); g.stroke() } g.fillStyle = '#5b5b5e55'; g.fillRect(90, 200, 150, 90) }, 1.6))
@@ -310,24 +310,6 @@ export function buildSedan(c = '#e9e9e6') {
   k.box('matte', 0, .5, -2.17, 1.0, .12, .08, '#1c1c1e'); k.box('matte', 0, .42, 0, 1.5, .1, 4.1, '#18181a'); k.box('paint', 0, .62, 2.19, .5, .11, .03, '#f1f1ee'); return k.make()
 }
 
-// ---------------------------------------------------------------- Odamlar: real nisbat, oyog'i alohida
-const PEOPLE = [['#7a4d77', '#54405a', '#d9c7a8', 1], ['#2f4a6d', '#2b2f38', '#1d1a19', 0], ['#e7e3d8', '#4a4d55', '#2a211c', 0], ['#4f5d46', '#3a342e', '#20201f', 0], ['#a34a3c', '#30364a', '#2b1c15', 1], ['#8b8f93', '#23262c', '#1b1816', 0]]
-const pg = []
-export function buildPerson(i) {
-  i %= PEOPLE.length; const [top, bot, hair, fem] = PEOPLE[i], skin = ['#c99873', '#bd8a63', '#d0a27c', '#ad7a56', '#d3a681', '#c08e69'][i]
-  if (!pg[i]) {
-    const b = new Build(), l = new Build(), lathe = (pts, n = 18) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n)
-    b.add('cloth', lathe(fem ? [[.0, .84], [.17, .85], [.165, .98], [.135, 1.1], [.16, 1.28], [.17, 1.38], [.09, 1.46], [0, 1.47]] : [[0, .84], [.155, .85], [.155, 1.0], [.16, 1.15], [.19, 1.32], [.19, 1.4], [.1, 1.47], [0, 1.48]]), 0, 0, 0, top, { s: [1.12, 1, .72] })
-    if (i === 0) b.add('cloth', lathe([[.27, .3], [.25, .5], [.2, .82], [.165, .98]]), 0, 0, 0, '#8c5f8a', { s: [1.05, 1, .85] }); if (i === 4) b.add('cloth', lathe([[.22, .52], [.19, .8], [.16, .97]]), 0, 0, 0, bot, { s: [1.08, 1, .8] })
-    b.cyl('cloth', 0, 1.49, 0, .052, .06, .11, skin); b.ball('cloth', 0, 1.625, 0, .108, skin, { s: [.9, 1.14, 1], seg: 20 }); b.ball('cloth', 0, 1.6, .1, .02, skin, { s: [.8, 1.3, 1] })
-    if (i === 0) { b.ball('cloth', 0, 1.645, -.018, .122, hair, { s: [.95, 1.1, .98], seg: 20 }); b.ball('cloth', 0, 1.49, -.03, .1, hair, { s: [1, .6, .8] }) } else { b.ball('cloth', 0, 1.655, -.022, .113, hair, { s: [.95, 1.06, 1], seg: 20 }); if (fem) b.ball('cloth', 0, 1.53, -.075, .085, hair, { s: [1, 1.9, .6] }) }
-    if (i === 3) { b.cyl('cloth', 0, 1.735, -.01, .088, .108, .07, '#17171a', { seg: 4, ry: .78 }); } if (i === 1) b.box('cloth', 0, 1.2, -.19, .28, .4, .15, '#31353b'); if (i === 2) { b.cyl('cloth', -.27, .98, .16, .13, .13, .06, '#b9803f', { rx: .4 }); b.box('cloth', -.24, .86, .02, .1, .02, .1, skin) }
-    for (const s of [-1, 1]) { const up = s > 0 && i % 2; b.tube('cloth', up ? [[s * .19, 1.38, 0], [s * .29, 1.4, .05], [s * .27, 1.6, .1]] : [[s * .19, 1.38, 0], [s * .245, 1.16, -.01], [s * .235, .97, .06]], .046, top, { n: 8 }); const h = up ? [s * .27, 1.6, .1, s * .25, 1.8, .1] : [s * .235, .97, .06, s * .23, .86, .1]; b.tube('cloth', [h.slice(0, 3), h.slice(3)], .032, skin, { n: 3 }); b.ball('cloth', h[3], h[4], h[5], .042, skin, { s: [.8, 1.2, 1] }) }
-    l.add('cloth', new T.CylinderGeometry(.082, .055, .8, 12), 0, -.4, 0, bot); l.ball('cloth', 0, -.82, .05, .07, '#1c1a19', { s: [.85, .62, 1.75] }); pg[i] = [b, l]
-  }
-  const G = new T.Group(), body = pg[i][0].make(), a = pg[i][1].make(), c = pg[i][1].make(); a.position.set(-.085, .88, 0); c.position.set(.085, .88, 0); G.add(body, a, c); G.userData.legs = [a, c]; return G
-}
-
 // ---------------------------------------------------------------- Ko'cha
 function tree(k, r, x, z, h = 9) {
   const lean = (r() - .5) * .9, top = [x + lean, h * .56, z + (r() - .5) * .6], R = .17 + h * .011
@@ -514,6 +496,7 @@ export const parkedAt = key => parked.filter(p => p[0] === key).slice(0, 4)
 // ---------------------------------------------------------------- Osmon va atrof-muhit yorug'ligi
 // Yer usti metrosi: ko'cha ustidagi estakada va shisha tomli bekat (Do'stlik 2 suratlari asosida). Ko'cha pastda, y = -UP
 export const UP = 11.6
+const teshik = () => art('a11', 512, 512, (g, w, h, r) => { g.fillStyle = '#dcdad4'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a4a48'; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const X = x * 32 + (y % 2) * 16 + 8, Y = y * 32 + 16, k = (x * 7 + y * 5) % 3; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * HP + k * .5; g.moveTo(X, Y); g.ellipse(X + Math.cos(a) * 7, Y + Math.sin(a) * 7, 6, 3.4, a, 0, TAU) } g.fill() } }, { r: .7 })
 export function buildViaduct(stop, name = '', style = 'arch') { // arch: shisha gumbaz, tall: baland deraza, serg: Sergeli
   const tz = name === 'Tuzel', rh = name === 'Rohat', cht = name === 'Choshtepa', sgl = name === 'Sergeli', yh = name === 'Yangihayot', tall = style === 'tall', serg = style === 'serg'
   const k = new Build(), W = stop ? 11.8 : 4.75, flat = (m, x, y, w, c, z0 = 0, z1 = LEN) => k.add(m, new T.PlaneGeometry(w, z1 - z0, 1, 8), x, y, -(z0 + z1) / 2, c, { rx: -HP })
@@ -542,7 +525,10 @@ export function buildViaduct(stop, name = '', style = 'arch') { // arch: shisha 
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) k.box('paint', s * 11.5, 1.95 + i * .2, -20, .05, .1, LEN, '#dfe5e9', { rz: s * .5 }); for (let z = 0; z < LEN; z += 5) for (const q of [-1, 1]) k.tube('paint', [[-2.5 * q, 7.42, -z], [2.5 * q, 7.42, -z - 5]], .07, '#eef1f3', { n: 1, seg: 5 }); k.box('paint', 0, 7.42, -20, .16, .1, LEN, '#eef1f3') }
   if (serg) { const top = (q, a, b) => P(((sgl ? .17 : .27) + a * (sgl ? .66 : .46)) * Math.PI, -b * LEN, q); k.add('plaster', grid(20, 8, (a, b) => top(-.06, a, b)), 0, 0, 0, '#ffffff'); k.add('white', flip(grid(20, 8, (a, b) => top(-.16, a, b))), 0, 0, 0, yh ? '#8b9197' : '#dfe4e8')
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const [x, y] = P(s > 0 ? .06 + i * .045 : Math.PI - .06 - i * .045, 0, .12); k.box('paint', x, y, -20, .05, .09, LEN, '#e9edf0') } }
-  k.box(serg || tz || rh ? 'paint' : 'bark', 0, 7.55, -20, 5.2, .08, LEN, yh ? '#8b9197' : rh ? '#b3aaa2' : serg || tz ? '#e8ebee' : '#a5603c'); for (let z = 1.25; z < LEN; z += 2.5) { k.box('metal', 0, 7.48, -z, 5.3, .05, .07, '#e2e6ea'); for (const x of [-1.9, 1.9]) k.box('lamp', x, 7.49, -z - .6, .5, .03, .22, '#ffffff', { glow: 1.4 }) }
+  // elektron soat va (Olmosda) teshik naqshli shift
+  { const d = new Date(), q = n => String(n).padStart(2, '0'); for (const s of [-1, 1]) { k.box('matte', s * 6.1, 4.55, -31, 1.9, .34, .12, '#0c0c0e'); k.box('metal', s * 6.1, 5.6, -31, .04, 1.8, .04, '#7f868c'); for (const e of [-1, 1]) k.add(textMat(q(d.getHours()) + ':' + q(d.getMinutes()), '#0c0c0e', '#ff7a1e', true, 512, 96), new T.PlaneGeometry(1.8, .3), s * 6.1, 4.55, -31 + e * .064, '#fff', { ry: e > 0 ? 0 : Math.PI }) } }
+  if (name === 'Olmos') { const g = new T.PlaneGeometry(5.2, LEN), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 3, u.getY(i) * 23); k.add(teshik(), g, 0, 7.5, -20, '#fff', { rx: HP }) }
+  k.box(serg || tz || rh || name === 'Olmos' ? 'paint' : 'bark', 0, 7.55, -20, 5.2, .08, LEN, yh ? '#8b9197' : rh ? '#b3aaa2' : serg || tz ? '#e8ebee' : '#a5603c'); for (let z = 1.25; z < LEN; z += 2.5) { k.box('metal', 0, 7.48, -z, 5.3, .05, .07, '#e2e6ea'); for (const x of [-1.9, 1.9]) k.box('lamp', x, 7.49, -z - .6, .5, .03, .22, '#ffffff', { glow: 1.4 }) }
   return k
 }
 export function makeSky() {

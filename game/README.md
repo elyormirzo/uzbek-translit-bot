@@ -29,3 +29,7 @@ Toshkent haqidagi 3D yugurish o‘yini (Subway Surfers janrida). Brauzerda, tele
 Chipta olinsa, qahramon tramvay, metro yoki avtobusga minadi: to‘rt bekatda sariq yo‘lakka o‘tib yo‘lovchi olinadi (8 o‘rin), oxirgi bekatda har biri 5 tanga to‘laydi, to‘la salon uchun yana 40.
 
 Boshqaruv: surish yoki strelkalar/WASD, `P` pauza. Rekord va tangalar brauzerning o‘zida saqlanadi.
+
+## Odamlar
+
+Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 12 xil suyakli model (`people.js`, harakati `people-kit.js`). Qanday yasalgani va litsenziyasi: `tools/people/README.md`.
