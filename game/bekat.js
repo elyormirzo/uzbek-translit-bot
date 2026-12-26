@@ -2,7 +2,8 @@
 import * as T from './vendor/three.module.min.js'
 import { Person, ready as peopleReady } from './people-kit.js'
 import { Lobby, platformEnd, endOf, climb } from './kirish.js'
-import { sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, buildSedan, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
+import { mashina, TURLAR } from './mashina.js'
+import { sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
 import { buildChorsu, RASTA } from './chorsu.js'
 import { joy, TUR, KADR, buildAtrof, buildMinora } from './atrof.js'
 import { buildTram } from './tramvay.js'
@@ -147,7 +148,7 @@ function chunk(i) {
   if (R.up) { const g = new T.Group(), z = jk || R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(!TEL); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, route === 'sergeli' ? 'serg' : st ? 'arch' : 'tall')).make(!TEL || st >= 0)); return put(g) }
   if (R.metro) return put((geos[st < 0 ? 't' : 'm' + S.stops[st].name] ||= st < 0 ? buildTunnel() : buildStation(HALLS[S.stops[st].name], S.stops[st].name)).make(false))
   const ch = R.rails ? S.stops.find(s => s.name === 'Chorsu') : 0, cq = ch ? i - Math.floor(ch.d / LEN) : 9, z = cq === 0 || cq === 1 ? 'chorsu' : cq > -2 && cq < 4 ? 'chorsu2' : jk || R.chunk(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), yo = !!R.rails && S.stops.some((s, n) => n < S.stops.length - 1 && Math.floor((s.d + KESISH) / LEN) === i), q = z + v + here + kes + (yo ? 'y' : '') + (R.kuz ? 'k' : '') + (R.rails ? 'r' : '') + (R.tun ? 't' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes, yo, !!R.tun)).make())
-  if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(['#ecebe7', '#ecebe7', '#8f979c', '#2b3036'][(i + d | 0) & 3]); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
+  if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(i * 7 + (d | 0) + (s > 0 ? 3 : 0)); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
   return g
 }
 
@@ -180,14 +181,14 @@ function crowd(dt) {
   const all = [...S.crowd.map(c => c.P), ...S.pax.map(p => p.P), ...S.props.filter(p => p.P).map(p => p.P)]; cam.getWorldDirection(cd); for (const P of all) { const p = P.g.position; P.dist = p.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false && (P.dist < 9 || (p.x - cp.x) * cd.x + (p.y + 1 - cp.y) * cd.y + (p.z - cp.z) * cd.z > -1) } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > (TEL && R.metro ? 2 : 3) || P.dist > 80))
 }
 const cd = new T.Vector3(), KESISH = 135 // tramvay: bekatdan shuncha narida ko'ndalang yo'l kesib o'tadi
-const RANG = ['#ecebe7', '#8f979c', '#2b3036', '#7a2420', '#ecebe7']
+const RANG = ['#ecebe7', '#ecebe7', '#ecebe7', '#ecebe7', '#a9afb3', '#26292d', '#ecebe7', '#7a2420'], buildSedan = n => { n ??= Math.random() * 40 | 0; const t = TURLAR[n % 5]; return mashina(t, t === 'damas' ? '#ecebe7' : RANG[n % 8]) }
 // Telefonda metro: piksel zichligi 1.5 gacha, soya xaritasi 1024, egri sirtlar yengilroq
 function yengil(on) {
   sifat.q = on ? .7 : 1; const n = Math.min(devicePixelRatio || 1, on ? 1.5 : 2, chek); if (n !== ratio) { ratio = n; renderer.setPixelRatio(ratio); size() }
   const m = on ? 1024 : 2048; if (sun.shadow.mapSize.x !== m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null }
 }
 function newRun(r) {
-  yengil(TEL && !!ROUTES[r].metro)
+  yengil(TEL)
   if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g); o.m2 && scene.remove(o.m2); o.P && letGo(o.P) } for (const o of [...S.pax, ...S.crowd]) letGo(o.P); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
   route = r; const R = ROUTES[r]; C = CARS[R.car || r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : R.rails ? TX : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
   S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], crowd: [], crowdN: -1, esc: [], escN: -1, chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...R.lines].sort(() => Math.random() - .5), want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
@@ -198,7 +199,7 @@ function newRun(r) {
   const nima = []; while (nima.length < S.stops.length) nima.push(...['odam', 'mashina'].sort(() => Math.random() - .5))
   if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + (R.rails ? 205 : 165), red: i % 2 === 0 || Math.random() < .4, m: put((geos['lr' + !!R.rails] ||= buildLight('r', R.rails)).make()), g: put((geos['lg' + !!R.rails] ||= buildLight('g', R.rails)).make()), t: 0 }; S.props.push(L); if (!R.rails) return; const d = s.d + KESISH, k = nima[i]
     if (k === 'odam') { const P = person(ARALASH[Math.random() * 16 | 0]); S.props.push({ kind: k, d, dz: -6.3, P, x: 6.4, y: -1, w: .3, v: 0 }) }
-    else { const y = Math.random() < .5 ? -1 : 1, mk = () => { const m = put(buildSedan(RANG[Math.random() * 5 | 0])); m.visible = false; return m }; S.props.push({ kind: k, d, dz: -y * 2, m: mk(), x: -y * 60, y, w: 2.4, v: 0, m2: mk(), x2: y * 52, v2: 0 }) } })
+    else { const y = Math.random() < .5 ? -1 : 1, mk = () => { const m = put(buildSedan()); m.visible = false; return m }; S.props.push({ kind: k, d, dz: -y * 2, m: mk(), x: -y * 60, y, w: 2.4, v: 0, m2: mk(), x2: y * 52, v2: 0 }) } })
   car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf(r, 1), carOf(r, 2)] : [])]; for (const c of train) scene.add(c); if (TEL && R.metro) train.slice(1).forEach(soyasiz)
   const e = R.env, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; scene.environment = envs[r] ||= R.metro && !R.up ? hallEnv(renderer) : skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = !R.metro || !!R.up; far.position.y = R.up ? -UP : 0; scene.fog.color.set(e.fog); scene.fog.near = R.metro && !R.up ? 30 : 70; scene.fog.far = R.metro && !R.up ? 200 : 620
   sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro || !!R.up; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); salonNur.visible = !!R.tun; salonNur.position.set(X, 2.3, 0); lamp.intensity = R.tun ? 110 : R.metro && !R.up ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; salon = false; $('camB').textContent = cab ? 'Salon' : 'Kabina'
@@ -259,7 +260,7 @@ function step(dt) {
   if (S.rung > 0) S.rung -= dt; if (S.sayT > 0 && (S.sayT -= dt) <= 0 && !(S.want && S.want < 14)) $('say').hidden = true; if (S.want) { S.want += dt; if (S.want > 16) { S.want = 0; $('say').hidden = true } }
   if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''
   S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (route !== 'bus') snd.fx('clack') } snd.motor(S.v, S.held)
-  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3; for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan(['#ecebe7', '#ecebe7', '#ecebe7', '#8f979c', '#2b3036', '#7a2420'][Math.random() * 6 | 0])); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
+  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3; for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan()); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
   if (R.rails && (S.nextTram -= dt) < 0) { if (S.cars.some(c => c.x === -TX)) S.nextTram = 2; else { const n = S.nav.shift(), m = carOf(n); S.nav.push(n); S.nextTram = 9 + Math.random() * 6; m.rotation.set(0, Math.PI, 0); for (const d of m.userData.doors) { d.rotation.y = 0; d.position.z = d.userData.z } put(m); S.cars.push({ d: S.d + VIEW + 10, m, v: 9, x: -TX }) } }
   for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt * (R.rails ? yol(c) : 1); if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
 }

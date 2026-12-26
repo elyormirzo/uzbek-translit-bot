@@ -39,3 +39,5 @@ Boshqaruv: surish yoki strelkalar/WASD, `P` pauza. Rekord va tangalar brauzernin
 Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 20 xil suyakli model (`people.js` va keyinroq yuklanadigan `people2.js`, harakati `people-kit.js`). Qanday yasalgani va litsenziyasi: `tools/people/README.md`.
 
 `uylar.js`: yo‘l chetidagi uylar. 9 qavatli ravoqli, 5 qavatli panjarali (torsida koshin mozaika), 4 qavatli g‘ishtin uy va mahalla uylari; naqshlar shu yerda chiziladi, namunalar gazeta.uz va mytashkent.uz suratlari.
+
+`mashina.js`: ko‘chadagi mashinalar. Neksiya, Kobalt, Matiz va Damasga o‘xshash to‘rt shakl, zavod belgisiz; ko‘pi oq.

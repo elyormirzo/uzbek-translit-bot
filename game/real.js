@@ -307,16 +307,6 @@ export function buildCar(type, title, mid = false, still = false) { // still: es
 let WH; function wheel(R = .5) { if (WH) return WH; const k = WH = new Build(); k.add('matte', new T.LatheGeometry([[.29, -.14], [.44, -.15], [.49, -.12], [.5, -.05], [.5, .05], [.49, .12], [.44, .15], [.29, .14]].map(p => new T.Vector2(...p)), 32), 0, 0, 0, '#19191b', { rz: HP }); k.cyl('metal', .06, 0, 0, .3, .3, .04, '#a9a9a6', { rz: HP, seg: 28 }); k.cyl('matte', .1, 0, 0, .13, .15, .14, '#6f6f6d', { rz: -HP, seg: 18 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.cyl('matte', .085, Math.cos(a) * .22, Math.sin(a) * .22, .035, .035, .03, '#2d2d2f', { rz: HP, seg: 8 }) } return k }
 
 // ---------------------------------------------------------------- Oddiy shahar mashinasi (o'ylab topilgan model)
-const sedans = {}
-export function buildSedan(c = '#e9e9e6') {
-  if (sedans[c]) return sedans[c].make(); const k = sedans[c] = new Build(), L = 4.4
-  const prof = [[-2.2, .5, .62], [-2.1, .36, .74], [-1.2, .3, .9], [-.72, .28, .95], [.95, .28, .98], [1.9, .3, 1.0], [2.14, .4, .92], [2.2, .55, .8]], at = z => { let i = 0; while (i < prof.length - 2 && prof[i + 1][0] < z) i++; const a = prof[i], b = prof[i + 1], t = clamp((z - a[0]) / (b[0] - a[0]), 0, 1), q = t * t * (3 - 2 * t); return [a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q] }
-  k.add('paint', flip(grid(40, 30, (u, t) => { const z = -L / 2 + u * L, [y0, y1] = at(z), en = Math.min(1, (L / 2 - Math.abs(z)) / .55), W = .84 * (.8 + .2 * Math.sqrt(1 - (1 - en) ** 2)), a = t * TAU, ca = Math.cos(a), sa = Math.sin(a), X = Math.sign(ca) * Math.abs(ca) ** .3 * W; return [X, (y0 + y1) / 2 + Math.sign(sa) * Math.abs(sa) ** .42 * (y1 - y0) / 2, z] })), 0, 0, 0, c)
-  const cab = (sc, up) => grid(26, 14, (u, t) => { const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), px = Math.sign(ca) * Math.abs(ca) ** .35, pz = Math.sign(sa) * Math.abs(sa) ** .35, y = t * up, k1 = 1 - .24 * t, zc = .35 + .12 * t; return [px * .78 * sc * (1 - .16 * t), .93 + y, zc + pz * (pz < 0 ? 1.18 : 1.2) * sc * (pz < 0 ? 1 - .5 * t : 1 - .4 * t)] })
-  k.add('dark', cab(1, .44), 0, 0, 0, '#1b2226'); k.add('paint', grid(20, 12, (u, t) => [(u * 2 - 1) * .665 * (1 - .02 * Math.abs(t * 2 - 1) ** 4), 1.37 + .05 * (1 - (u * 2 - 1) ** 4) * (1 - (t * 2 - 1) ** 6), -.14 + t * 1.24]), 0, 0, 0, c)
-  for (const s of [-1, 1]) { k.box('paint', s * .86, 1.03, -.42, .16, .11, .08, c); k.box('metal', s * .845, .8, .15, .02, .025, .16, '#999'); k.box('metal', s * .845, .8, 1.0, .02, .025, .16, '#999'); k.box('matte', s * .842, .62, .25, .015, .05, 2.3, '#2a2a2c'); k.box('lamp', s * .6, .66, -2.12, .3, .13, .08, '#f3efe2'); k.box('paint', s * .62, .78, 2.13, .3, .16, .08, '#a81418'); for (const z of [-1.32, 1.36]) { k.cyl('matte', s * .74, .3, z, .37, .37, .22, '#101011', { rz: HP, seg: 24 }); k.cyl('matte', s * .77, .3, z, .3, .3, .2, '#1b1b1d', { rz: HP, seg: 24 }); k.cyl('metal', s * .875, .3, z, .19, .19, .02, '#b8b8b8', { rz: HP, seg: 18 }) } }
-  k.box('matte', 0, .5, -2.17, 1.0, .12, .08, '#1c1c1e'); k.box('matte', 0, .42, 0, 1.5, .1, 4.1, '#18181a'); k.box('paint', 0, .62, 2.19, .5, .11, .03, '#f1f1ee'); return k.make()
-}
 
 // ---------------------------------------------------------------- Ko'cha
 export function tree(k, r, x, z, h = 9) {
