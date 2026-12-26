@@ -4,7 +4,7 @@ import { rvzCars, rvzYon, rvzYuz, rvzBezak } from './rvz.js'
 import { ivitish, vaqt } from './yomgir.js'
 import { yolka } from './yolka.js'
 import * as T from './vendor/three.module.min.js'
-import { apartment, house, UY } from './uylar.js'
+import { panno, apartment, house, UY } from './uylar.js'
 export const LEN = 40
 export const sifat = { q: 1 } // telefonda egri sirtlar sal kamroq bo'lakli
 const sg = (n, d) => { n ||= d; return sifat.q < 1 && n > 11 ? Math.max(10, Math.round(n * sifat.q / 2) * 2) : n }
@@ -156,7 +156,7 @@ export function textMat(t, bg = '#101010', fg = '#ffb340', glow = true, w = 512,
 const mt = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), nn = new T.Vector3(), n3 = new T.Matrix3(), col = new T.Color()
 export const SC = { asphalt: 5, paving: 2.2, plaster: 4, brick: 1.6, grass: 3, marble: 4, granite: 1.2, terr: 1.6, onyx: 1.9, white: 2.4, majolica: 2.2, smalt: .9, ganch: 1.6, bark: 1.1, tile: 1.6, panelhouse: 6.4, glasshouse: 6 }
 // devorga yopishgan tekis sirtlar soya bermaydi: orqasidagi devor beradi
-const SOYASIZ = new Set(['asphalt', 'grass', 'blade', 'xazon', 'oqhouse', 'ghisht', 'panhouse', 'panelhouse', 'glasshouse', 'dokon', 'yozuv', 'darvoza', 'friz', 'mozMoviy', 'mozOlov', 'gilam', 'dark', 'gate'])
+const SOYASIZ = new Set(['asphalt', 'grass', 'blade', 'xazon', 'oqhouse', 'ghisht', 'panhouse', 'panelhouse', 'glasshouse', 'dokon', 'yozuv', 'darvoza', 'friz', 'mozaika', 'gilam', 'dark', 'gate'])
 export class Build {
   b = new Map()
   add(m, geo, x = 0, y = 0, z = 0, c = '#fff', o = {}) {
@@ -384,11 +384,12 @@ function kocha(kind, i, stop, rails, kes, yo) {
     if (och && s > 0) { const bog = kind !== 'maydon'; k.box('plaster', curb + .1, .07, -20, .2, .2, LEN, '#c4c0b8'); flat('paving', curb + 4.5, .15, 9, 0, LEN, '#d6cdbf'); lampPost(k, s, curb + .7, -30); if (kind === 'anhor') flat('grass', 75.4, .15, 70, 0, LEN, '#cfd6b4'); else flat(bog ? 'grass' : 'paving', curb + 54, .14, 90, 0, LEN, bog ? '#d3d9b6' : '#c9beac'); apartment(k, r, s, 122, 3, 37, [9, 5, 9, 4][i & 3], false); for (let z = 5; z < LEN; z += 8) tree(k, r, 112, -z, 9 + r() * 2); continue }
     if (CH && (s > 0 || kind === 'chorsu')) { chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (s > 0 ? 50 : 27)), .15, s > 0 ? 100 : 54, 0, LEN, '#c4b8a4'); lampPost(k, s, s * (curb + .7), LZ); if (s > 0) { apartment(k, r, s, 122, 3, 37, [9, 5, 9, 4][i & 3], false); for (let z = 5; z < LEN; z += 8) tree(k, r, 111, -z, 9 + r() * 2) } else for (let z = 6; z < LEN; z += 13) bush(k, r, -curb - 3.2, -z, 1.3); continue }
     const st = stop && s > 0 && !rails; chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (st ? 3.2 : 1.1)), .15, st ? 6 : 1.8, 0, LEN, '#fff'); if (!st) { flat('grass', s * (curb + 3.7), .13, 3.4, 0, LEN, '#fff'); for (let j = 0; j < 90; j++) { const x = s * (curb + 2.1 + r() * 3.2), z = -r() * LEN; if (yo && z < -26.5) continue; k.add('blade', new T.PlaneGeometry(.42, .2 + r() * .16), x, .22, z, `hsl(80 20% ${70 + r() * 25}%)`, { ry: r() * 3 }) } } flat('paving', s * (curb + 8), .14, 5.2, 0, LEN, '#e9e2d8'); if (!st) chet(s * (curb + 2), .13, .1, .16, '#b9b4aa')
-    if (!st) { for (let z = 4 + r() * 2; z < LEN && bosh(z); z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN && bosh(z); z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : LZ)
+    const ochiq = (i + (s > 0 ? 0 : 2)) % 5 < 2 // daraxtsiz gulzor bo'lak: oldindagi uylarning mozaikasi ko'rinadi
+    if (!st) { if (ochiq) for (let z = 3; z < LEN && bosh(z); z += 2.6) { const c = ['#c9384a', '#e2b23c', '#e9e2e6', '#c9629a'][(z / 7 | 0) % 4]; for (let q = 0; q < 5; q++) k.ball('matte', s * (curb + 3 + r() * 1.3), .3 + r() * .16, -z - r() * 2, .085, c, { seg: 4 }) } else for (let z = 4 + r() * 2; z < LEN && bosh(z); z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN && bosh(z); z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : LZ)
     if (!st) yolka(k, rng(i * 71 + s * 13 + kind.length * 29 + 200), s, curb, kind, i, { yo, kuz: KUZ })
     orqa(k, rng(i * 53 + s * 7 + kind.length), s, curb, kind, i, yo)
     if (kind === 'mahalla') { let z = 0; for (const w of yo ? [11, 14] : [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } 
-    else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), fl > 6 ? 6.4 : 3, yo ? 28.6 : 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails) for (let z = 6; z < LEN; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
+    else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), fl > 6 ? 6.4 : 3, yo ? 28.6 : 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails && !ochiq) for (let z = 14; z < 30; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
     if (!st && !CH && r() > .3) { const g = [[-1.6, 6], [1.2, 27]]; for (const [, z] of g) parked.push([kind + i, s, z + r() * 4]) }
   }
   if (stop) { const x = rails ? 5.45 : curb + 3.6, z = -20, bx = rails ? 4.1 : curb + .6; for (const q of [-3, 0, 3]) k.box('metal', x + 1.1, 1.4, z + q, .08, 2.6, .08, '#6e767a'); k.box('glass', x + 1.12, 1.35, z, .03, 2, 6.2, '#a9c4c6'); k.box('matte', x + .3, 2.76, z, 2.1, .1, 6.8, '#39474d'); k.box('metal', x - .74, 2.76, z, .05, .16, 6.8, '#aab0b3'); for (let j = 0; j < 4; j++) k.box('bark', x + .75, .62, z - .0, .42 - j * .0, .05, 4.4, '#c39a6b'); for (const q of [-1.8, 1.8]) k.box('metal', x + .75, .38, z + q, .4, .46, .06, '#777'); k.cyl('metal', bx, 1.7, -11.6, .04, .04, 3.1, '#8a9094'); k.box('matte', bx, 3.0, -11.6, .8, .8, .06, '#1b5fae'); k.add(textMat('BEKAT', '#1b5fae', '#fff', false, 256, 256), new T.PlaneGeometry(.72, .72), bx, 3.0, -11.56, '#fff'); k.cyl('metal', x + .9, .65, z + 4.3, .2, .17, .7, '#5d6b62') }
@@ -397,8 +398,11 @@ function kocha(kind, i, stop, rails, kes, yo) {
 // uylar orqasi: chang hovli, ikkinchi qator binolar, daraxt - oradan osmon emas, shahar ko'rinadi
 function orqa(k, r, s, curb, kind, i, yo) {
   k.add('grass', new T.PlaneGeometry(74, LEN), s * (curb + 47), .1, -LEN / 2, '#f0e4c8', { rx: -HP }); const X = s * (curb + 44), h = [16, 28.8, 12.8, 16, 28.8][(i + (s > 0 ? 2 : 0)) % 5], L = 24, z = -14, m = h > 20 ? 'oqhouse' : ['panhouse', 'ghisht'][i & 1], c = ['#efe6d4', '#e2e4de', '#ead9bf'][r() * 3 | 0], U = (w, H, a, b) => { const g = new T.PlaneGeometry(w, H), u = g.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * a, u.getY(q) * b); return g }
+  if (kind === 'mahalla') { // torsi yo'lga qaragan uy: mozaika hovlilar ustidan ko'rinadi
+    const f0 = s * (curb + 29), H = 28.8, g = 'oqhouse', zz = yo ? -14 : -19; k.box('devor', f0 + s * 15, H / 2, zz, 30, H, 12, c); for (const d of [-1, 1]) { k.add(g, U(30, H, 30 / 6.4, H / 6.4), f0 + s * 15, H / 2, zz + d * 6.08, c, { ry: d > 0 ? 0 : Math.PI, uv: 1 }); for (let f = 1; f < H / 3.2; f++) for (const q of [6, 19]) k.box('devor', f0 + s * q, f * 3.2 + .45, zz + d * 6.6, 2.9, .95, 1.1, ['#d9cfbd', '#a9c4c0', '#d8c09c'][(f + q) % 3]) }
+    k.box('devor', f0 + s * 15, H + .3, zz, 30.6, .6, 12.8, '#c9c0b0'); panno(k, f0 - s * .1, zz, H, -s * HP, 11); return } 
   k.box('devor', X, h / 2, z, 12, h, L - .1, c); k.add(m, U(L, h, L / 6.4, h / 6.4), X - s * 6.08, h / 2, z, c, { ry: -s * HP, uv: 1 }); k.box('devor', X, h + .3, z, 12.8, .6, L + .6, '#c9c0b0'); for (let f = 1; f < h / 3.2; f++) for (let q = 0; q < 2; q++) k.box('devor', X - s * 6.6, f * 3.2 + .45, z - 6 + q * 12.8, 1.1, .95, 2.9, ['#d9cfbd', '#a9c4c0', '#d8c09c'][(f + q) % 3]) // balkonlar
-  if (!yo) { tree(k, r, s * (curb + 27), -39.2, 8.5); if (kind === 'mahalla' && sifat.q === 1) tree(k, r, s * (curb + 22), -13 - r() * 12, 7.5) }
+  if (!yo) { tree(k, r, s * (curb + 27), -39.2, 8.5) }
 }
 // yo'l o'rtasidagi alohida tramvay yo'lagi: shag'al, o't, o'rtada simyog'och, bekatda orolcha
 function medyan(k, r, flat, stop, kes, och, yo) {
