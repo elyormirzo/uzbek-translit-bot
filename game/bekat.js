@@ -8,7 +8,7 @@ const WHO = ['Buvi', 'Talaba', 'Novvoy', 'Otaxon']
 let X = ROADX, HALF = 7, FL = .92, SIDE = .15, C = CARS.tram
 
 // ---------------------------------------------------------------- Yo'nalishlar. Gap: [kim, matn, 'bell' = signal so'raydi]
-const UND = { sub: 'Yer osti', max: 19, bell: 'Signal', metro: true, env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#ffe3bd', dir: [.2, 1, .25], si: .9, amb: 1.25, fog: '#1d1712', cl: 0, ex: 1.05 }, chunk: () => 'metro' }
+const UND = { sub: 'Yer osti', max: 19, bell: 'Signal', metro: true, car: 'yumaloq', far: 'yumaloq', env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#ffe3bd', dir: [.2, 1, .25], si: .9, amb: 1.25, fog: '#1d1712', cl: 0, ex: 1.05 }, chunk: () => 'metro' }
 const TALK = [[1, 'Yozda bu yer eng salqin joy. Bir bekat ortiq yuraman.'], [0, 'Bitta jetonim bor, hali ham saqlayman. Omad keltiradi.'], [3, 'Birinchi marta tushganimda saroymi deb o‘ylaganman.'], [2, 'Vagon eshigidagi yozuvni hamma yoddan biladi.'], [1, 'Tunnelda bir signal bering, aks sadosini eshitamiz!', 1], [3, 'Uchrashuv doim o‘rtadagi ustun yonida bo‘lardi.'], [2, 'Ikki bekat uxlab olaman, uyg‘otib yuboring.']]
 const ROUTES = {
   tram: {
@@ -23,20 +23,22 @@ const ROUTES = {
     lines: [[1, 'Darsdan chiqib, oxirgi avtobusga ulgurdim. Rahmat, kutib turganingizga.'], [0, 'Yoshlar hali ham joy berishadi. Shunga xursandman.'], [2, 'Derazaga boshimni qo‘ysam, uyga yetganimni bilmayman.'], [3, 'Oldinga o‘ting, yo‘lakda turmang, deb baqiradigan chiptachi bor edi.'], [1, 'Terlagan derazaga ism yozib ketardik.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Anavi mashinaga signal bering, uxlab qoldi shekilli!', 1], [2, 'Novvoyxonaga ketyapman. Kechqurun issiq non bo‘ladi.']],
     end: 'Oxirgi yo‘lovchi tushdi. Motor o‘chdi, chinorlar shitirlab turibdi.'
   },
-  metro: { ...UND, name: 'O‘zbekiston yo‘li', stops: ['Chorsu', 'G‘afur G‘ulom', 'Alisher Navoiy', 'O‘zbekiston', 'Kosmonavtlar'],
+  metro: { ...UND, car: 'metro', far: 'eski', name: 'O‘zbekiston yo‘li', stops: ['Chorsu', 'G‘afur G‘ulom', 'Alisher Navoiy', 'O‘zbekiston', 'Kosmonavtlar'],
     lines: [...TALK, [1, 'Chorsudan ko‘kat oldim, vagon rayhon hidiga to‘ldi.'], [0, 'Navoiyning gumbazlariga har safar boshimni ko‘tarib qarayman.'], [3, 'Kosmonavtlarda har safar yulduzlarni sanayman.']], end: 'Poyezd bo‘shadi, ko‘k devorlar jim. Ertaga yana shu yerda.' },
+  dostlik: { ...UND, car: 'eski', far: 'yumaloq', name: 'O‘zbekiston yo‘li, davomi', stops: ['Oybek', 'Toshkent', 'Mashinasozlar', 'Do‘stlik'],
+    lines: [...TALK, [2, 'Vokzalga ulgursam bo‘ldi, Samarqand poyezdi kutmaydi.'], [0, 'Do‘stlikni ilgari Chkalov derdik. Zavoddan shu yerda tushardik.'], [3, 'Toshkent bekatidagi ko‘k pannolarga har safar to‘xtab qarayman.']], end: 'Do‘stlik. Billur ravoqlar yonib turibdi, oxirgi vagon bo‘shadi.' },
   qizil: { ...UND, name: 'Chilonzor yo‘li', stops: ['Paxtakor', 'Mustaqillik maydoni', 'Amir Temur xiyoboni', 'Hamid Olimjon', 'Pushkin', 'Buyuk ipak yo‘li'],
     lines: [...TALK, [2, 'Mustaqillikdagi qandillarga qarab bekatimni o‘tkazib yuborganman.'], [1, 'Xiyobonda chinorlar soyasida nabiram bilan uchrashamiz.']], end: 'Buyuk ipak yo‘li, oxirgi bekat. Eshiklar yopiladi, chiroqlar yonib turadi.' },
   yashil: { ...UND, name: 'Yunusobod yo‘li', stops: ['Yunus Rajabiy', 'Abdulla Qodiriy', 'Minor', 'Bodomzor', 'Shahriston', 'Yunusobod'],
     lines: [...TALK, [0, 'Oloy bozoriga Abdulla Qodiriyda tushiladi, adashmang.'], [3, 'Bodomzorda tushsangiz, Teleminora shundoq yoningizda.']], end: 'Yunusobod. Qora shiftdagi chiroqlar yulduzdek qoldi, poyezd bo‘shadi.' },
   halqa: {
-    name: 'Halqa yo‘li', sub: 'Yer usti', max: 19, stops: ['Texnopark', 'Yashnobod', 'Tuzel', 'Olmos', 'Rohat'], bell: 'Signal', metro: true, up: true,
+    name: 'Halqa yo‘li', sub: 'Yer usti', max: 19, stops: ['Texnopark', 'Yashnobod', 'Tuzel', 'Olmos', 'Rohat'], bell: 'Signal', metro: true, car: 'metro', far: 'metro', up: true,
     env: { top: '#2f6fb8', hor: '#cfdde6', sun: '#fff0d6', dir: [.62, .6, .35], si: 3.7, amb: 1.4, fog: '#c3d2dc', cl: .55, ex: 1 }, chunk: i => i % 7 > 4 ? 'mahalla' : 'avenue',
     lines: [[1, 'Uyimning tomi shu yerdan ko‘rinadi. Antennani to‘g‘rilash kerak ekan.'], [0, 'Pastda tirbandlik, biz esa uchib ketyapmiz.'], [3, 'Metro doim yer ostida bo‘ladi deb yurardim.'], [2, 'Deraza yonidagi joy eng yaxshisi. Chimyon ham ko‘rinadi.'], [1, 'Bir signal bering, pastdagi bolalar qo‘l silkitadi!', 1], [0, 'Kuzda daraxtlarni tepadan ko‘rish boshqacha.'], [3, 'Bozordan qaytyapman, ikki sumka bilan ham bemalol.'], [2, 'Quyosh vagon ichida biz bilan birga yuradi.']],
     end: 'Oxirgi bekat. Shisha tom ostida quyosh hali ham iliq.'
   },
   sergeli: {
-    name: 'Sergeli yo‘li', sub: 'Yer usti', max: 19, stops: ['Choshtepa', 'O‘zgarish', 'Sergeli', 'Yangihayot', 'Chinor'], bell: 'Signal', metro: true, up: true,
+    name: 'Sergeli yo‘li', sub: 'Yer usti', max: 19, stops: ['Choshtepa', 'O‘zgarish', 'Sergeli', 'Yangihayot', 'Chinor'], bell: 'Signal', metro: true, car: 'yumaloq', far: 'metro', up: true,
     env: { top: '#47699a', hor: '#f1c79a', sun: '#ffc68c', dir: [.7, .36, -.55], si: 4, amb: 1.45, fog: '#dcbc9c', cl: .5, ex: 1.08 }, chunk: i => i % 5 > 2 ? 'mahalla' : 'avenue',
     lines: [[1, 'Ilgari Sergelidan shaharga ikki avtobusda borardik.'], [0, 'Oqshom payti tepadan qarasangiz, chiroqlar daryoga o‘xshaydi.'], [3, 'Uyga yetib qoldik, choy damlangan bo‘lsa kerak.'], [2, 'Men har kuni birinchi vagonga chiqaman.'], [1, 'Bir signal bering, nevaram balkonda kutib turibdi!', 1], [0, 'Tuproq yo‘l esimda. Endi poyezd ustidan uchyapti.'], [3, 'Chinorgacha uxlab olsam bo‘ladi, oxirgi bekat.'], [2, 'Quyosh botayotganda bu yo‘l eng chiroyli.']],
     end: 'Chinor. Quyosh botdi, bekat chiroqlari yondi.'
@@ -81,7 +83,7 @@ const scene = new T.Scene(); scene.fog = new T.Fog('#ccc', 60, 420); const cam =
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 40, bottom: -30, near: 1, far: 170 }); scene.add(sun, sun.target, lamp, lamp.target)
 const sky = makeSky(); scene.add(sky); const envs = {}
 
-let geos = {}, far, car, train = [], doors = [], S = null, state = 'load', route = 'tram', cab = false, keys = { gas: false, brake: false }, now = 0, last = 0, bank = {}
+let geos = {}, far, car, train = [], doors = [], S = null, state = 'load', route = 'tram', cab = false, salon = false, keys = { gas: false, brake: false }, now = 0, last = 0, bank = {}
 const put = m => { scene.add(m); return m }
 function chunk(i) {
   const R = ROUTES[route], here = S.stops.some(s => Math.floor(s.d / LEN) === i), st = S.stops.findIndex(s => Math.abs(Math.floor(s.d / LEN) - i) <= 1)
@@ -94,16 +96,16 @@ function chunk(i) {
 
 function newRun(r) {
   if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars, ...S.pax]) { scene.remove(o.m); o.g && scene.remove(o.g) } } for (const c of train) scene.remove(c)
-  route = r; const R = ROUTES[r]; C = CARS[R.metro ? 'metro' : r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
+  route = r; const R = ROUTES[r]; C = CARS[R.car || r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
   S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...R.lines].sort(() => Math.random() - .5), want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
   S.stops.forEach((s, i) => { S.props.push({ d: s.d, m: put((geos['mark' + r] ||= buildMark(X + C.W / 2 + .5, SIDE + .012, C.L)).make(false)) }); const last = i === S.stops.length - 1; if (!last) for (let j = 0; j < (i === 0 ? 3 : 2 + (Math.random() * 2 | 0)); j++) { const w = (i * 2 + j) % 4, p = { w, m: put(buildPerson(w)), st: 'wait', x: X + C.W / 2 + 1.7 + (j % 2) * .7, z: -3.4 + j * 1.9, d: s.d, t: 0, ph: Math.random() * 6 }; s.wait.push(p); S.pax.push(p) } })
   if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + 165, red: i % 2 === 0 || Math.random() < .4, m: put((geos.lr ||= buildLight('r')).make()), g: put((geos.lg ||= buildLight('g')).make()), t: 0 }; S.props.push(L); if (r === 'tram' && i !== 0) S.props.push({ kind: 'sheep', d: s.d + 95, m: put((geos.sheep ||= buildSheep()).make()), off: 0 }) })
   car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf(r, 1), carOf(r, 2)] : [])]; for (const c of train) scene.add(c)
   const e = R.env, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; scene.environment = envs[r] ||= R.metro && !R.up ? hallEnv(renderer) : skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = !R.metro || !!R.up; far.position.y = R.up ? -UP : 0; scene.fog.color.set(e.fog); scene.fog.near = R.metro && !R.up ? 30 : 70; scene.fog.far = R.metro && !R.up ? 200 : 620
-  sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro || !!R.up; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); lamp.intensity = R.metro && !R.up ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; $('camB').textContent = cab ? 'Tashqari' : 'Kabina'
+  sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro || !!R.up; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); lamp.intensity = R.metro && !R.up ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; salon = false; $('camB').textContent = cab ? 'Salon' : 'Kabina'
   keys.gas = keys.brake = false; $('bell').textContent = R.bell
 }
-const stock = {}; const carOf = (r, n = 0) => stock[r + n] ||= buildCar(ROUTES[r].metro ? 'metro' : r, ROUTES[r].stops.at(-1).toUpperCase(), n > 0)
+const stock = {}; const carOf = (r, n = 0) => stock[r + n] ||= buildCar(ROUTES[r].car || r, ROUTES[r].stops.at(-1).toUpperCase(), n)
 function say(p, t) { $('who').textContent = WHO[p]; $('line').textContent = t; $('say').hidden = false; S.sayT = 7.5 }
 let noteT = 0; function note(t, s = 3) { $('note').textContent = t; noteT = s }
 const mood = n => { S.mood = clamp(S.mood + n, 0, 100) }
@@ -166,7 +168,7 @@ function finish() {
 }
 
 // ---------------------------------------------------------------- Chizish
-const farStock = []; const buildFarTrain = i => { const g = (farStock[route + i] ||= buildCar('metro', ROUTES[route].stops[0].toUpperCase(), i > 0)).clone(); return g }
+const farStock = []; const buildFarTrain = i => { const g = (farStock[route + i] ||= buildCar(ROUTES[route].far, ROUTES[route].stops[0].toUpperCase(), i)).clone(); return g }
 const cp = new T.Vector3(12, 2.4, -13), cl = new T.Vector3(2, 1.8, 0), v1 = new T.Vector3(), v2 = new T.Vector3()
 function draw(dt) {
   now += dt; const R = ROUTES[route], wide = cam.aspect > 1; for (const m of car.children) if (m.renderOrder === 3) m.visible = !(cab && state !== 'menu' && S.phase === 'drive') // kabinada oyna xiralashtirmasin
@@ -187,11 +189,12 @@ function draw(dt) {
   // kamera: menyuda yondan, yo'lda orqadan, bekatda yo'lovchilar tomondan
   const stopView = state !== 'menu' && S.phase !== 'drive'; let kf = 2.4
   if (state === 'menu') { v1.set(wide ? 10.6 : 10.4, 1.75, wide ? -14.5 : -18); v2.set(wide ? 7.4 : 5.4, wide ? 2 : .9, -2); kf = 9 }
+  else if (salon) { const z = (R.metro ? -HALF + 2.75 : -HALF + 2.3); v1.set(X, FL + 1.62 + shakeY * .5, z); v2.set(X + (stopView ? .5 : .05) + S.sway * 4, FL + 1.18, z + 6); kf = 40 }
   else if (cab && !stopView) { v1.set(X - .3, FL + 1.32 + shakeY * .6, -HALF + .98); v2.set(X - .25 + S.sway * 10, FL + 1.12, -HALF - 22); kf = 40 }
   else if (stopView) { v1.set(X + C.W / 2 + (R.metro ? 2.1 : 3.4), SIDE + 1.95, C.doors[1] + (wide ? 8 : 9.5)); v2.set(X + 1.1, SIDE + (wide ? 1.35 : .85), C.doors[1] - 2); kf = 2.2 }
   else if (R.metro) { v1.set(0, 3.1, -HALF + 7); v2.set(X - 1.3, 1.9, -HALF - 9) }
   else { v1.set(X - 2.9, 4.5, HALF + (wide ? 6.8 : 9.5)); v2.set(X - .3, wide ? 1.5 : 1, -9) }
-  const kk = 1 - Math.exp(-kf * dt); cp.lerp(v1, kk); cl.lerp(v2, kk); cam.position.copy(cp); cam.lookAt(cl); sky.position.copy(cam.position); renderer.render(scene, cam)
+  const kk = snap ? 1 : 1 - Math.exp(-kf * dt); snap = false; cp.lerp(v1, kk); cl.lerp(v2, kk); cam.position.copy(cp); cam.lookAt(cl); sky.position.copy(cam.position); renderer.render(scene, cam)
 }
 function hud() {
   const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'} · ${Math.round(S.v * 3.6)} km/soat` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
@@ -210,7 +213,7 @@ for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys[n] = v; b.
 const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }
 addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = false; if (e.code === 'Space' && state === 'run') e.preventDefault() })
-const view = () => { cab = !cab; $('camB').textContent = cab ? 'Tashqari' : 'Kabina' }
+const view = () => { if (cab) { cab = false; salon = true } else if (salon) salon = false; else cab = true; snap = true; $('camB').textContent = cab ? 'Salon' : salon ? 'Tashqari' : 'Kabina' }; let snap = false
 $('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = menu; $('toMenu').onclick = () => { const m = ROUTES[route].metro; menu(); if (m) lines() }; $('back').onclick = () => show('menu'); $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 function size() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect > 1 ? 46 : 58; cam.updateProjectionMatrix() } addEventListener('resize', size)
