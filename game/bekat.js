@@ -1,6 +1,7 @@
 // Oxirgi bekat: tramvay, avtobus va metro haydovchisi haqidagi sokin o'yin.
 import * as T from './vendor/three.module.min.js'
 import { Person, ready as peopleReady } from './people-kit.js'
+import { Lobby, platformEsc, PLAT, climb } from './kirish.js'
 import { LEN, ROADX, CARS, bend, makeMaterials, buildCar, buildSedan, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildSheep, buildMark } from './real.js'
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
@@ -103,18 +104,28 @@ function crowdAt(s, n) {
   const zs = R.metro ? [-17.2, -15.6, -13.4, -12.6, -10.8, -9.7, -8.9, -6.6, -5.8, 14.8, 15.6, 17.8, 21, 25] : [-9.4, -8.4, -6.3]
   zs.forEach((z, i) => add(4 + (i * 5 + n * 3) % 8, e + 1.25 + r(i) * .55, z + r(i + 20) * .8, -HP + (r(i + 40) - .5) * 1.5))
   if (R.metro) { for (let i = 0; i < 4; i++) add((i * 7 + n * 5 + 3) % 12, 9.35 + r(i + 80) * .5, -14 + i * 11 + r(i) * 5, i % 2 ? 0 : Math.PI, 1.05 + r(i + 9) * .35); for (let i = 0; i < 5; i++) add((i * 5 + n * 2 + 1) % 12, -e - 1.3 - r(i + 30) * .5, -11 + i * 6.5 + r(i + 33) * 2, HP + (r(i + 50) - .5) * 1.2) }
+  if (R.metro && !R.up) for (let i = 0; i < 3; i++) L.push({ P: person((i * 5 + n * 3 + 2) % 12), esc: i === 1 ? 1 : 0, up: i !== 2, x: 0, z: 0, ry: 0, y: SIDE, d: s.d, ph: i * 9 })
   return L
+}
+// yer osti bekatining ikki uchidagi eskalatorlar
+const escX = s => [4, 5, 7, 9, 15, 20].includes(HALLS[s.name]) ? 7.4 : 9.5
+function ends() {
+  const R = ROUTES[route], n = R.metro && !R.up ? S.stops.findIndex(s => s.d > S.d - 66 && s.d < S.d + 200) : -1
+  if (n !== S.escN) { for (const e of S.esc) scene.remove(e.g); S.esc = n < 0 ? [] : [0, 1].map(q => { const x = escX(S.stops[n]), e = platformEsc(q ? -x : x, (q ? 'b' : 'a') + x); e.g.rotation.y = q ? Math.PI : 0; e.q = q; scene.add(e.g); return e }); S.escN = n }
+  for (const e of S.esc) { e.g.position.set(0, 0, S.d - S.stops[n].d + (e.q ? 59.95 : -59.95)); e.go(now) }
 }
 function crowd(dt) {
   const R = ROUTES[route]; let n = S.stops.findIndex(s => s.d > S.d - 34); if (n < 0 || S.stops[n].d - S.d > 175) n = -1
   if (n !== S.crowdN) { for (const c of S.crowd) letGo(c.P); S.crowd = n < 0 ? [] : crowdAt(S.stops[n], n); S.crowdN = n }
-  for (const c of S.crowd) { if (c.go) { c.z += dt * c.go * (c.ry ? -1 : 1); if (c.z > 30) c.z = -26; if (c.z < -26) c.z = 30 } c.P.g.position.set(c.x, c.y, S.d - c.d + c.z); c.P.g.rotation.set(0, c.ry + (c.go ? 0 : Math.sin(now * .22 + c.ph) * .14), 0); c.P.pose(now, c.go ? 1 : 0, c.z * (c.ry ? -1 : 1) * 4.6 + c.ph, !c.go && PHONE.includes(c.P.i) ? 1 : 0) }
+  for (const c of S.crowd) if (c.esc != null) { const W = 9, L = W + PLAT.H + .3, a = (now * .75 + c.ph) % L, s = c.up ? a : L - a, h = s - W, q = c.esc ? -1 : 1, z = 59.95 - PLAT.H - .75 + h, x0 = escX({ name: S.stops[n].name }), ride = h > 0
+    c.P.g.position.set(x0 + q * (c.up ? -.72 : .72), SIDE + (ride ? climb(h, PLAT.rise) : 0), S.d - c.d - q * z); c.P.g.rotation.set(0, (c.up ? 1 : 0) !== c.esc ? Math.PI : 0, 0); c.P.pose(now, ride ? 0 : .7, a * 4.6) }
+  else { if (c.go) { c.z += dt * c.go * (c.ry ? -1 : 1); if (c.z > 30) c.z = -26; if (c.z < -26) c.z = 30 } c.P.g.position.set(c.x, c.y, S.d - c.d + c.z); c.P.g.rotation.set(0, c.ry + (c.go ? 0 : Math.sin(now * .22 + c.ph) * .14), 0); c.P.pose(now, c.go ? 1 : 0, c.z * (c.ry ? -1 : 1) * 4.6 + c.ph, !c.go && PHONE.includes(c.P.i) ? 1 : 0) }
   const all = [...S.crowd.map(c => c.P), ...S.pax.map(p => p.P)]; for (const P of all) { P.dist = P.g.position.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > 5 || P.dist > 90))
 }
 function newRun(r) {
-  if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { scene.remove(o.m); o.g && scene.remove(o.g) } for (const o of [...S.pax, ...S.crowd]) letGo(o.P) } for (const c of train) scene.remove(c)
+  if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { scene.remove(o.m); o.g && scene.remove(o.g) } for (const o of [...S.pax, ...S.crowd]) letGo(o.P); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
   route = r; const R = ROUTES[r]; C = CARS[R.car || r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
-  S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], crowd: [], crowdN: -1, chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...R.lines].sort(() => Math.random() - .5), want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
+  S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], crowd: [], crowdN: -1, esc: [], escN: -1, chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...R.lines].sort(() => Math.random() - .5), want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
   S.stops.forEach((s, i) => { S.props.push({ d: s.d, m: put((geos['mark' + r] ||= buildMark(X + C.W / 2 + .5, SIDE + .012, C.L)).make(false)) }); const last = i === S.stops.length - 1; if (!last) for (let j = 0; j < (i === 0 ? 3 : 2 + (Math.random() * 2 | 0)); j++) { const w = (i * 2 + j) % 4, P = person(w), p = { w, P, m: P.g, st: 'wait', x: X + C.W / 2 + 1.7 + (j % 2) * .7, z: -3.4 + j * 1.9, d: s.d, t: 0, ph: Math.random() * 6 }; s.wait.push(p); S.pax.push(p) } })
   if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + 165, red: i % 2 === 0 || Math.random() < .4, m: put((geos.lr ||= buildLight('r')).make()), g: put((geos.lg ||= buildLight('g')).make()), t: 0 }; S.props.push(L); if (r === 'tram' && i !== 0) S.props.push({ kind: 'sheep', d: s.d + 95, m: put((geos.sheep ||= buildSheep()).make()), off: 0 }) })
   car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf(r, 1), carOf(r, 2)] : [])]; for (const c of train) scene.add(c)
@@ -202,7 +213,7 @@ function draw(dt) {
     if (p.st === 'in') { const c = seatOf(p.seat); if (p.talk > 0) p.talk -= dt; p.P.pose(now, 0, 0, 0, p.talk > 0 ? .5 : 0, p.seat % 3 !== 1 ? 1 : 0); m.position.set(X + c.x, FL + shakeY, c.z); m.rotation.set(S.a * .035, HP * (p.seat % 2 ? 1 : -1) + Math.sin(now * .4 + p.ph) * .3, S.sway * 1.5 + Math.sin(now * 1.3 + p.ph) * .025) }
     if (p.st === 'gone') { p.x += dt * .15; p.z += dt * 1.1; p.P.pose(now, 1, now * 5 + p.ph); m.position.set(p.x, SIDE, S.d - p.d + p.z); m.rotation.set(0, .1, 0) }
   }
-  crowd(dt)
+  crowd(dt); ends()
   // kamera: menyuda yondan, yo'lda orqadan, bekatda yo'lovchilar tomondan
   const stopView = state !== 'menu' && S.phase !== 'drive'; let kf = 2.4
   if (state === 'menu') { v1.set(wide ? 10.6 : 10.4, 1.75, wide ? -14.5 : -18); v2.set(wide ? 7.4 : 5.4, wide ? 2 : .9, -2); kf = 9 }
@@ -222,21 +233,30 @@ function menu() { state = 'menu'; snd.stop(); newRun('tram'); S.doorsOpen = true
   fill('tickets', [['tram', ROUTES.tram], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }]]) }
 function lines() { show('lines'); fill('lineList', Object.entries(ROUTES).filter(([, r]) => r.metro)) }
 function fill(box, list) {
-  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'yollar' ? lines() : begin(id); return b })) }
+  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'yollar' ? lines() : enter(id); return b })) }
+// kirish zali: karta, turniket, eskalator, keyin reys
+let lobby, goId, leaving = 0
+function enter(id) {
+  if (!ROUTES[id].metro) return begin(id); const R = ROUTES[id]; snd.start('metro'); goId = id; leaving = 0; lobby ||= new Lobby(hallEnv(renderer)); lobby.open(R.stops[0], !!R.up); state = 'kirish'; show('kirish'); $('kNom').textContent = R.stops[0] + ' bekati'; $('fade').className = ''; lobbyHint()
+}
+function lobbyHint() { const p = lobby.phase; $('kGap').textContent = p === 'walk' || p === 'card' ? 'Turniketdan o‘tish uchun kartani tekkizing' : p === 'ride' ? (ROUTES[goId].up ? 'Eskalator platformaga ko‘tarmoqda' : 'Eskalator platformaga tushirmoqda') : 'Yashil chiroq yondi, o‘ting'; $('karta').hidden = p !== 'walk' && p !== 'card'; $('karta').disabled = p !== 'card' }
+function tapCard() { if (state === 'kirish' && lobby.touch()) { snd.fx('chime'); setTimeout(() => state === 'kirish' && snd.fx('door'), 320); lobbyHint() } }
+function leave() { if (state !== 'kirish' || leaving) return; leaving = 1; $('fade').className = 'on'; setTimeout(() => { if (state === 'kirish') begin(goId); $('fade').className = '' }, CALM ? 0 : 380) }
+function drawLobby(dt) { const p = lobby.phase, end = lobby.step(dt, CALM); if (p !== lobby.phase) lobbyHint(); bend.value.set(0, 0); lobby.cam.aspect = innerWidth / innerHeight; lobby.cam.fov = lobby.cam.aspect > 1 ? 58 : 72; lobby.cam.updateProjectionMatrix(); renderer.toneMappingExposure = .95; renderer.render(lobby.scene, lobby.cam); if (end) leave() }
 function begin(id) { snd.start(ROUTES[id].metro ? 'metro' : id); newRun(id); state = 'run'; $('say').hidden = true; show(null); note(ROUTES[id].stops[0] + '. Yo‘lovchilar chiqyapti', 4); arrive() }
 function pause() { if (state !== 'run') return; state = 'pause'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
 function resume() { state = 'run'; snd.start(ROUTES[route].metro ? 'metro' : route); show(null); document.activeElement?.blur() }
 for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys[n] = v; b.classList.toggle('on', v) }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true) }); for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(u, () => set(false)); b.addEventListener('contextmenu', e => e.preventDefault()) }
 const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }
-addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
+addEventListener('keydown', e => { if (state === 'kirish') { if (e.code === 'Escape') leave(); else if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); tapCard() } return } if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = false; if (e.code === 'Space' && state === 'run') e.preventDefault() })
 const view = () => { if (cab) { cab = false; salon = true } else if (salon) salon = false; else cab = true; snap = true; $('camB').textContent = cab ? 'Salon' : salon ? 'Tashqari' : 'Kabina' }; let snap = false
-$('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = menu; $('toMenu').onclick = () => { const m = ROUTES[route].metro; menu(); if (m) lines() }; $('back').onclick = () => show('menu'); $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+$('karta').onclick = tapCard; $('otkaz').onclick = leave; $('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = menu; $('toMenu').onclick = () => { const m = ROUTES[route].metro; menu(); if (m) lines() }; $('back').onclick = () => show('menu'); $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
+document.addEventListener('visibilitychange', () => { if (state === 'kirish') document.hidden ? snd.stop() : snd.start('metro'); else if (document.hidden) pause() })
 function size() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect > 1 ? 46 : 58; cam.updateProjectionMatrix() } addEventListener('resize', size)
 let slow = 0, frames = 0
 function frame(t) {
-  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause') return
+  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause') return; if (state === 'kirish') return drawLobby(dt)
   if (state === 'run') { for (let i = 0; i < 2 && state === 'run'; i++) step(dt / 2); if (state === 'run') hud() } draw(dt)
   if (raw < .2 && state === 'run') { frames++; if (raw > .024) slow++; if (frames > 90) { if (slow > 55 && ratio > .8) { ratio = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); size() } frames = slow = 0 } }
 }
@@ -249,4 +269,4 @@ async function start(d) {
 window.claude?.hot?.snapshot(() => state === 'run' || state === 'pause' ? { run: { id: route, at: Math.max(0, S.at - (S.phase === 'drive' ? 1 : 0)), mood: S.mood, served: S.served, good: S.good } } : {})
 const boot = d => start(d).catch(e => { const l = $('load'); if (l) l.textContent = 'O‘yin ochilmadi: brauzeringiz WebGL’ni qo‘llamasligi mumkin.'; console.error(e) })
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data)
-window.__ob = { get S() { return S }, get state() { return state }, keys, step, draw, hud, door, bell, begin, err, view, renderer, people: peopleReady } // sinov uchun
+window.__ob = { get S() { return S }, get state() { return state }, keys, step, draw, hud, door, bell, begin, err, view, renderer, people: peopleReady, enter, tapCard, get lobby() { return lobby }, drawLobby } // sinov uchun
