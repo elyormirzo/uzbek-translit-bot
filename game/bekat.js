@@ -57,7 +57,7 @@ const ROUTES = {
     end: 'Samarqand darvoza. Yashil Tatra to‘xtadi, 1998-yilning yozi davom etyapti.'
   },
   kech: { // Toshkentdagi eng oxirgi tramvay yo'li, 2016-yil 2-may
-    rails: true, tun: true, car: 'kech', no: '17', name: 'Kechki Tatra', sub: '17-yo‘nalish. So‘nggi reys', max: 14, stops: ['Ippodrom', 'Oqtepa', 'Beshqayrag‘och'], bell: 'Qo‘ng‘iroq',
+    rails: true, tun: true, car: 'kech', no: '17', name: 'Kechki Tatra', sub: '17-yo‘nalish. So‘nggi reys', max: 14, stops: ['Ippodrom', 'Chilonzor 20-kvartal', 'Farhod bozori', 'Uchtepa', 'Beshqayrag‘och'], bell: 'Qo‘ng‘iroq',
     env: { top: '#10164a', hor: '#4b4a86', sun: '#8d92d8', dir: [-.5, .5, -.62], si: .8, amb: 1.25, fog: '#23264e', cl: .34, ex: 1.1 }, chunk: i => i % 5 < 2 ? 'mahalla' : 'avenue',
     lines: [[1, 'Kechqurun shu yashil pardalar uyga chaqirayotgandek.'], [0, 'O‘n yettinchi bo‘lsa, demak kech qolmabman.'], [3, 'Kechasi rels ovozi uzoqdan eshitilardi.'], [2, 'Bir chaling, uydagilar choyni damlab qo‘yishsin!', 1], [0, 'Shu yo‘ldan ertaga avtobus yurarmish.'], [1, 'Oxirgi reys deyishdi. Ataylab chiqdim.'], [3, 'Yana bir chaling, haydovchi. Esda qolsin.', 1]],
     end: 'Beshqayrag‘och. 2016-yil 2-mayda Toshkentning so‘nggi tramvayi, o‘n yettinchi, shu yo‘lda to‘xtagan edi.'
@@ -75,13 +75,13 @@ const ROUTES = {
     end: 'Oxirgi yo‘lovchi tushdi. Motor o‘chdi, chinorlar shitirlab turibdi.'
   },
   trol: {
-    sim: true, name: 'Škoda 14Tr', sub: '6-yo‘nalish. Chilonzordan Beshyog‘ochga', max: 15, stops: ['Chilonzor 20-kvartal', 'Farhod bozori', 'Novza', 'Beshyog‘och'], taxta: '6  BESHYOG‘OCH', bell: 'Signal',
+    sim: true, name: 'Škoda 14Tr', sub: '6-yo‘nalish. Chilonzordan Beshyog‘ochga', max: 15, stops: ['Chilonzor 20-kvartal', 'Hamza metrosi', 'Muqimiy', 'Bobur', 'Beshyog‘och'], taxta: '6  BESHYOG‘OCH', bell: 'Signal',
     env: { top: '#3a78b8', hor: '#cddbe0', sun: '#ffeccb', dir: [-.55, .62, .4], si: 3.7, amb: 1.5, fog: '#c4d0d6', cl: .56, ex: 1 }, chunk: i => i % 7 === 5 ? 'mahalla' : 'avenue',
-    lines: [[1, 'Trolleybusda motor ovozi yo‘q, faqat g‘uvillaydi. Yoqadi.'], [3, 'Shtanga simdan chiqib ketsa, haydovchi arqonni tortib joyiga qo‘yardi.'], [0, 'Yigirmanchi kvartalda joy egallardik, oxirigacha o‘tirib borardik.'], [2, 'Oltinchi kelsa, Beshyog‘ochga yetib oldim deyavering.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Oldinda biri yo‘l bermayapti, signal bering!', 1], [1, 'Talabalar orqa eshikdan chiqardi. Men ham.']],
+    lines: [[1, 'Trolleybusda motor ovozi yo‘q, faqat g‘uvillaydi. Yoqadi.'], [3, 'Shtanga simdan chiqib ketsa, haydovchi arqonni tortib joyiga qo‘yardi.'], [0, 'Yigirmanchi kvartalda joy egallardik, oxirigacha o‘tirib borardik.'], [2, 'Oltinchi kelsa, Beshyog‘ochga yetib oldim deyavering.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Oldinda biri yo‘l bermayapti, signal bering!', 1], [1, 'Talabalar orqa eshikdan chiqardi. Men ham.'], [0, 'Hamzada metroga o‘tsa ham bo‘lardi, trolleybusda ko‘cha ko‘rinadi.']],
     end: 'Beshyog‘och. 2010-yil 30-aprelda Toshkentning so‘nggi trolleybusi, oltinchi, shu yerga kelgan edi.'
   },
   ziu: {
-    sim: true, name: 'ZiU-9', sub: '17-yo‘nalish. Vokzaldan Kabel zavodiga', max: 14, stops: ['Shimoliy vokzal', 'Mirobod', 'Salar', 'Kabel zavodi'], taxta: '17  KABEL ZAVODI', bell: 'Signal',
+    sim: true, name: 'ZiU-9', sub: '17-yo‘nalish. Vokzaldan Kabel zavodiga', max: 14, stops: ['Shimoliy vokzal', 'Movarounnahr', 'Mustaqillik ko‘chasi', 'Buyuk ipak yo‘li', 'Kabel zavodi'], taxta: '17  KABEL ZAVODI', bell: 'Signal',
     env: { top: '#4471a3', hor: '#edcfa2', sun: '#ffcf94', dir: [-.66, .42, -.5], si: 4, amb: 1.45, fog: '#dcc4a2', cl: .46, ex: 1.05 }, chunk: i => i % 5 > 2 ? 'mahalla' : 'avenue',
     lines: [[0, 'Poyezddan tushib, to‘g‘ri o‘n yettinchiga o‘tirardik.'], [3, 'Kabel zavodida o‘ttiz yil ishladim. Har tong shu yo‘l.'], [1, 'Orqa oynadan simga qarab ketishni yaxshi ko‘raman.'], [2, 'Sumkam og‘ir, eshikni biroz ushlab turing, xo‘pmi?'], [0, 'Burilishda sekinroq, shtanga chiqib ketmasin.'], [3, 'Anavi mashinaga signal bering, uxlab qoldi shekilli!', 1]],
     end: 'Kabel zavodi, oxirgi bekat. O‘n yettinchi aylanib, yana vokzalga qaytadi.'
@@ -243,7 +243,7 @@ function newRun(r) {
   if (R.rails) { S.nav = NAV.filter(q => q !== r && q !== 'kech').reverse(); S.nextTram = 4 }
   keys.gas = keys.brake = false; $('bell').textContent = R.bell
 }
-const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem', 'tram'], carOf = (r, n = 0) => { const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.taxta || R.stops.at(-1).toUpperCase(), n) }, qarshi = n => stock['q' + n] ||= buildCar(n, n === 'trol' ? '6  CHILONZOR 20' : n === 'trolm' ? '18  GANGA' : '17  VOKZAL')
+const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem', 'tram'], carOf = (r, n = 0) => { const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.taxta || R.stops.at(-1).toUpperCase(), n) }, qarshi = n => stock['q' + n + route] ||= buildCar(n, route === 'trol' ? '6  CHILONZOR 20' : '17  VOKZAL')
 // qarama-qarshi relsda qolgan uch xil tramvay navbat bilan o'tadi
 function say(p, t) { $('who').textContent = WHO[p]; $('line').textContent = t; $('say').hidden = false; S.sayT = 7.5 }
 let noteT = 0; function note(t, s = 3) { $('note').textContent = t; noteT = s }
@@ -298,7 +298,7 @@ function step(dt) {
   if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''
   S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (!C.axles) snd.fx('clack') } snd.motor(S.v, S.held)
   if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3 && !S.props.some(p => (p.kind === 'odam' || p.kind === 'mashina') && p.d < S.d && p.d > S.d - 65); for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan()); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 || S.cars.some(c => c.trol) ? -1.75 : -5 }) } }
-  if (R.sim && (S.nextTrol = (S.nextTrol ?? 5) - dt) < 0) { if (S.cars.some(c => c.trol || c.x === -5 && c.d > S.d + VIEW - 30)) S.nextTrol = 2; else { S.trolN = (S.trolN || 0) + 1; const m = put(qarshi(['trolm', 'ziuk', route === 'trol' ? 'ziu' : 'trol'][S.trolN % 3])); m.rotation.set(0, Math.PI, 0); S.nextTrol = 12 + Math.random() * 8; S.cars.push({ d: S.d + VIEW + 14, m, v: 9, x: -5, trol: 1 }) } }
+  if (R.sim && (S.nextTrol = (S.nextTrol ?? 5) - dt) < 0) { if (S.cars.some(c => c.trol || c.x === -5 && c.d > S.d + VIEW - 30)) S.nextTrol = 2; else { S.trolN = (S.trolN || 0) + 1; const m = put(qarshi(['ziuk', route === 'trol' ? 'trolm' : 'trol'][S.trolN % 2])); m.rotation.set(0, Math.PI, 0); S.nextTrol = 12 + Math.random() * 8; S.cars.push({ d: S.d + VIEW + 14, m, v: 9, x: -5, trol: 1 }) } }
   if (R.rails && (S.nextTram -= dt) < 0) { if (S.cars.some(c => c.x === -TX)) S.nextTram = 2; else { const n = S.nav.shift(), m = carOf(n); S.nav.push(n); S.nextTram = 9 + Math.random() * 6; m.rotation.set(0, Math.PI, 0); for (const d of m.userData.doors) { d.rotation.y = 0; d.position.z = d.userData.z } put(m); S.cars.push({ d: S.d + VIEW + 10, m, v: 9, x: -TX }) } }
   for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt * (R.rails ? yol(c) : 1); if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
 }

@@ -46,4 +46,4 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `yomgir.js`: yomg‘ir. Ho‘l yer, ko‘lmak va halqalar, tomchilar, old oyna, soyabonlar. Menyudagi “Ob-havo” tugmasi bilan yoqiladi, yer osti metrosidan tashqari hamma yo‘nalishda ishlaydi.
 
-`trolleybus.js`: Toshkent trolleybuslari. Škoda 14Tr (6-yo‘nalish, 3054) va ZiU-9 (17-yo‘nalish, 3234) haydaladi, 3200 va 2541 qarshidan keladi. Yo‘nalish va sanalar: uz-electro.narod.ru, gazeta.uz (2010-05-01). Oraliq bekatlar taxminiy.
+`trolleybus.js`: Toshkent trolleybuslari. Škoda 14Tr (6-yo‘nalish, 3054) va ZiU-9 (17-yo‘nalish, 3234) haydaladi, 3200 va 2541 qarshidan keladi. Yo‘nalish va sanalar: uz-electro.narod.ru, gazeta.uz (2010-05-01). Oraliq bekatlar uz-electro.narod.ru dagi surat yozuvlaridan (mashina raqami, yo‘nalish, ko‘cha), tramvay bekatlari 2009-yil sxemasidan.
