@@ -34,9 +34,25 @@ export function gazeta(k, s, x, z) { // gazeta do'koni
   const Q = ['#e8e4d8', '#d9c9a8', '#c94f45', '#4f86b8', '#e3c04e', '#dfe3e4', '#6aa06c']; for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) k.box('matte', x - s * .66, 1.32 + j * .36, z - .9 + i * .3, .015, .3, .24, Q[(i * 3 + j * 5) % 7]); k.box('bark', x - s * 1.02, 1.1, z, .4, .05, 1.9, '#b58a5a'); for (let i = 0; i < 5; i++) k.box('matte', x - s * 1.02, 1.15, z - .72 + i * .36, .28, .05, .24, Q[(i * 2) % 7])
   k.add(yozuv('GAZETA', '#2f6f9f', '#ffffff'), new T.PlaneGeometry(1.7, .3), x - s * .91, 2.42, z, '#fff', { ry: -s * HP })
 }
+// kolyaskada issiq non: bolalar aravachasi, oq choyshab, taxlangan patir va obi nonlar
+export function non(k, s, x, z, r) {
+  const TT = ['#2d4f7c', '#7a2f3c', '#2f6a5a'][r() * 3 | 0]; k.box('cloth', x, .72, z, .5, .3, .86, TT); k.box('cloth', x, .56, z, .4, .06, .7, '#22262b'); k.box('cloth', x, .885, z, .56, .04, .92, '#f4f1e9'); for (const a of [-1, 1]) k.box('cloth', x + a * .275, .78, z, .015, .22, .9, '#f4f1e9')
+  for (const a of [-1, 1]) { for (const b of [-1, 1]) { k.tube('metal', [[x + a * .22, .56, z + b * .3], [x + a * .24, .16, z - b * .34]], .012, '#b9bec1', { n: 2, seg: 5 }); k.cyl('matte', x + a * .27, .13, z + b * .36, .12, .12, .04, '#1c1c1e', { rz: HP, seg: 14 }); k.cyl('metal', x + a * .295, .13, z + b * .36, .06, .06, .01, '#c4c8ca', { rz: HP, seg: 10 }) } k.tube('metal', [[x + a * .22, .7, z + .42], [x + a * .22, 1.04, z + .72]], .012, '#b9bec1', { n: 2, seg: 5 }) } k.cyl('matte', x, 1.04, z + .72, .016, .016, .46, '#26282a', { rz: HP, seg: 6 })
+  for (let i = 0; i < 6; i++) for (let j = 0; j < (i < 4 ? 4 : 2); j++) { const X = x + (i % 2 ? .125 : -.125) + (r() - .5) * .02, Z = z + ((i >> 1) - 1) * .27 + (r() - .5) * .02, y = .925 + j * .042; k.cyl('plaster', X, y, Z, .118, .124, .036, ['#cf8f42', '#d9a055', '#c07f36'][r() * 3 | 0], { seg: 14 }); k.cyl('plaster', X, y + .019, Z, .06, .07, .004, '#e8c283', { seg: 10 }) }
+}
+// 90-yillar taksofoni: ikki budka yonma-yon
+export function taksofon(k, s, x, z) {
+  for (const d of [-.5, .5]) { k.box('matte', x + s * .42, 1.2, z + d, .05, 2.1, .84, '#d9dcd9'); for (const e of [-.42, .42]) { k.box('glass', x + s * .12, 1.35, z + d + e, .6, 1.1, .02, '#bcd3d6'); k.box('metal', x - s * .18, 1.15, z + d + e, .035, 2.05, .035, '#a7adaf') } k.box('paint', x + s * .1, 2.28, z + d, .74, .16, .92, '#1f5fa3'); k.box('matte', x + s * .33, 1.42, z + d, .13, .42, .28, '#8c2f28'); k.box('metal', x + s * .26, 1.47, z + d + .04, .015, .16, .12, '#c8ccce'); k.tube('matte', [[x + s * .25, 1.54, z + d - .1], [x + s * .2, 1.44, z + d - .11], [x + s * .25, 1.34, z + d - .1]], .022, '#17181a', { n: 5, seg: 6 }); k.tube('metal', [[x + s * .25, 1.33, z + d - .1], [x + s * .18, 1.05, z + d - .02], [x + s * .3, 1.22, z + d + .08]], .007, '#a9aeb0', { n: 6, seg: 4 }); k.add(yozuv('TAKSOFON', '#1f5fa3', '#ffffff'), new T.PlaneGeometry(.8, .13), x - s * .275, 2.28, z + d, '#fff', { ry: -s * HP }) }
+}
+// uylar oldidagi dorda kir: ko'ylak, atlas, choyshab, bolalar kiyimi
+export function dor(k, s, x, z, r) {
+  const L = 4.6, Y = 2.15; for (const d of [-1, 1]) { k.cyl('metal', x, 1.15, z + d * L / 2, .03, .03, 2.1, '#7d8a86', { seg: 7 }); k.box('metal', x, Y, z + d * L / 2, .7, .04, .04, '#7d8a86') } for (const a of [-.28, .28]) k.tube('matte', [[x + a, Y + .02, z - L / 2], [x + a, Y - .07, z], [x + a, Y + .02, z + L / 2]], .006, '#d8d8d4', { n: 6, seg: 4 })
+  const C = ['#eef0ee', '#7fa3c4', '#c65b57', '#e8d9a8', '#5f8f7b', '#d79bb0', '#39506e', '#f3f1ea', '#e2a23c']; for (const a of [-.28, .28]) for (let q = -L / 2 + .3; q < L / 2 - .5;) { const w = .38 + r() * .62, h = .5 + (w > .8 ? .6 : r() * .45), c = C[r() * C.length | 0], g = new T.PlaneGeometry(w, h, 5, 4), p = g.attributes.position, f = r() * 6; for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i) / h; p.setZ(i, Math.sin(p.getX(i) * 11 + f) * .035 * t + Math.sin(f) * .1 * t * t) } g.computeVertexNormals(); k.add('sath', g, x + a, Y - .05 - h / 2, z + q + w / 2, c, { ry: HP }); if (r() > .6) k.add('sath', new T.PlaneGeometry(w * .98, .06), x + a - s * .02, Y - .05 - h * .82, z + q + w / 2, C[r() * C.length | 0], { ry: HP }); q += w + .07 }
+}
 export function yolka(k, r, s, curb, kind, i, { yo, kuz }) {
   const X = curb + 7.2, ox = yo ? 22 : 35, mah = kind === 'mahalla', n = (i * 2 + (s > 0 ? 1 : 0) + kind.length) % 5; ariq(k, s, curb + 5.55, yo ? [[0, 27], [39.4, LEN]] : [[0, LEN]])
   const z = 11 + r() * 3; if (mah) n % 2 ? sori(k, s, s * X, -z, r) : n === 2 ? poliz(k, s, s * X, -z, r, kuz) : skameyka(k, s, s * (X + .3), -z)
   else [poliz, gazeta, sori, kvas, skameyka][n](k, s, s * X, -z, r, kuz)
-  if (ox > 26 || z < 13) skameyka(k, s, s * (X - .7), -(yo ? 20 : 26 + r() * 5))
+  const q = (i + (s > 0 ? 2 : 0) + (mah ? 1 : 0)) % 4; if (q === 0) non(k, s, s * (X - .75), -(z + 5.5), r); if (q === 1 && !mah) taksofon(k, s, s * (X + .5), -(z + 7.5)); if (q === 2 || q === 1 && mah) dor(k, s, s * (curb + 3.9 + (mah ? 0 : 4.6)), -(z + 8.4), r)
+  if (ox > 26 || z < 13) skameyka(k, s, s * (X - .7), -(yo ? 24.6 : 30 + r() * 4))
 }

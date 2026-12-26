@@ -4,7 +4,7 @@ import { Build, LEN } from './real.js'
 export const hol = { value: 0 }, osmon = { value: new T.Color() }, vaqt = { value: 0 }
 const cheg = { x: { value: 0 }, w: { value: 1.3 }, z0: { value: -7 }, z1: { value: 7 }, h: { value: 3.3 } } // transport ichiga yomg'ir kirmasin
 // Yerga yotgan sirt ho'llansa to'qlashadi va yaltiraydi; kol - ko'lmak miqdori. Bo'lak 40 m da takrorlanadi, shovqin ham shunga mos
-export function ivitish(m, kol = 1) {
+export function ivitish(m, kol = 1, dog = 0) { // dog: 1 - yamoq va moy dog'lari, 2 - qurigan o't va chang
   const eski = m.onBeforeCompile, uKol = { value: kol }
   m.onBeforeCompile = s => {
     eski(s); Object.assign(s.uniforms, { uHol: hol, uVaqt: vaqt, uKol, uOsmon: osmon })
@@ -15,6 +15,7 @@ float hn(vec2 q,float n){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float a=mod(
 vec2 halqa(vec2 p){vec2 i=floor(p),o=vec2(0.);float t=uVaqt*1.3+hs(i)*7.,e=fract(t);vec2 c=vec2(.3)+.4*vec2(hs(i+floor(t)),hs(i+floor(t)*1.7+3.)),d=fract(p)-c;float l=length(d);return d/max(l,.001)*sin((l-e*.42)*46.)*smoothstep(.1,0.,abs(l-e*.42))*(1.-e)*(1.-e);}
 ` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
+${dog ? `{float a=hn(vYer.xz*.4+vec2(3.,0.),16.),b=hn(vYer.xz*1.5,60.);${dog > 1 ? 'float d=smoothstep(.5,.78,a*.7+b*.3)*vTek;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.27,.175)*(.75+.5*b),d*.75);' : `diffuseColor.rgb*=mix(1.,.8+.3*a+.12*b,vTek*${dog.toFixed(1)});`}}` : ''}
 float hoq=uHol*vTek,kolmak=0.;if(hoq>0.){float q=hn(vYer.xz*.4,${LEN * .4}.)*.62+hn(vYer.xz*.8+vec2(7.,0.),${LEN * .8}.)*.28+hn(vYer.xz*2.4,${LEN * 2.4}.)*.1;kolmak=smoothstep(.53,.6,q)*uKol*hoq;diffuseColor.rgb*=mix(1.,mix(.74,.56,min(1.,uKol*3.))-.12*kolmak,hoq);}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(mix(.82,.36,min(1.,uKol*3.)),.05,kolmak),hoq);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
