@@ -1,7 +1,7 @@
 // Oxirgi bekat: tramvay, avtobus va metro haydovchisi haqidagi sokin o'yin.
 import * as T from './vendor/three.module.min.js'
 import { Person, ready as peopleReady } from './people-kit.js'
-import { Lobby, platformEsc, PLAT, climb } from './kirish.js'
+import { Lobby, platformEnd, endOf, climb } from './kirish.js'
 import { LEN, ROADX, CARS, bend, makeMaterials, buildCar, buildSedan, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildSheep, buildMark } from './real.js'
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
@@ -104,21 +104,21 @@ function crowdAt(s, n) {
   const zs = R.metro ? [-17.2, -15.6, -13.4, -12.6, -10.8, -9.7, -8.9, -6.6, -5.8, 14.8, 15.6, 17.8, 21, 25] : [-9.4, -8.4, -6.3]
   zs.forEach((z, i) => add(4 + (i * 5 + n * 3) % 8, e + 1.25 + r(i) * .55, z + r(i + 20) * .8, -HP + (r(i + 40) - .5) * 1.5))
   if (R.metro) { for (let i = 0; i < 4; i++) add((i * 7 + n * 5 + 3) % 12, 9.35 + r(i + 80) * .5, -14 + i * 11 + r(i) * 5, i % 2 ? 0 : Math.PI, 1.05 + r(i + 9) * .35); for (let i = 0; i < 5; i++) add((i * 5 + n * 2 + 1) % 12, -e - 1.3 - r(i + 30) * .5, -11 + i * 6.5 + r(i + 33) * 2, HP + (r(i + 50) - .5) * 1.2) }
-  if (R.metro && !R.up) for (let i = 0; i < 3; i++) L.push({ P: person((i * 5 + n * 3 + 2) % 12), esc: i === 1 ? 1 : 0, up: i !== 2, x: 0, z: 0, ry: 0, y: SIDE, d: s.d, ph: i * 9 })
+  if (R.metro) for (let i = 0; i < 3; i++) L.push({ P: person((i * 5 + n * 3 + 2) % 12), esc: i === 1 ? 1 : 0, up: i !== 2, x: 0, z: 0, ry: 0, y: SIDE, d: s.d, ph: i * 9 })
   return L
 }
-// yer osti bekatining ikki uchidagi eskalatorlar
-const escX = s => [4, 5, 7, 9, 15, 20].includes(HALLS[s.name]) ? 7.4 : 9.5
+// bekatning ikki uchidagi zina yoki eskalatorlar
+const escX = s => ROUTES[route].up ? 8.6 : [4, 5, 7, 9, 15, 20].includes(HALLS[s.name]) ? 7.4 : 9.5
 function ends() {
-  const R = ROUTES[route], n = R.metro && !R.up ? S.stops.findIndex(s => s.d > S.d - 66 && s.d < S.d + 200) : -1
-  if (n !== S.escN) { for (const e of S.esc) scene.remove(e.g); S.esc = n < 0 ? [] : [0, 1].map(q => { const x = escX(S.stops[n]), e = platformEsc(q ? -x : x, (q ? 'b' : 'a') + x); e.g.rotation.y = q ? Math.PI : 0; e.q = q; scene.add(e.g); return e }); S.escN = n }
+  const R = ROUTES[route], n = R.metro ? S.stops.findIndex(s => s.d > S.d - (R.up ? 95 : 66) && s.d < S.d + 200) : -1
+  if (n !== S.escN) { for (const e of S.esc) scene.remove(e.g); S.esc = n < 0 ? [] : [0, 1].map(q => { const x = escX(S.stops[n]), s = S.stops[n].name, e = platformEnd(q ? -x : x, s, endOf(s, q, !!R.up)); e.g.rotation.y = q ? Math.PI : 0; e.q = q; scene.add(e.g); return e }); S.escN = n }
   for (const e of S.esc) { e.g.position.set(0, 0, S.d - S.stops[n].d + (e.q ? 59.95 : -59.95)); e.go(now) }
 }
 function crowd(dt) {
   const R = ROUTES[route]; let n = S.stops.findIndex(s => s.d > S.d - 34); if (n < 0 || S.stops[n].d - S.d > 175) n = -1
   if (n !== S.crowdN) { for (const c of S.crowd) letGo(c.P); S.crowd = n < 0 ? [] : crowdAt(S.stops[n], n); S.crowdN = n }
-  for (const c of S.crowd) if (c.esc != null) { const W = 9, L = W + PLAT.H + .3, a = (now * .75 + c.ph) % L, s = c.up ? a : L - a, h = s - W, q = c.esc ? -1 : 1, z = 59.95 - PLAT.H - .75 + h, x0 = escX({ name: S.stops[n].name }), ride = h > 0
-    c.P.g.position.set(x0 + q * (c.up ? -.72 : .72), SIDE + (ride ? climb(h, PLAT.rise) : 0), S.d - c.d - q * z); c.P.g.rotation.set(0, (c.up ? 1 : 0) !== c.esc ? Math.PI : 0, 0); c.P.pose(now, ride ? 0 : .7, a * 4.6) }
+  for (const c of S.crowd) if (c.esc != null) { const W = 9, E = c.E ||= endOf(S.stops[n].name, c.esc, !!R.up), L = W + E.H + .3, a = (now * .75 + c.ph) % L, s = c.up ? a : L - a, h = s - W, q = c.esc ? -1 : 1, z = 59.95 - E.z0 + h, x0 = escX({ name: S.stops[n].name }), ride = h > 0
+    c.P.g.position.set(q * (x0 - (x0 === 7.4 ? 1.8 * clamp((.3 - h) / 1.5, 0, 1) : 0) + (c.up ? -.72 : .72) * clamp(1 + h * .4, .3, 1)), SIDE + (ride ? E.sg * climb(h, E.rise) : 0), S.d - c.d - q * z); c.P.g.rotation.set(0, (c.up ? 1 : 0) !== c.esc ? Math.PI : 0, 0); c.P.pose(now, ride && !E.zina ? 0 : .7, a * 4.6) }
   else { if (c.go) { c.z += dt * c.go * (c.ry ? -1 : 1); if (c.z > 30) c.z = -26; if (c.z < -26) c.z = 30 } c.P.g.position.set(c.x, c.y, S.d - c.d + c.z); c.P.g.rotation.set(0, c.ry + (c.go ? 0 : Math.sin(now * .22 + c.ph) * .14), 0); c.P.pose(now, c.go ? 1 : 0, c.z * (c.ry ? -1 : 1) * 4.6 + c.ph, !c.go && PHONE.includes(c.P.i) ? 1 : 0) }
   const all = [...S.crowd.map(c => c.P), ...S.pax.map(p => p.P)]; for (const P of all) { P.dist = P.g.position.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > 5 || P.dist > 90))
 }

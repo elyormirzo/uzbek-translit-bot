@@ -25,14 +25,45 @@ export class Steps { // harakatlanuvchi zinapoya
   go(s) { const q = new T.Matrix4(), H = this.n * .4; for (let i = 0; i < this.n; i++) { const h = (((i * .4 + s) % H) + H) % H; q.makeTranslation(this.x, this.y0 + this.sg * climb(h, this.rise) - .145, this.z0 - h); this.m.setMatrixAt(i, q) } this.m.instanceMatrix.needsUpdate = true }
 }
 
-// ------------------------------------------------ platforma uchidagi eskalator (yer osti)
-const PR = 2.5, pf = {}
-export const PLAT = { rise: PR, H: run(PR) }
-export function platformEsc(x, name) {
-  const k = pf[name] ||= (() => { const k = new Build(), z0 = PLAT.H + .75; for (const q of [-.72, .72]) escBody(k, x + q, 1.12, z0, PR, 1); const y = 1.12 + PR
-    k.box('metal', x, y - .12, .35, 2.9, .22, .8, '#8f9498'); k.box('white', x, y / 2 + .4, .38, 2.86, y - 1, .5, '#8b8f92'); k.add(yolak(), new T.PlaneGeometry(2.7, 2.15), x, y + 1.08, .1, '#fff'); for (const s of [-1, 1]) k.box('metal', x + s * 1.42, y + 1.05, .3, .14, 2.3, .6, '#a9adb0'); k.box('metal', x, y + 2.24, .3, 3.0, .16, .62, '#a9adb0')
-    k.box('lamp', x, y + 2.52, .42, 2.0, .42, .1, '#1f3aa8'); k.add(textMat('CHIQISH', '#1f3aa8', '#fff', true, 512, 128), new T.PlaneGeometry(1.7, .38), x, y + 2.52, .48, '#fff'); return k })()
-  const g = new T.Group(), a = new Steps(x - .72, 1.12, PLAT.H + .75, PR, 1), b = new Steps(x + .72, 1.12, PLAT.H + .75, PR, 1); g.add(k.make(false), a.m, b.m); return { g, go: t => { a.go(t * .75); b.go(-t * .75) } }
+// ------------------------------------------------ platforma uchi: zina yoki eskalator, har bekatda suratidagidek
+const PR = 2.5, UR = 6, pf = {}
+// [old uch, orqa uch]: z zina, p po'lat, q qizg'ish yonli chiroqli, k kulrang chiroqli, s sariq chiroqli, t yog'och yonli eskalator; keyin tosh rangi va tutqich (y yog'och, m po'lat)
+const UCH = {
+  'Paxtakor': 'zk #9aa1a3 y', 'Mustaqillik maydoni': 'qq', 'Amir Temur xiyoboni': 'zz #b9ab95 y', 'Hamid Olimjon': 'pp', 'Pushkin': 'zz #d6ccb0 y', 'Buyuk ipak yo‘li': 'zz #c4bcb0 y',
+  'Chorsu': 'tz #cdb9a6 y', 'G‘afur G‘ulom': 'zz #b3b5b0 y', 'Alisher Navoiy': 'qq', 'O‘zbekiston': 'zz #bdb4a4 m', 'Kosmonavtlar': 'zz #b3a48c y', 'Oybek': 'zz #bdb19c y', 'Toshkent': 'zz #a79e92 y', 'Mashinasozlar': 'zz #a9a39b y', 'Do‘stlik': 'zz #7f8990 y',
+  'Yunus Rajabiy': 'zs #aaa69c m', 'Abdulla Qodiriy': 'pz #cbbda6 m', 'Minor': 'pz #c2a58e m', 'Bodomzor': 'zz #c9ab8c m', 'Shahriston': 'zz #b3aea4 m', 'Yunusobod': 'zz #8b9094 m', 'Texnopark': 'zz #e3e5e6 m'
+}
+export function endOf(name, q, up) { const [a, tosh = '#b5b0a6', tut = 'm'] = (UCH[name] || 'pp').split(' '), t = a[q], rise = up ? UR : PR, H = run(rise); return { t, tosh, tut, zina: t === 'z', rise, H, sg: up ? -1 : 1, z0: up ? .1 : H + .75, up } }
+const YON = { p: ['metal', '#a3a9ae'], q: ['paint', '#6b1f18'], k: ['metal', '#8d9397'], s: ['paint', '#d8921f'], t: [() => taxta(), '#fff'] }
+function zinaBody(k, x, y0, z0, E) {
+  const { rise, H, sg, tosh, tut } = E, n = Math.round(rise / .156), r = rise / n, tr = r / TG, w = 2.76, Y = h => y0 + sg * climb(h, rise)
+  for (let i = 0; i < n; i++) { const y = y0 + sg * (i + (sg > 0 ? 1 : 0)) * r, z = z0 - FA - (i + .5) * tr; k.box('terr', x, y - .12, z, w, .24, tr + .02, '#a7a29a'); k.box('matte', x, y - .006, z + sg * (tr / 2 - .02), w, .022, .05, '#4a4742') }
+  k.box('terr', x, y0 + sg * rise - .06, z0 - H + FA / 2, w, .12, FA + .1, '#a7a29a')
+  const D = tut === 'y' ? .86 : .16; for (const s of [-1, 1]) { const X = x + s * 1.44
+    for (const e of [-.07, .07]) for (const f of [0, 1]) k.add('white', grid(30, 1, (u, t) => { const h = FA * .6 + u * (H - FA * .6); if (f) t = 1 - t; const lo = sg > 0 ? y0 : Y(h) - .5; return [X + e, lo + (Y(h) + D - lo) * t, z0 - h] }), 0, 0, 0, tosh)
+    k.add('white', grid(30, 1, (u, t) => { const h = FA * .6 + u * (H - FA * .6); return [X - .08 + .16 * t, Y(h) + D, z0 - h] }), 0, 0, 0, tosh); k.box('white', X, y0 + D / 2, z0 - FA * .6, .16, D, .03, tosh)
+    const rel = (dx, dy, R, m, c) => k.tube(m, Array.from({ length: 22 }, (_, i) => { const h = FA * .55 + i / 21 * (H - FA * .6); return [X + dx, Y(h) + dy, z0 - h] }), R, c, { n: 44, seg: 8 })
+    if (tut === 'y') rel(-s * .14, .84, .05, 'paint', '#8a5426'); else { for (const dy of [.95, .68, .42]) rel(0, dy, dy > .9 ? .032 : .018, 'metal', '#cdd2d6'); for (let h = FA * .6; h < H; h += 1.1) k.cyl('metal', X, Y(h) + .52, z0 - h, .022, .022, .86, '#cdd2d6', { seg: 8 }) } }
+}
+function escPair(k, x, y0, z0, E) {
+  const { rise, H, sg, t } = E, side = [mt(YON[t][0]), YON[t][1]], Y = h => y0 + sg * climb(h, rise); for (const q of [-.72, .72]) escBody(k, x + q, y0, z0, rise, sg, side)
+  k.add(side[0], grid(36, 1, (u, v) => { const h = -.1 + u * (H + .2); return [x - .13 + .26 * v, Y(h) + .87, z0 - h] }), 0, 0, 0, side[1]); if ('qks'.includes(t)) for (let h = 1.1; h < H; h += 1.9) { k.cyl('metal', x, Y(h) + .94, z0 - h, .07, .09, .2, '#a07a3a', { seg: 14 }); k.cyl('lamp', x, Y(h) + 1.27, z0 - h, .07, .07, .48, '#fff3d6', { seg: 16, glow: 1.5 }) }
+}
+const chiqish = (k, x, y, z) => { k.box('lamp', x, y, z, 2.0, .42, .1, '#1f3aa8'); k.add(textMat('CHIQISH', '#1f3aa8', '#fff', true, 512, 128), new T.PlaneGeometry(1.7, .38), x, y, z + .06, '#fff') }
+export function platformEnd(x, name, E) {
+  const k = pf[name + x + E.t + E.sg] ||= (() => { const k = new Build(), y0 = 1.12, y = y0 + PR; E.zina ? zinaBody(k, x, y0, E.z0, E) : escPair(k, x, y0, E.z0, E)
+    if (!E.up) { const c = E.zina ? E.tosh : '#a9adb0', m = E.zina ? 'white' : 'metal'; k.box('metal', x, y - .12, .35, 2.9, .22, .8, '#8f9498'); k.box('white', x, y / 2 + .4, .38, 2.86, y - 1, .5, '#8b8f92'); k.add(yolak(), new T.PlaneGeometry(2.7, 2.15), x, y + 1.08, .1, '#fff'); for (const s of [-1, 1]) k.box(m, x + s * 1.42, y + 1.05, .3, .14, 2.3, .6, c); k.box(m, x, y + 2.24, .3, 3.0, .16, .62, c); chiqish(k, x, y + 2.52, .42); return k }
+    // yer usti: kulrang shisha eshikli pavilon, ortida ko'chaga tushadigan yopiq yo'lak
+    const W = 2.5, F = 2.4, C = '#a9b0b4', H = E.H, Y = h => y0 - climb(h, UR), sh = new T.Shape(); sh.moveTo(-W, 2.55); sh.lineTo(-W, 3.05); for (let i = 0; i <= 16; i++) { const a = i / 16; sh.lineTo(-W + 2 * W * a, 3.05 + Math.sin(a * Math.PI) * .55) } sh.lineTo(W, 2.55)
+    k.add('matte', new T.ExtrudeGeometry(sh, { depth: F + .3, bevelEnabled: false }), x, y0, .05, C); for (const s of [-1, 1]) { k.box('matte', x + s * (W - .1), y0 + 1.3, F + .1, .2, 2.6, .5, C); k.box('glass', x + s * (W - .06), y0 + 1.3, F / 2, .05, 2.5, F, '#cfe0e8'); k.box('matte', x + s * (W - .06), y0 + .05, F / 2, .09, .1, F, C) }
+    for (let i = 0; i <= 4; i++) { const X = x - 2.2 + i * 1.1; k.box('metal', X, y0 + 1.27, F + .1, .06, 2.54, .08, '#8e969b') } for (let i = 0; i < 4; i++) { const X = x - 2.2 + i * 1.1, open = i === 1 || i === 2; for (const e of open ? [0, 1] : [2]) { const a = e === 2 ? 0 : e ? 1.35 : -1.35, w = open ? .5 : 1.02, ox = e === 2 ? X + .55 : e ? X + 1.05 : X + .05, g = new T.PlaneGeometry(w, 2.4); if (e !== 2) g.translate(e ? -w / 2 : w / 2, 0, 0); k.add('glass', g, ox, y0 + 1.22, F + .1, '#d5e4ea', { ry: a }); const b = new T.BoxGeometry(w, .16, .02); if (e !== 2) b.translate(e ? -w / 2 : w / 2, 0, 0); k.add('paint', b, ox, y0 + 1.35, F + .1, '#2c8a57', { ry: a }) } }
+    k.box('lamp', x, y0 + 2.52, F / 2, 3.4, .03, .3, '#ffffff', { glow: 1.6 }); chiqish(k, x, y0 + 2.86, F + .42)
+    const S = 1.6, L = H + 1.2, side = (s, e, c, m) => { for (const f of [0, 1]) k.add(m, grid(40, 1, (u, t) => { const h = u * L; if (f) t = 1 - t; return [x + s * S + e, Y(h) - .7 + t * 1.9, .1 - h] }), 0, 0, 0, c) }
+    for (const s of [-1, 1]) { side(s, 0, '#dfe2e4', 'plaster'); k.add('glass', grid(40, 1, (u, t) => { const h = u * L; return [x + s * S, Y(h) + 1.2 + t * 1.15, .1 - h] }), 0, 0, 0, '#cfe3ee'); k.box('matte', x + s * (W + S) / 2, y0 + 1.27, .06, W - S, 2.6, .1, C) }
+    const lid = (y, c, m, a, b) => k.add(m, grid(40, 1, (u, t) => { const h = u * L; return [x + a + (b - a) * t, Y(h) + y, .1 - h] }), 0, 0, 0, c); lid(2.36, '#c9ced1', 'plaster', -S, S); lid(2.36, '#b7bdc1', 'plaster', S, -S); lid(-.7, '#b5b8b9', 'plaster', S, -S)
+    for (let h = .4; h < L; h += 1.6) { for (const s of [-1, 1]) k.box('metal', x + s * S, Y(h) + 1.77, .1 - h, .07, 1.2, .07, '#c4cbd1'); k.box('lamp', x, Y(h) + 2.32, .1 - h, 1.0, .03, .16, '#ffffff', { glow: 1.5 }) } k.box('matte', x, Y(L) + .8, .1 - L, S * 2, 3.2, .12, '#8e969b'); k.box('lamp', x, Y(L) + .95, .18 - L, S * 1.6, 2.1, .03, '#dbeeff', { glow: 1.0 }); k.cyl('plaster', x, -8, -L * .55, .45, .55, 10.5, '#c6c3bc', { seg: 18 }); return k })()
+  const g = new T.Group(); g.add(k.make(false)); if (E.zina) return { g, go() { } }
+  const old = E.t !== 'p', a = new Steps(x - .72, 1.12, E.z0, E.rise, E.sg, old), b = new Steps(x + .72, 1.12, E.z0, E.rise, E.sg, old); g.add(a.m, b.m); return { g, go: t => { a.go(t * .75); b.go(-t * .75) } }
 }
 const yolak = () => art('k1', 256, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#f6f2e6'); q.addColorStop(1, '#b9b2a2'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#8f8878'; g.fillRect(74, 60, 108, 130); g.fillStyle = '#fbf6e8'; g.fillRect(82, 68, 92, 118); g.strokeStyle = '#a49c8b'; g.lineWidth = 2; for (const [a, b, c, d] of [[0, 0, 74, 60], [256, 0, 182, 60], [0, 256, 74, 190], [256, 256, 182, 190]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke() } g.fillStyle = '#ffffff'; for (const t of [.1, .4, .7]) g.fillRect(128 - 40 * (1 - t), 60 * t, 80 * (1 - t), 7) }, { lit: 1 })
 
