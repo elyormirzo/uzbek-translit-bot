@@ -1,6 +1,8 @@
 // "Oxirgi bekat" uchun real ko'rinish: PBR materiallar, teksturalar, transport, ko'cha va metro. Hammasi kodda yasaladi.
 import * as T from './vendor/three.module.min.js'
 export const LEN = 40
+export const sifat = { q: 1 } // telefonda egri sirtlar sal kamroq bo'lakli
+const sg = (n, d) => { n ||= d; return sifat.q < 1 && n > 11 ? Math.max(10, Math.round(n * sifat.q / 2) * 2) : n }
 const HP = Math.PI / 2, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 export const bend = { value: new T.Vector2(0, 0) }
 export const rng = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 }
@@ -142,10 +144,11 @@ export class Build {
     return this
   }
   box(m, x, y, z, w, h, d, c, o) { return this.add(m, new T.BoxGeometry(w, h, d, 1, 1, Math.max(1, Math.ceil(d / 5))), x, y, z, c, o) }
-  cyl(m, x, y, z, a, b, h, c, o = {}) { return this.add(m, new T.CylinderGeometry(a, b, h, o.seg || 14), x, y, z, c, o) }
-  ball(m, x, y, z, r, c, o = {}) { return this.add(m, new T.SphereGeometry(r, o.seg || 14, (o.seg || 14) * .7 | 0), x, y, z, c, o) }
+  cyl(m, x, y, z, a, b, h, c, o = {}) { return this.add(m, new T.CylinderGeometry(a, b, h, sg(o.seg, 14)), x, y, z, c, o) }
+  ball(m, x, y, z, r, c, o = {}) { return this.add(m, new T.SphereGeometry(r, sg(o.seg, 14), sg(o.seg, 14) * .7 | 0), x, y, z, c, o) }
   plane(m, x, y, z, w, h, c, o = {}) { return this.add(m, new T.PlaneGeometry(w, h, 1, Math.max(1, Math.ceil(h / 5))), x, y, z, c, o) }
   tube(m, pts, r, c, o = {}) { return this.add(m, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), o.n || 12, r, o.seg || 8), 0, 0, 0, c, o) }
+  join(B, x, y, z) { for (const [m, t] of B.b) { let o = this.b.get(m); if (!o) this.b.set(m, o = { p: [], n: [], u: [], c: [] }); for (let i = 0; i < t.p.length; i += 3) o.p.push(t.p[i] + x, t.p[i + 1] + y, t.p[i + 2] + z); for (const k of ['n', 'u', 'c']) for (const q of t[k]) o[k].push(q) } return this }
   geos() { this.done ||= [...this.b].map(([m, t]) => { const g = new T.BufferGeometry(); for (const [k, a, s] of [['position', t.p, 3], ['normal', t.n, 3], ['uv', t.u, 2], ['color', t.c, 3]]) g.setAttribute(k, new T.Float32BufferAttribute(a, s)); g.computeBoundingSphere(); g.boundingSphere.radius += 25; return [m, g] }); this.b = new Map(this.b.size ? [] : []); return this.done }
   make(shadow = true) { const G = new T.Group(); for (const [m, g] of this.geos()) { const x = new T.Mesh(g, typeof m === 'string' ? M[m] : m); x.castShadow = shadow && m !== 'glass' && m !== 'lamp' && typeof m === 'string' && !['asphalt', 'grass', 'blade'].includes(m); x.receiveShadow = m !== 'lamp'; if (m === 'glass') x.renderOrder = 3; G.add(x) } return G }
 }
@@ -186,7 +189,7 @@ const noseMat = (sub, C) => texts['nose' + sub] ||= (() => {
   }
   const t = tex(c); return patch(new T.MeshPhysicalMaterial({ map: t, alphaTest: .5, roughness: .28, clearcoat: .6, clearcoatRoughness: .2, vertexColors: true }))
 })()
-export function buildCar(type, title, mid = false) {
+export function buildCar(type, title, mid = false, still = false) { // still: eshiklari ochilmaydigan (qarshidan o'tadigan) poyezd
   const C = CARS[type], k = new Build(), { L, W, B, F, belt, wt, T: Tp, H, r, bow } = C, w2 = W / 2, e = L / 2 - r, RUB = '#141416'
   const IN = C.sub === 'a' ? { wall: '#ebe6d9', floor: '#474d55', door: '#1f74cf', top: '#dde1e4', pole: '#b9bec2' } : { wall: '#e2e2dc', floor: '#5a554d', door: '#aeb4b6', top: '#d5d6d2', pole: '#aab0b4' }
   const nose = C.sub && !mid, bw = d => C.sub && !(nose && d < 0) ? .05 : bow, LN = (X, y, d) => nose && d < 0 ? C.lean * Math.max(0, (y - C.y0) / (Tp - C.y0)) ** 1.35 * (1 - Math.abs(X / w2) ** 5) : 0
@@ -290,11 +293,13 @@ export function buildCar(type, title, mid = false) {
   if (type === 'tram') { k.box('matte', 0, H + .06, 1.8, 1.3, .16, 2.6, '#5d5a55'); for (const s of [-1, 1]) for (const q of [-1, 1]) { k.box('matte', s * .52, H + .72, .6 + q * .5, .035, 1.35, .035, '#4d1a1c', { rx: q * .8 }); k.box('matte', s * .42, H + 1.75, .6 + q * .42, .03, 1.2, .03, '#4d1a1c', { rx: -q * .72 }) } k.box('metal', 0, H + 2.22, .6, 1.5, .035, .06, '#777'); for (const s of [-1, 1]) k.box('metal', s * .82, H + 2.17, .6, .2, .03, .06, '#777', { rz: -s * .5 }) }
   if (type === 'bus') { for (const z of [-2.4, 2.2]) k.box('paint', 0, H + .04, z, .75, .09, .75, '#e4dfd2'); for (const s of [-1, 1]) { k.tube('matte', [[s * 1.18, 2.4, -L / 2 + .1], [s * 1.42, 2.36, -L / 2 - .14], [s * 1.46, 2.1, -L / 2 - .16]], .016, '#1b1b1d'); k.box('matte', s * 1.46, 1.9, -L / 2 - .16, .21, .4, .09, '#1b1b1d'); k.box('metal', s * 1.46, 1.9, -L / 2 - .11, .17, .35, .01, '#cfd8dc') } }
   if (C.sub) for (let z = -e + 1.5; z < e; z += 3) k.box('matte', 0, H + .02, z, .9, .1, 1.3, '#767d82')
-  const out = k.make(), doors = [], wheels = []
+  const doors = [], wheels = [], mov = []
   for (const s of C.both ? [-1, 1] : [1]) for (const d of C.doors) for (const q of [-1, 1]) { // eshik tavaqasi
     const D = new Build(), w = C.dw / 2 - .02, y0 = C.sub ? F - .05 : F - .32, sh = rrect(new T.Shape(), -w / 2, y0, w / 2, wt + .02, .05); sh.holes.push(rrect(new T.Path(), -w / 2 + .09, F + (C.sub ? .85 : .2), w / 2 - .09, wt - .1, .07)); D.add('paint', extr(sh, .035), 0, 0, 0, C.door || C.hi, { ry: -HP }); if (C.sub) D.add('paint', extr(sh, .004), s > 0 ? -.036 : .005, 0, 0, IN.door, { ry: -HP }); D.add('glass', new T.ShapeGeometry(rrect(new T.Shape(), -w / 2 + .08, F + (C.sub ? .84 : .19), w / 2 - .08, wt - .09, .07)), -.018, 0, 0, '#8fa5a8', { ry: -HP }); D.box('matte', -.018, (F + wt) / 2, -q * w / 2, .045, wt - F, .03, RUB); if (C.sub === 'd' || C.sub === 'b') { const h = new T.Shape(), o = q * w / 2; h.moveTo(-o * .92, 1.86); h.lineTo(-o * .92, 1.62); h.lineTo(o * .62, y0 + .06); h.lineTo(o * .98, y0 + .06); h.lineTo(o * .98, y0 + .2); D.add('paint', new T.ShapeGeometry(h), s > 0 ? .008 : -.044, 0, 0, C.sub === 'b' ? '#e6dfc8' : '#c6c8cc', { ry: -HP }) } if (!C.sub) D.cyl('metal', -.07, F + .95, 0, .012, .012, .8, '#ccc', { seg: 8 })
-    const g = D.make(); g.position.set(s > 0 ? w2 - .005 : -w2 + .04, 0, d + q * C.dw / 4); g.userData = { z: g.position.z, q, s, w }; out.add(g); doors.push(g)
+    const dx = s > 0 ? w2 - .005 : -w2 + .04, dz = d + q * C.dw / 4; if (still || mid || s < 0) { k.join(D, dx, 0, dz); continue } // ochilmaydigan eshik kuzov bilan bitta chiziladi
+    const g = D.make(); g.position.set(dx, 0, dz); g.userData = { z: g.position.z, q, s, w }; mov.push(g); doors.push(g)
   }
+  const out = k.make(); for (const g of mov) out.add(g)
   for (const z of C.axles || []) for (const s of [-1, 1]) { const g = wheel().make(); g.position.set(s * 1.06, .5, z); if (s < 0) g.rotation.y = Math.PI; const h = new T.Group(); h.add(g); out.add(h); wheels.push(g) }
   out.userData = { doors, wheels, C }; return out
 }
@@ -439,7 +444,7 @@ if (z === 5 || z === 25) { const X = s * 8.0, OR = '#a8762a'; for (const [dx, dz
   if (v === 2) for (const s of [-1, 1]) k.box('plaster', s * 7, 6.68, -20, .3, .6, LEN, '#8fd0e0')
   if (v === 2) for (const z of Z) for (const [x, w, R, y] of [[0, 14, 4.5, 6.85], [-9.35, 4.7, 2.0, 6.5], [9.35, 4.7, 2.0, 6.5]]) { const h = new T.Shape(); h.moveTo(-w / 2, -5); h.lineTo(w / 2, -5); h.lineTo(w / 2, 5); h.lineTo(-w / 2, 5); const c = new T.Path(); c.absarc(0, 0, R, 0, TAU); h.holes.push(c); k.add('plaster', new T.ShapeGeometry(h, 40), x, y, -z - 5, '#8fd0e0', { rx: HP }); k.add(domeMat(), domeGeo(R), x, y, -z - 5, '#ffffff', { s: [1, .36, 1] }); ring(R, .1, x, y - .02, -z - 5, '#e9f5ee', 'plaster'); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU, L0 = R * .62; k.box('lamp', x + Math.cos(a) * R * .95, y + .12, -z - 5 + Math.sin(a) * R * .95, .07, .07, L0 * .8, '#fff8e6', { ry: -a, glow: 1.6 }) }
     for (const [ex, ez] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const A = [x + ex * (w / 2 - .3), 4.75, -z - 5 + ez * 4.7], base = Math.atan2(ez, ex), N = 6, pts = []; for (let i = 0; i <= N; i++) { const t = base + (i / N - .5) * HP; pts.push([x + Math.cos(t) * R, y - .02, -z - 5 + Math.sin(t) * R]) } for (let i = 0; i < N; i++) { const m = [0, 1, 2].map(q => (A[q] + (pts[i][q] + pts[i + 1][q]) / 2) / 2 + (q === 1 ? .28 : 0)); for (const [p, q2] of [[A, pts[i]], [pts[i], pts[i + 1]], [pts[i + 1], A]]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...p, ...q2, ...m, ...m, ...q2, ...p], 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Array(12).fill(0), 2)); g.computeVertexNormals(); k.add('plaster', g, 0, 0, 0, i % 2 ? '#8fd0e0' : '#7fc3d6') } } } }
-  if (v === 3) { for (const s of [-1, 1]) k.cyl('plaster', s * 2.6, 6.42, -20, .2, .2, LEN, '#d8d9d6', { rx: HP }); flat('plaster', 0, 6.75, 23.4, '#c4c7c6', 0, LEN, { rx: HP }); for (const s of [-1, 1]) k.box('plaster', s * 1.7, 6.5, -20, .3, .55, LEN, '#8e9499'); for (let z = .4; z < LEN; z += .8) for (const x of [-.95, 0, .95]) k.ball('glass', x, 6.45, -z, .46, '#cfe8f2', { seg: 10 }); k.box('lamp', 0, 6.7, -20, 2.6, .03, LEN, '#cfe6ff', { glow: 1.1 }) }
+  if (v === 3) { for (const s of [-1, 1]) k.cyl('plaster', s * 2.6, 6.42, -20, .2, .2, LEN, '#d8d9d6', { rx: HP }); flat('plaster', 0, 6.75, 23.4, '#c4c7c6', 0, LEN, { rx: HP }); for (const s of [-1, 1]) k.box('plaster', s * 1.7, 6.5, -20, .3, .55, LEN, '#8e9499'); for (let z = .4; z < LEN; z += .8) for (const x of [-.95, 0, .95]) k.ball('glass', x, 6.45, -z, .46, '#cfe8f2', { seg: sifat.q < 1 ? 8 : 10 }); k.box('lamp', 0, 6.7, -20, 2.6, .03, LEN, '#cfe6ff', { glow: 1.1 }) }
   if (v === 4) { const P = (t, z, q = 0) => [Math.cos(t) * (11.6 - q), 1.1 + Math.sin(t) * (6.7 - q), z]; k.add('plaster', grid(40, 8, (a, b) => P(a * Math.PI, -b * LEN)), 0, 0, 0, '#f6f3ee'); for (const s of [-1, 1]) k.box('granite', s * 11.45, 1.22, -20, .2, .3, LEN, '#7a4630'); const L = '#8fb0cf'; for (const z of Z) { const line = p => k.tube('paint', p.map(([t, d]) => P(t, -z - 5 + d, .05)), .024, L, { n: 44, seg: 5 }); line(Array.from({ length: 25 }, (_, i) => [.1 + i / 24 * 2.94, Math.sin(i / 24 * Math.PI) * 3.6 - 1.8])); line(Array.from({ length: 25 }, (_, i) => [.1 + i / 24 * 2.94, 1.8 - Math.sin(i / 24 * Math.PI) * 3.6])); for (const c of [.95, HP, 2.19]) { const pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, R = i % 2 ? 1.15 : 1.75; pts.push([c + Math.cos(a) * R / 9, Math.sin(a) * R]) } for (let i = 0; i < 16; i++) k.tube('paint', [P(pts[i][0], -z - 5 + pts[i][1], .05), P(pts[i + 1][0], -z - 5 + pts[i + 1][1], .05)], .022, L, { n: 1, seg: 5 }); for (let i = 0; i < 7; i++) { const a = i / 6 * TAU, R = i === 6 ? 0 : .75, q = P(c + Math.cos(a) * R / 9, -z - 5 + Math.sin(a) * R, .06); const t = c + Math.cos(a) * R / 9, u = P(t, q[2], .07); k.add(guldasta(), rosUV(new T.CircleGeometry(.31, 26), i % 2), u[0], u[1], u[2], '#fff', { rx: HP, rz: t - HP, ord: 'ZYX' }); k.add('plaster', new T.TorusGeometry(.32, .035, 6, 26), q[0], q[1], q[2], '#ffffff', { rx: HP, rz: t - HP, ord: 'ZYX' }) } } } }
   return k
 }

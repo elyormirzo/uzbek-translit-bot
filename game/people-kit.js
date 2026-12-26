@@ -30,7 +30,7 @@ export class Person {
   lod(far) { this.far = far; if (!this.b) return; this.m[0].visible = !far; this.m[1].visible = far }
   // walk 0..1, step - qadam fazasi (radian), phone 0..1, look - boshni burish
   pose(t, walk = 0, step = 0, phone = 0, look = 0, hold = 0) {
-    const b = this.b; if (!b) return; const p = this.ph, s = Math.sin(step), c = Math.cos(step), i = 1 - walk, br = Math.sin(t * 1.5 + p), sw = Math.sin(t * .42 + p) * i, r = (n, x, y = 0, z = 0) => b[n].rotation.set(x, y, z)
+    const b = this.b; if (!b || !this.g.visible) return; const p = this.ph, s = Math.sin(step), c = Math.cos(step), i = 1 - walk, br = Math.sin(t * 1.5 + p), sw = Math.sin(t * .42 + p) * i, r = (n, x, y = 0, z = 0) => b[n].rotation.set(x, y, z)
     b[0].position.y = this.hip - walk * (.012 + .022 * s * s); b[0].position.x = sw * .018; r(0, walk * .03, walk * s * .1, sw * .022 + walk * c * .03); r(1, 0, -walk * s * .05, -sw * .03); r(2, br * .012 * i + walk * .03, -walk * s * .1, -sw * .012); r(3, phone * .22, look * .4); r(4, phone * .24 + Math.sin(t * .3 + p) * .03 * i, look * .6 + Math.sin(t * .23 + p * 2) * .14 * i * (1 - phone))
     for (const [n, q] of [[11, 1], [14, -1]]) { const a = q * s, v = q * c, th = -a * .4 * walk, kn = walk * (.1 + Math.max(0, v) ** 1.5 * .95 + (a > 0 ? .05 : 0)); r(n, th - kn * .22, 0, -sw * .022); r(n + 1, kn + Math.max(0, q * sw) * .1 * i); r(n + 2, -th * .35 - kn * .3 + walk * Math.max(0, -a) * .3) }
     r(5, s * .4 * walk + .03 * br * i, 0, .02); r(6, -.14 - .22 * walk - Math.max(0, -s) * .2 * walk); r(8, -s * .4 * walk * (1 - phone) - phone * .22, 0, -.02 - phone * .06); r(9, (-.14 - .22 * walk) * (1 - phone) - phone * 1.78, phone * .62); r(10, phone * .12);
