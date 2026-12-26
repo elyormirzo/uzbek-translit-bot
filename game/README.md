@@ -42,7 +42,9 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `mashina.js`: ko‘chadagi mashinalar. Neksiya, Kobalt, Matiz va Damasga o‘xshash to‘rt shakl, zavod belgisiz; ko‘pi oq.
 
-`yolka.js`: yo‘lka hayoti. Ariq va ko‘prikchalar, so‘ri, skameyka, tarvuz yoki qovun uyumi (kuzda), kvas bochkasi, gazeta do‘koni.
+`yolka.js`: yo‘lka hayoti. Ariq va ko‘prikchalar, so‘ri, skameyka, tarvuz yoki qovun uyumi (kuzda), kvas bochkasi, gazeta do‘koni, taksofon, non aravachasi, dorda kir.
+
+`jon.js`: shu joylardagi odamlar. So‘rida choy, skameykada suhbat, supurgi, koptok, sotuvchi va xaridor, taksofon. Holatlar `people-kit.js` dagi `jon()` da.
 
 `yomgir.js`: yomg‘ir. Ho‘l yer, ko‘lmak va halqalar, tomchilar, old oyna, soyabonlar. Menyudagi “Ob-havo” tugmasi bilan yoqiladi, yer osti metrosidan tashqari hamma yo‘nalishda ishlaydi.
 

@@ -49,10 +49,12 @@ export function dor(k, s, x, z, r) {
   const L = 4.6, Y = 2.15; for (const d of [-1, 1]) { k.cyl('metal', x, 1.15, z + d * L / 2, .03, .03, 2.1, '#7d8a86', { seg: 7 }); k.box('metal', x, Y, z + d * L / 2, .7, .04, .04, '#7d8a86') } for (const a of [-.28, .28]) k.tube('matte', [[x + a, Y + .02, z - L / 2], [x + a, Y - .07, z], [x + a, Y + .02, z + L / 2]], .006, '#d8d8d4', { n: 6, seg: 4 })
   const C = ['#eef0ee', '#7fa3c4', '#c65b57', '#e8d9a8', '#5f8f7b', '#d79bb0', '#39506e', '#f3f1ea', '#e2a23c']; for (const a of [-.28, .28]) for (let q = -L / 2 + .3; q < L / 2 - .5;) { const w = .38 + r() * .62, h = .5 + (w > .8 ? .6 : r() * .45), c = C[r() * C.length | 0], g = new T.PlaneGeometry(w, h, 5, 4), p = g.attributes.position, f = r() * 6; for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i) / h; p.setZ(i, Math.sin(p.getX(i) * 11 + f) * .035 * t + Math.sin(f) * .1 * t * t) } g.computeVertexNormals(); k.add('sath', g, x + a, Y - .05 - h / 2, z + q + w / 2, c, { ry: HP }); if (r() > .6) k.add('sath', new T.PlaneGeometry(w * .98, .06), x + a - s * .02, Y - .05 - h * .82, z + q + w / 2, C[r() * C.length | 0], { ry: HP }); q += w + .07 }
 }
+// k.jon: shu bo'lakda jonlanadigan joylar [tur, tomon, x, z] - odamlarni jon.js qo'yadi
 export function yolka(k, r, s, curb, kind, i, { yo, kuz }) {
   const X = curb + 7.2, ox = yo ? 22 : 35, mah = kind === 'mahalla', n = (i * 2 + (s > 0 ? 1 : 0) + kind.length) % 5; ariq(k, s, curb + 5.55, yo ? [[0, 27], [39.4, LEN]] : [[0, LEN]])
-  const z = 11 + r() * 3; if (mah) n % 2 ? sori(k, s, s * X, -z, r) : n === 2 ? poliz(k, s, s * X, -z, r, kuz) : skameyka(k, s, s * (X + .3), -z)
-  else [poliz, gazeta, sori, kvas, skameyka][n](k, s, s * X, -z, r, kuz)
-  const q = (i + (s > 0 ? 2 : 0) + (mah ? 1 : 0)) % 4; if (q === 0) non(k, s, s * (X - .75), -(z + 5.5), r); if (q === 1 && !mah) taksofon(k, s, s * (X + .5), -(z + 7.5)); if (q === 2 || q === 1 && mah) dor(k, s, s * (curb + 3.9 + (mah ? 0 : 4.6)), -(z + 8.4), r)
-  if (ox > 26 || z < 13) skameyka(k, s, s * (X - .7), -(yo ? 24.6 : 30 + r() * 4))
+  const z = 11 + r() * 3, J = (t, x, z) => (k.jon ||= []).push([t, s, s * x, z]), qur = { sori, poliz, gazeta, kvas, skameyka }, tur = mah ? n % 2 ? 'sori' : n === 2 ? 'poliz' : 'skameyka' : ['poliz', 'gazeta', 'sori', 'kvas', 'skameyka'][n], x = mah && tur === 'skameyka' ? X + .3 : X
+  qur[tur](k, s, s * x, -z, r, kuz); J(tur, x, -z)
+  const q = (i + (s > 0 ? 2 : 0) + (mah ? 1 : 0)) % 4; if (q === 0) { non(k, s, s * (X - .75), -(z + 5.5), r); J('non', X - .75, -(z + 5.5)) } if (q === 1 && !mah) { taksofon(k, s, s * (X + .3), -(z + 7.5)); J('taksofon', X + .3, -(z + 7.5)) } if (q === 2 || q === 1 && mah) dor(k, s, s * (curb + (mah ? 3.9 : 11)), -(z + 8.4), r)
+  if (q === 3 && !yo) J('koptok', X - .15, -24.5); else if (q === 2) J('supur', X - .2, -22)
+  if (ox > 26 || z < 13) { const b = -(yo ? 24.6 : 30 + r() * 4); skameyka(k, s, s * (X - .7), b); if ((i + s) % 3) J('skameyka', X - .7, b) }
 }

@@ -29,7 +29,27 @@ export class Person {
     this.m = k.geo.map((g, n) => { const m = new T.SkinnedMesh(g, k.mat); m.bind(sk, new T.Matrix4()); m.frustumCulled = false; m.castShadow = !n; m.visible = !n === !this.far; this.g.add(m); return m }); this.b = B; this.sk = sk
   }
   // qo'lga soyabon berish yoki olib qo'yish
-  soya(m) { if (this.s) this.g.remove(this.s); this.s = m || null; if (m) this.g.add(m) }
+  soya(m) { if (this.s) this.g.remove(this.s); this.s = m || null; if (m) this.g.add(m); else this.buyum() }
+  // qo'ldagi buyum: piyola, supurgi, gazeta
+  buyum(m) { if (this.q) this.g.remove(this.q); this.q = m || null; if (m) this.g.add(m) }
+  // Jonli holatlar. o: { o'tirish balandligi (yerdan), chor: chordona, tur: harakat, yon: suhbatdosh tomoni, f: faza }
+  jon(t, o) {
+    const w = o.walk || 0; this.pose(t, w, o.step || 0, o.tur === 'tel' ? 1 : 0, 0, 0); const b = this.b; if (!b || !this.g.visible) return
+    const p = this.ph, r = (n, x, y = 0, z = 0) => b[n].rotation.set(x, y, z), S = (a, q, v) => { v = Math.max(0, Math.min(1, (v - a) / (q - a))); return v * v * (3 - 2 * v) }, qo = (v, d) => ((t + p * 3) % d) / d, br = Math.sin(t * 1.5 + p)
+    if (o.otir != null) {
+      b[0].position.y = o.otir + (o.chor ? .1 : .085); b[0].position.x = 0; r(0, -.1); r(1, .05); r(2, .07 + br * .012); r(3, 0); r(4, .02 + Math.sin(t * .3 + p) * .04, (o.yon || 0) * .5 + Math.sin(t * .31 + p) * .16)
+      for (const [n, q] of [[11, 1], [14, -1]]) if (o.chor) { r(n, -1.5, q * .95, 0); r(n + 1, 2.35, 0, 0); r(n + 2, .5) } else { const k = o.osma && n === 11 ? Math.sin(t * 2.1 + p) * .16 : 0; r(n, -1.42, q * .09); r(n + 1, 1.42 + k); r(n + 2, .06) }
+      r(5, -.5, 0, .1); r(6, -.75, -.35); r(8, -.5, 0, -.1); r(9, -.75, .35); r(7, .1); r(10, .1)
+    }
+    if (o.tur === 'choy') { const c = qo(t, 7.5), u = S(.45, .56, c) * (1 - S(.72, .84, c)); r(8, -.62 - .42 * u, 0, -.1); r(9, -.95 - 1.08 * u, .4); r(10, .1 - .25 * u); b[4].rotation.x -= .16 * u; b[3].rotation.x -= .06 * u }
+    if (o.tur === 'gap') { const c = qo(t, 9.2), u = S(.05, .16, c) * (1 - S(.42, .55, c)), v = Math.sin(t * 5.2) * u; b[8].rotation.x -= .35 * u; b[9].rotation.x -= .75 * u + v * .22; b[9].rotation.y += .2 * u + v * .18; const e = S(.6, .7, c) * (1 - S(.85, .95, c)); b[4].rotation.x += Math.sin(t * 6) * .07 * e; b[4].rotation.y += (o.yon || 0) * .18 }
+    if (o.tur === 'oqi') { r(5, -.62, 0, .06); r(6, -1.2, -.35); r(8, -.62, 0, -.06); r(9, -1.2, .35); b[4].rotation.x = .3; b[4].rotation.y *= .3 }
+    if (o.tur === 'supur') { const u = Math.sin(o.f), v = Math.cos(o.f); r(0, .1, u * .1); r(1, .16, u * .12); r(2, .2, u * .2); r(4, .2, -u * .2); r(5, -.72 - .1 * v, 0, .14 + u * .1); r(6, -.62, -.4); r(8, -.95 + .12 * v, 0, -.06 + u * .12); r(9, -.85, .5) }
+    if (o.tur === 'salom') { const u = o.u; b[8].rotation.x -= 2.5 * u; b[8].rotation.z -= .35 * u; b[9].rotation.x -= .35 * u; b[9].rotation.z = Math.sin(t * 9) * .42 * u; b[4].rotation.x -= .1 * u }
+    if (o.tur === 'tep') { const k = o.k; if (k > 0) { const a = k < .35 ? .75 * k / .35 : .75 - 1.65 * S(.35, .7, k) + .9 * S(.7, 1, k); r(11, a); r(12, Math.max(0, a) * 1.5 + .1); r(5, -a * .5, 0, .16); r(8, a * .5, 0, -.2); b[1].rotation.x += .1 } }
+    if (o.tur === 'sot') { const c = qo(t, 11), u = S(.1, .2, c) * (1 - S(.4, .5, c)); b[8].rotation.x -= .75 * u; b[9].rotation.x -= .55 * u; b[4].rotation.y += Math.sin(t * .5 + p) * .3 }
+    if (this.q) { if (o.tur === 'supur') { this.g.updateMatrixWorld(true); const V = this.g.worldToLocal(this.q.position.setFromMatrixPosition(b[10].matrixWorld)), W = this.g.worldToLocal(new T.Vector3().setFromMatrixPosition(b[7].matrixWorld)); V.lerp(W, .5); V.z += .04; this.q.rotation.set(-.42, Math.sin(o.f) * .3, Math.sin(o.f) * .34) } else { this.g.updateMatrixWorld(true); const V = this.g.worldToLocal(this.q.position.setFromMatrixPosition(b[10].matrixWorld)); if (o.tur === 'oqi') { V.x = 0; V.y += .05; V.z += .12; this.q.rotation.set(-.75, 0, 0) } else { V.y += .05; V.z += .05 } } }
+  }
   lod(far) { this.far = far; if (!this.b) return; this.m[0].visible = !far; this.m[1].visible = far }
   // walk 0..1, step - qadam fazasi (radian), phone 0..1, look - boshni burish
   pose(t, walk = 0, step = 0, phone = 0, look = 0, hold = 0) {
