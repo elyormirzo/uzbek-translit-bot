@@ -45,6 +45,8 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 `mozaika.js`: uylar torsidagi 9 ta koshin panno (kosmonavt, samolyotlar, dirijabl, “Suv”, karnaychi, dutorchi va raqqosa, Shirin, Chilonzordagi birinchi mozaika, aeroport naqshi). Namuna: gazeta.uz, “Гид по знаковым мозаикам Ташкента”; suratlar olinmagan, hammasi kodda chizilgan, bitta atlasda.
 - `bozor.js`: bozor hayoti (Chorsu, Farg‘ona yo‘li, Farhod): mangal, osh qozoni, tandir, choyxona, sopol laganlar, ziravor, do‘ppi, tarvuz; sotuvchi va xaridorlar, aravakash, non ko‘targan yigit, kaptarlar, tutun, kechki chiroqlar
 - `bozor-ovoz.js`: bozor ovozi. Yozuv emas, brauzerda hisoblanadi (litsenziya masalasi yo‘q): olomon g‘ovuri, mangal jizillashi, kapgir, piyola, kaptarlar; masofa va eshikka qarab o‘zgaradi
+- `shahar.js`: “Shahar bo‘ylab” erkin sayr. 4 × 3 kvartalli kichik Toshkent, 10 qahramon, 12 joy, piyoda yurish va yugurish, Neksiya, Tiko, Damas, Matiz, avtobus, tramvay va trolleybus haydash, metroga tushib qaytish, Teleminoraga chiqish, xarita. To‘siqlar geometriyaning o‘zidan 0,4 m katakli xaritaga olinadi, bo‘laklar yaqinlashganda bittalab yuklanadi. Kvartallar joylashuvi o‘yin uchun ixchamlashtirilgan, haqiqiy xaritaga teng emas
+- `obida.js`: faqat sayrda bor obidalar: Hazrati Imom majmuasi, Alisher Navoiy teatri, Mustaqillik maydoni
 
 `dokon.js`: do‘konlar. 9 xil vitrina (non, dorixona, choyxona, kitob, oshxona, gul, market, sartarosh, meva), 5 xil peshlavha (lotin va kirill) va eshik oldidagi mollar.
 

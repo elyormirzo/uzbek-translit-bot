@@ -35,6 +35,7 @@ const zina = (k, x0, x1, z, w, h, c = '#cbc5b8') => { const n = Math.round(h / .
 const bayroq = (k, x, y, z, h) => { k.cyl('metal', x, y + h / 2, z, .05, .08, h, '#dfe2e3', { seg: 8 }); const f = (a, b, c) => k.add('cloth', grid(8, 1, (u, v) => [Math.sin(u * 5) * .22, y + h - 1.9 * (a + (b - a) * v) - .1, z + .1 + u * 2.9]), x, 0, 0, c); f(0, .31, '#1f9ad6'); f(.31, .35, '#d0202e'); f(.35, .65, '#f6f6f4'); f(.65, .69, '#d0202e'); f(.69, 1, '#2aa14a') }
 const gumbaz = (k, x, y, z, R, c, c2, h = 1.1, n = 32) => { k.add('paint', grid(n * 2, 12, (u, v) => { const a = u * TAU, b = v * HP, q = R * Math.cos(b) * (1 + (Math.floor(u * n * 2 + .01) % 2 ? .025 : 0)) * (1 + .06 * Math.sin(v * Math.PI)); return [Math.cos(a) * q, y + Math.sin(b) * R * h, Math.sin(a) * q] }), x, 0, z, c); k.cyl('metal', x, y + R * h + R * .12, z, .05, .12, R * .3, c2 || '#d9b65a', { seg: 6 }) }
 
+export const yordam = { yozuv, oyna, naqsh, pl, old, daraxt, buta, archa, fonar, skam, zina, bayroq, gumbaz }
 const QUR = {
   // -------------------------------------------------- Toshkent (Shimoliy) vokzali
   vokzal(k, r) {

@@ -357,8 +357,9 @@ const YOL = () => texts.yol ||= (() => { // relslar orasidagi shag'al va o't (my
 })()
 let KUZ = 0, BARG = 'leaf' // kuzda daraxtlarning bir qismi sarg'ayadi
 export const kuzda = (on, f) => { KUZ = on ? 1 : 0; try { return f() } finally { KUZ = 0; BARG = 'leaf' } }
-export function buildStreet(kind, i, stop, rails, kuz = false, kes = false, yo = false, tun = false, sim = false) { // yo: ko'ndalang mashina yo'li kesib o'tadigan bo'lak
-  KUZ = kuz ? 1 : 0; try { const k = kocha(kind, i, stop, rails, kes, yo); if (tun) kechki(k, kind, i, stop, rails, yo); if (sim) simlar(k, LEN, 7); return k } finally { KUZ = 0; BARG = 'leaf' }
+let YON = [1, 1] // [chap, o'ng] tomonda uylar bormi (shahar rejimida obidalar oldi ochiq)
+export function buildStreet(kind, i, stop, rails, kuz = false, kes = false, yo = false, tun = false, sim = false, yon = [1, 1]) { YON = yon; // yo: ko'ndalang mashina yo'li kesib o'tadigan bo'lak
+  KUZ = kuz ? 1 : 0; try { const k = kocha(kind, i, stop, rails, kes, yo); if (tun) kechki(k, kind, i, stop, rails, yo); if (sim) simlar(k, LEN, 7); return k } finally { KUZ = 0; BARG = 'leaf'; YON = [1, 1] }
 }
 // kechki ko'cha: yongan chiroqlar, yerdagi yorug'lik dog'lari, ba'zi derazalarda chiroq
 let nurM = 0; const nurli = () => nurM ||= (() => { const [c, g] = canvas(128), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.35, '#8a8a8a'); q.addColorStop(1, '#000000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })) })()
@@ -386,6 +387,7 @@ function kocha(kind, i, stop, rails, kes, yo) {
     const st = stop && s > 0 && !rails; chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (st ? 3.2 : 1.1)), .15, st ? 6 : 1.8, 0, LEN, '#fff'); if (!st) { flat('grass', s * (curb + 3.7), .13, 3.4, 0, LEN, '#fff'); for (let j = 0; j < 90; j++) { const x = s * (curb + 2.1 + r() * 3.2), z = -r() * LEN; if (yo && z < -26.5) continue; k.add('blade', new T.PlaneGeometry(.42, .2 + r() * .16), x, .22, z, `hsl(80 20% ${70 + r() * 25}%)`, { ry: r() * 3 }) } } flat('paving', s * (curb + 8), .14, 5.2, 0, LEN, '#e9e2d8'); if (!st) chet(s * (curb + 2), .13, .1, .16, '#b9b4aa')
     const ochiq = (i + (s > 0 ? 0 : 2)) % 5 < 2 // daraxtsiz gulzor bo'lak: oldindagi uylarning mozaikasi ko'rinadi
     if (!st) { if (ochiq) for (let z = 3; z < LEN && bosh(z); z += 2.6) { const c = ['#c9384a', '#e2b23c', '#e9e2e6', '#c9629a'][(z / 7 | 0) % 4]; for (let q = 0; q < 5; q++) k.ball('matte', s * (curb + 3 + r() * 1.3), .3 + r() * .16, -z - r() * 2, .085, c, { seg: 4 }) } else for (let z = 4 + r() * 2; z < LEN && bosh(z); z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN && bosh(z); z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : LZ)
+    if (!YON[s > 0 ? 1 : 0]) { flat('paving', s * (curb + 12), .138, 4, 0, LEN, '#e2dbd0'); continue }
     if (!st) yolka(k, rng(i * 71 + s * 13 + kind.length * 29 + 200), s, curb, kind, i, { yo, kuz: KUZ })
     orqa(k, rng(i * 53 + s * 7 + kind.length), s, curb, kind, i, yo)
     if (kind === 'mahalla') { let z = 0; for (const w of yo ? [11, 14] : [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } 

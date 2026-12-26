@@ -11,6 +11,7 @@ import { M, nurY, nurR, sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildC
 import { buildChorsu } from './chorsu.js'
 import { joy, TUR, KADR, buildAtrof, buildMinora } from './atrof.js'
 import { buildTram } from './tramvay.js'
+import { Shahar, QAHRAMON, JOYLAR } from './shahar.js'
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
 const TEL = matchMedia('(pointer: coarse)').matches, VIEW = 240, SEATS = 8, HP = Math.PI / 2, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -145,11 +146,11 @@ const snd = (() => {
       } catch { ac = null }
     },
     stop() { clearInterval(timer); yomV = -1; if (ac) { boz?.jim(); humG.gain.value = 0; jim(); rainG.gain.cancelScheduledValues(0); rainG.gain.value = 0 } }, yomgir(v) { if (ac && v !== yomV) { yomV = v; rainG.gain.setTargetAtTime(v, ac.currentTime, .35) } }, mute(v) { if (out) out.gain.value = v ? 0 : .8 },
-    motor(v, gas) { if (ac) { hum.frequency.setTargetAtTime(38 + v * 8, ac.currentTime, .1); humG.gain.setTargetAtTime((v < .1 ? .02 : .05 + gas * .06) * (loop ? .55 : 1), ac.currentTime, .15); if (loop) { loop.playbackRate.setTargetAtTime(.72 + v * .024, ac.currentTime, .2); loopG.gain.setTargetAtTime(v < .1 ? 0 : Math.min(1, .15 + v / 9) * .55, ac.currentTime, .25) } if (dvig) { dvig.playbackRate.setTargetAtTime(.22 + v * .045, ac.currentTime, .15); dvigG.gain.setTargetAtTime(v < .3 ? 0 : .1 + gas * .16, ac.currentTime, .2); shaharG.gain.setTargetAtTime(v < 1 ? .5 : .06, ac.currentTime, .6) } } },
+    motor(v, gas) { if (ac) { hum.frequency.setTargetAtTime(38 + v * 8, ac.currentTime, .1); humG.gain.setTargetAtTime(v < 0 ? 0 : (v < .1 ? .02 : .05 + gas * .06) * (loop ? .55 : 1), ac.currentTime, .15); if (loop) { loop.playbackRate.setTargetAtTime(.72 + v * .024, ac.currentTime, .2); loopG.gain.setTargetAtTime(v < .1 ? 0 : Math.min(1, .15 + v / 9) * .55, ac.currentTime, .25) } if (dvig) { dvig.playbackRate.setTargetAtTime(.22 + v * .045, ac.currentTime, .15); dvigG.gain.setTargetAtTime(v < .3 ? 0 : .1 + gas * .16, ac.currentTime, .2); shaharG.gain.setTargetAtTime(v < 1 ? .5 : .06, ac.currentTime, .6) } } },
     fx(n, kind) {
       if (!ac) return; const t = ac.currentTime
       if (tur) { const e = tur === 'e', gap = tur === 'm' && ['eski', 'chilonzor'].includes(ROUTES[route].car); if (n === 'bell' && tur !== 's' && tur !== 'm' && chal(e ? 'qongE' : 'qong', .6)) return; if (n === 'door' && kind === 'yop' && gap) return; if (n === 'door' && state !== 'kirish' && chal(e ? 'havo' : kind === 'yop' ? 'eshik2' : 'eshik', .4)) return; if (n === 'yop' && (e || gap || tur === 't') && chal('elon', .6)) return; if (n === 'otdi') chal(tur === 's' ? 'otdiT' : tur === 'm' ? Math.random() < .5 ? 'otdiM' : 'otdiM2' : 'otdi', .5); if (n === 'kelish') chal('kelish', .4); if (n === 'clack' && loop) { noise(t, .07, .12, 420, 2); noise(t + .1, .07, .09, 360, 2); return } }
-      if (n === 'yop') n = 'chime'
+      if (n === 'qadam') return noise(t, .055, kind ? .1 : .055, kind ? 520 : 780, 1.1); if (n === 'yop') n = 'chime'
       if (n === 'clack') { noise(t, .07, .32, 420, 2); noise(t + .1, .07, .24, 360, 2) }
       if (n === 'door') { noise(t, .5, .2, 1900); tone(t + .45, 130, .09, .3, 'square', 70) }
       if (n === 'chime') { tone(t, f(76), .7, .2); tone(t + .3, f(72), 1, .2) }
@@ -250,9 +251,12 @@ function yengil(on) {
   sifat.q = on ? .7 : 1; const n = Math.min(devicePixelRatio || 1, on ? 1.5 : 2, chek); if (n !== ratio) { ratio = n; renderer.setPixelRatio(ratio); size() }
   const m = on ? 1024 : 2048; if (sun.shadow.mapSize.x !== m) { sun.shadow.mapSize.set(m, m); sun.shadow.map?.dispose(); sun.shadow.map = null }
 }
+function tozala() {
+  if (S) { bozorgaChiq(); for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g); o.m2 && scene.remove(o.m2); o.P && letGo(o.P) } for (const o of [...S.pax, ...S.crowd, ...S.yur]) letGo(o.P); for (const L of S.jon.values()) for (const c of L) c.P ? letGo(c.P) : scene.remove(c.kop.m); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c); train = []; S = null
+}
 function newRun(r) {
   yengil(TEL)
-  if (S) { bozorgaChiq(); for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g); o.m2 && scene.remove(o.m2); o.P && letGo(o.P) } for (const o of [...S.pax, ...S.crowd, ...S.yur]) letGo(o.P); for (const L of S.jon.values()) for (const c of L) c.P ? letGo(c.P) : scene.remove(c.kop.m); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
+  tozala()
   route = r; const R = ROUTES[r]; YOM = !!save.yomgir && !(R.metro && !R.up); M.sath.visible = !YOM; C = CARS[R.car || r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : R.rails ? TX : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
   S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], crowd: [], yur: [], jon: new Map(), yurF: [0, 0], crowdN: -1, esc: [], escN: -1, chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...(YOM ? YOMGAP.slice(Math.random() * 3 | 0).slice(0, 1) : []), ...[...R.lines].sort(() => Math.random() - .5)], want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
   S.stops.forEach((s, i) => { S.props.push({ d: s.d, m: put((geos['mark' + r] ||= buildMark(X + C.W / 2 + .5, SIDE + .012, C.L)).make(false)) }); const last = i === S.stops.length - 1; if (!last) for (let j = 0; j < (i === 0 ? 3 : 2 + (Math.random() * 2 | 0)); j++) { const w = (i * 2 + j) % 4, P = person(w), p = { w, P, m: P.g, st: 'wait', x: X + C.W / 2 + 1.7 + (j % 2) * .7, z: -3.4 + j * 1.9, d: s.d, t: 0, ph: Math.random() * 6 }; if (YOM && !R.metro && j !== 1) SOY(P); s.wait.push(p); S.pax.push(p) } })
@@ -357,7 +361,7 @@ function yol(c) {
   return clamp(g / 12, 0, 1)
 }
 function finish() {
-  state = 'end'; snd.stop(); const m = Math.round(S.mood), old = save.best[route] || 0; save.best[route] = Math.max(old, m); store(); $('say').hidden = true; $('note').textContent = ''
+  state = 'end'; $('toMenu').textContent = qaytish ? 'Shaharga qaytish' : 'Boshqa yo‘nalish'; snd.stop(); const m = Math.round(S.mood), old = save.best[route] || 0; save.best[route] = Math.max(old, m); store(); $('say').hidden = true; $('note').textContent = ''
   $('eTitle').textContent = m >= 85 ? 'Ajoyib reys bo‘ldi' : m >= 55 ? 'Yaxshi yetib keldik' : 'Yo‘l biroz silkindi'; $('eText').textContent = ROUTES[route].end; $('ePax').textContent = S.served; $('eStops').textContent = `${S.good}/${S.stops.length - 1}`; $('eMood').textContent = m + '%'; show('end')
 }
 
@@ -400,13 +404,31 @@ function hud() {
   const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'} · ${Math.round(S.v * 3.6)} km/soat` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
   const d = $('door'), open = canOpen(), rdy = S.phase === 'ready'; d.disabled = !open && !rdy; d.textContent = rdy ? 'Yopish' : open ? 'Ochish' : 'Eshik'
 }
-function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run' }
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run'; $('shud').hidden = state !== 'shahar'; if (state === 'shahar') { $('chap').append($('say')); $('shud').querySelector('.foot').prepend($('note')) } else $('hud').querySelector('.foot').prepend($('say'), $('note')) }
 const havo = () => { $('havo').textContent = save.yomgir ? 'Ob-havo: yomg‘irli' : 'Ob-havo: ochiq'; $('havo').setAttribute('aria-pressed', !!save.yomgir) }
-function menu() { havo(); state = 'menu'; snd.stop(); newRun('ktm'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
-  fill('tickets', [['tramlar', { name: 'Tramvay', sub: '9, 13, 17, 26-yo‘nalish va yashil Tatra', note: '7 ta yo‘l' }], ['trollar', { name: 'Trolleybus', sub: 'Škoda 14Tr va ZiU-9, simlar ostida', note: '2 ta yo‘l' }], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }], ['tram', ROUTES.tram]]) }
+function menu() { if (shahar?.P) shahar.yop(); qaytish = null; havo(); state = 'menu'; snd.stop(); newRun('ktm'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
+  fill('tickets', [['sayr', { name: 'Shahar bo‘ylab', sub: 'Qahramon tanlang, obidalarni aylaning, har xil transport haydang', note: `Topilgan joylar: ${(save.joylar || []).length}/${JOYLAR.length}` }], ['tramlar', { name: 'Tramvay', sub: '9, 13, 17, 26-yo‘nalish va yashil Tatra', note: '7 ta yo‘l' }], ['trollar', { name: 'Trolleybus', sub: 'Škoda 14Tr va ZiU-9, simlar ostida', note: '2 ta yo‘l' }], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }], ['tram', ROUTES.tram]]) }
 function lines(t) { show('lines'); $('lT').textContent = t === 2 ? 'Trolleybuslar' : t ? 'Tramvaylar' : 'Metro yo‘llari'; $('lS').style.display = t ? 'none' : ''; $('lines').classList.toggle('ochiq', !!t); fill('lineList', t ? (t === 2 ? ['trol', 'ziu'] : NAV).map(n => [n, ROUTES[n]]) : Object.entries(ROUTES).filter(([, r]) => r.metro)) }
 function fill(box, list) {
-  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'yollar' ? lines() : id === 'tramlar' ? lines(1) : id === 'trollar' ? lines(2) : enter(id); return b })) }
+  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'sayr' ? tanla() : id === 'yollar' ? lines() : id === 'tramlar' ? lines(1) : id === 'trollar' ? lines(2) : enter(id); return b })) }
+// ---------------------------------------------------------------- Shahar bo'ylab erkin sayr (shahar.js)
+let shahar, kimN = 0; const SENV = { top: '#3f7cc4', hor: '#dfe3e2', sun: '#fff0d2', dir: [-.56, .66, .42], si: 4.1, amb: 1.45, fog: '#d2d9da', cl: .5, ex: 1.03 }
+function shaharMuhit() {
+  yengil(TEL); tozala(); YOM = !!save.yomgir; M.sath.visible = !YOM; const e = YOM ? HAVO(SENV) : SENV, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.nur || e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; u.yor.value = 1; nurY.value.copy(u.sunD.value); const c = new T.Color(e.hor).lerp(new T.Color(e.sun), .25); nurR.value.set(c.r, c.g, c.b, YOM ? 0 : .7); scene.environment = envs['shahar' + YOM] ||= skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = true; scene.fog.color.set(e.fog); scene.fog.near = YOM ? 28 : 60; scene.fog.far = YOM ? 330 : 620
+  sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = true; sun.target.position.set(0, 0, 0); sun.position.set(...e.dir).normalize().multiplyScalar(80); salonNur.visible = false; lamp.intensity = 0; renderer.toneMappingExposure = e.ex; bend.value.set(0, 0); hol.value = YOM ? 1 : 0; osmon.value.set('#a9b2b7'); yom.visible = YOM; yom.userData.u.kuch.value = .34; yom.userData.u.uTub.value = 0; yom.userData.u.uYol.value = 0; yom.userData.u.uTez.value = 0; chegara(9999, 1, -1, 1, 3)
+}
+function shaharOch(joy) { shahar ||= new Shahar({ scene, cam, sun, sky, far, minora, person, letGo, SOY, snd, carOf, save, store, TEL, CALM, sedan: buildSedan, yom: () => YOM, faol: () => state === 'shahar', pauza: pause, note, say(k, t) { $('who').textContent = k; $('line').textContent = t; $('say').hidden = false }, metro(id, joy) { shahar.qora(() => { shahar.yop(); qaytish = joy; enter(id) }) } }); shaharMuhit(); shahar.och(QAHRAMON[kimN][0], joy); $('say').hidden = true; $('note').textContent = ''; noteT = 0 }
+function tanla() { snd.stop(); kimN = Math.max(0, QAHRAMON.findIndex(q => q[0] === save.kim)); state = 'kim'; shaharOch(); show('kim'); kimYoz() }
+function kimYoz() { const q = QAHRAMON[kimN]; $('kimN').textContent = q[1]; $('kimT').textContent = q[2]; $('kimS').textContent = `${kimN + 1}/${QAHRAMON.length}` }
+function kimSur(d) { if (state !== 'kim') return; kimN = (kimN + d + QAHRAMON.length) % QAHRAMON.length; shahar.kimni(QAHRAMON[kimN][0]); kimYoz() }
+function kimBosh() { if (state !== 'kim') return; save.kim = QAHRAMON[kimN][0]; store(); state = 'shahar'; snd.start('shahar'); shahar.yaw = 2.35 + Math.PI; shahar.men.a = 2.35; shahar.sek = 0; show(null); note(TEL ? 'Chapdagi doira bilan yuring, ekranni surib atrofga qarang' : 'WASD bilan yuring, sichqoncha bilan atrofga qarang, E – amal', 7) }
+const kimKey = e => { if (e.code === 'ArrowLeft') kimSur(-1); else if (e.code === 'ArrowRight') kimSur(1); else if (e.code === 'Escape') menu() }
+function chiqish() { if (!qaytish) return menu(); const j = qaytish; qaytish = null; state = 'shahar'; shaharOch(j); snd.start('shahar'); show(null) }
+function sayr(dt) {
+  now += dt; vaqt.value = now % 1610; if (state === 'kim') shahar.tanlov(dt, cam.aspect > 1); else shahar.kadr(dt); if (state !== 'kim' && state !== 'shahar') return
+  if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''; if (YOM) { yom.userData.u.kam.value.copy(cam.position); if (state === 'shahar') snd.yomgir(.05) } renderer.render(scene, cam)
+}
+$('kimC').onclick = () => kimSur(-1); $('kimO').onclick = () => kimSur(1); $('kimB').onclick = kimBosh; $('kimM').onclick = () => menu()
 // kirish zali: karta, turniket, eskalator, keyin reys
 let lobby, goId, leaving = 0
 function enter(id) {
@@ -417,21 +439,25 @@ function tapCard() { if (state === 'kirish' && lobby.touch()) { snd.fx('chime');
 function leave() { if (state !== 'kirish' || leaving) return; leaving = 1; $('fade').className = 'on'; setTimeout(() => { if (state === 'kirish') begin(goId); $('fade').className = '' }, CALM ? 0 : 380) }
 function drawLobby(dt) { const p = lobby.phase, end = lobby.step(dt, CALM); if (p !== lobby.phase) { lobbyHint(); if (lobby.phase === 'ride') snd.fx('kelish') } bend.value.set(0, 0); lobby.cam.aspect = innerWidth / innerHeight; lobby.cam.fov = lobby.cam.aspect > 1 ? 58 : 72; lobby.cam.updateProjectionMatrix(); renderer.toneMappingExposure = .95; renderer.render(lobby.scene, lobby.cam); if (end) leave() }
 function begin(id) { snd.start(ROUTES[id].metro ? 'metro' : id); newRun(id); state = 'run'; $('say').hidden = true; show(null); arrive(); note(YOM ? 'Yomg‘ir yog‘yapti. Yo‘l ho‘l, tormozni ertaroq bosing' : ROUTES[id].stops[0] + '. Yo‘lovchilar chiqyapti', 5) }
-function pause() { if (state !== 'run') return; state = 'pause'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
-function resume() { state = 'run'; snd.start(ROUTES[route].metro ? 'metro' : route); show(null); document.activeElement?.blur() }
+let davom = 'run', qaytish = null
+function pause() { if (state !== 'run' && state !== 'shahar') return; davom = state; state = 'pause'; $('quit').textContent = qaytish ? 'Shaharga qaytish' : 'Menyu'; $('pMatn').textContent = davom === 'shahar' ? 'Klaviatura: WASD yurish, Shift yugurish, E amal, H signal, M xarita. Sichqoncha bilan atrofga qarang.' : 'Klaviatura: ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera.'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
+function resume() { state = davom; if (state === 'shahar') { const v = shahar.men.tr; snd.start(!v ? 'shahar' : v.tur === 'tram' ? 'tatra' : v.tur === 'trolleybus' ? 'trol' : 'bus'); show(null); return document.activeElement?.blur() } snd.start(ROUTES[route].metro ? 'metro' : route); show(null); document.activeElement?.blur() }
 for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys[n] = v; b.classList.toggle('on', v) }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true) }); for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(u, () => set(false)); b.addEventListener('contextmenu', e => e.preventDefault()) }
 const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }
-addEventListener('keydown', e => { if (state === 'kirish') { if (e.code === 'Escape') leave(); else if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); tapCard() } return } if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
+addEventListener('keydown', e => { if (state === 'kirish') { if (e.code === 'Escape') leave(); else if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); tapCard() } return } if (state === 'kim') return kimKey(e); if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = false; if (e.code === 'Space' && state === 'run') e.preventDefault() })
 const view = () => { if (cab) { cab = false; salon = true } else if (salon) salon = false; else cab = true; snap = true; $('camB').textContent = cab ? 'Salon' : salon ? 'Tashqari' : 'Kabina' }; let snap = false
-$('havo').onclick = () => { save.yomgir = !save.yomgir; store(); menu() }; $('karta').onclick = tapCard; $('otkaz').onclick = leave; $('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = menu; $('toMenu').onclick = () => { const { metro: m, rails: t } = ROUTES[route]; menu(); if (m || t && route !== 'tram') lines(t) }; $('back').onclick = () => show('menu'); $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
+$('havo').onclick = () => { save.yomgir = !save.yomgir; store(); menu() }; $('karta').onclick = tapCard; $('otkaz').onclick = leave; $('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = chiqish; $('toMenu').onclick = () => { if (qaytish) return chiqish(); const { metro: m, rails: t } = ROUTES[route]; menu(); if (m || t && route !== 'tram') lines(t) }; $('back').onclick = () => show('menu'); $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
 document.addEventListener('visibilitychange', () => { if (state === 'kirish') document.hidden ? snd.stop() : snd.start('metro'); else if (document.hidden) pause() })
 function size() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect > 1 ? 46 : 58; cam.updateProjectionMatrix() } addEventListener('resize', size)
 let slow = 0, frames = 0
+function sekin(raw) {
+  if (raw < .2 && (state === 'run' || state === 'shahar')) { frames++; if (raw > .024) slow++; if (frames > 60) { if (slow > 36 && ratio > .8) { ratio = chek = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); size() } frames = slow = 0 } }
+}
 function frame(t) {
-  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause') return; if (state === 'kirish') return drawLobby(dt)
+  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause') return; if (state === 'kirish') return drawLobby(dt); if (state === 'shahar' || state === 'kim') { sayr(dt); return sekin(raw) }
   if (state === 'run') { for (let i = 0; i < 2 && state === 'run'; i++) step(dt / 2); if (state === 'run') hud() } draw(dt)
-  if (raw < .2 && state === 'run') { frames++; if (raw > .024) slow++; if (frames > 60) { if (slow > 36 && ratio > .8) { ratio = chek = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); size() } frames = slow = 0 } }
+  sekin(raw)
 }
 async function start(d) {
   try { await Promise.race([document.fonts.load('700 60px "PT Sans"'), new Promise(r => setTimeout(r, 2500))]) } catch { }
@@ -442,4 +468,4 @@ async function start(d) {
 window.claude?.hot?.snapshot(() => state === 'run' || state === 'pause' ? { run: { id: route, at: Math.max(0, S.at - (S.phase === 'drive' ? 1 : 0)), mood: S.mood, served: S.served, good: S.good } } : {})
 const boot = d => start(d).catch(e => { const l = $('load'); if (l) l.textContent = 'O‘yin ochilmadi: brauzeringiz WebGL’ni qo‘llamasligi mumkin.'; console.error(e) })
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data)
-window.__ob = { get S() { return S }, get state() { return state }, get ovoz() { return snd.yoz }, get boz() { return snd.boz }, keys, step, draw, hud, door, bell, begin, err, view, renderer, people: peopleReady, enter, tapCard, get lobby() { return lobby }, drawLobby } // sinov uchun
+window.__ob = { get S() { return S }, get state() { return state }, get ovoz() { return snd.yoz }, get boz() { return snd.boz }, keys, step, draw, hud, door, bell, begin, err, view, renderer, people: peopleReady, enter, tapCard, get shahar() { return shahar }, sayr, tanla, kimBosh, kimSur, resume, pause, get lobby() { return lobby }, drawLobby } // sinov uchun
