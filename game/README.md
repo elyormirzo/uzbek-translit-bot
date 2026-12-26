@@ -2,7 +2,7 @@
 
 ## Oxirgi bekat (`bekat.html`)
 
-Eski tramvay, sariq avtobus va metro haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
+Eski tramvay, sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
 
 - `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
 - `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
