@@ -155,6 +155,8 @@ export function textMat(t, bg = '#101010', fg = '#ffb340', glow = true, w = 512,
 // ---------------------------------------------------------------- Yig'uvchi: material bo'yicha birlashtiradi, UV metrda
 const mt = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), nn = new T.Vector3(), n3 = new T.Matrix3(), col = new T.Color()
 export const SC = { asphalt: 5, paving: 2.2, plaster: 4, brick: 1.6, grass: 3, marble: 4, granite: 1.2, terr: 1.6, onyx: 1.9, white: 2.4, majolica: 2.2, smalt: .9, ganch: 1.6, bark: 1.1, tile: 1.6, panelhouse: 6.4, glasshouse: 6 }
+// devorga yopishgan tekis sirtlar soya bermaydi: orqasidagi devor beradi
+const SOYASIZ = new Set(['asphalt', 'grass', 'blade', 'xazon', 'oqhouse', 'ghisht', 'panhouse', 'panelhouse', 'glasshouse', 'dokon', 'yozuv', 'darvoza', 'friz', 'mozMoviy', 'mozOlov', 'gilam', 'dark', 'gate'])
 export class Build {
   b = new Map()
   add(m, geo, x = 0, y = 0, z = 0, c = '#fff', o = {}) {
@@ -170,7 +172,7 @@ export class Build {
   tube(m, pts, r, c, o = {}) { return this.add(m, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), o.n || 12, r, o.seg || 8), 0, 0, 0, c, o) }
   join(B, x, y, z) { for (const [m, t] of B.b) { let o = this.b.get(m); if (!o) this.b.set(m, o = { p: [], n: [], u: [], c: [] }); for (let i = 0; i < t.p.length; i += 3) o.p.push(t.p[i] + x, t.p[i + 1] + y, t.p[i + 2] + z); for (const k of ['n', 'u', 'c']) for (const q of t[k]) o[k].push(q) } return this }
   geos() { this.done ||= [...this.b].map(([m, t]) => { const g = new T.BufferGeometry(); for (const [k, a, s] of [['position', t.p, 3], ['normal', t.n, 3], ['uv', t.u, 2], ['color', t.c, 3]]) g.setAttribute(k, new T.Float32BufferAttribute(a, s)); g.computeBoundingSphere(); g.boundingSphere.radius += 25; return [m, g] }); this.b = new Map(this.b.size ? [] : []); return this.done }
-  make(shadow = true) { const G = new T.Group(); for (const [m, g] of this.geos()) { const x = new T.Mesh(g, typeof m === 'string' ? M[m] : m); x.castShadow = shadow && m !== 'glass' && m !== 'lamp' && typeof m === 'string' && !['asphalt', 'grass', 'blade', 'xazon'].includes(m); x.receiveShadow = m !== 'lamp'; if (m === 'glass') x.renderOrder = 3; G.add(x) } return G }
+  make(shadow = true) { const G = new T.Group(); for (const [m, g] of this.geos()) { const x = new T.Mesh(g, typeof m === 'string' ? M[m] : m); x.castShadow = shadow && m !== 'glass' && m !== 'lamp' && typeof m === 'string' && !SOYASIZ.has(m); x.receiveShadow = m !== 'lamp'; if (m === 'glass') x.renderOrder = 3; G.add(x) } return G }
 }
 const N3 = new T.Vector3()
 const rrect = (S, x0, y0, x1, y1, r) => { S.moveTo(x0 + r, y0); S.lineTo(x1 - r, y0); S.quadraticCurveTo(x1, y0, x1, y0 + r); S.lineTo(x1, y1 - r); S.quadraticCurveTo(x1, y1, x1 - r, y1); S.lineTo(x0 + r, y1); S.quadraticCurveTo(x0, y1, x0, y1 - r); S.lineTo(x0, y0 + r); S.quadraticCurveTo(x0, y0, x0 + r, y0); return S }
@@ -338,9 +340,9 @@ let WH; function wheel(R = .5) { if (WH) return WH; const k = WH = new Build(); 
 export function tree(k, r, x, z, h = 9) {
   if (KUZ) BARG = r() < .62 ? 'sarg' : 'leaf'
   const lean = (r() - .5) * .9, top = [x + lean, h * .56, z + (r() - .5) * .6], R = .17 + h * .011
-  k.add('plaster', new T.CylinderGeometry(R * 1.02, R * 1.28, 1.35, 12), x, .67, z, '#efeadd'); k.tube('bark', [[x, 1.2, z], [x + lean * .35, h * .34, z], top], R * .92, '#fff', { n: 6, seg: 9 })
-  const cl = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r(), d = h * (.15 + r() * .17), e = [top[0] + Math.cos(a) * d, h * (.68 + r() * .24), top[2] + Math.sin(a) * d]; k.tube('bark', [[x + lean * .6, h * (.36 + r() * .1), z], [(top[0] + e[0]) / 2, h * .57, (top[2] + e[2]) / 2], e], R * .34, '#ddd', { n: 4, seg: 5 }); cl.push(e) } cl.push([top[0], h * .93, top[2]])
-  const g = new T.PlaneGeometry(1, 1), nr = g.attributes.normal; for (const c of cl) for (let i = 0; i < 19; i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u), d = h * .17 * Math.cbrt(.25 + r() * .75), n = [Math.cos(a) * q, u, Math.sin(a) * q]; for (let j = 0; j < 4; j++) nr.setXYZ(j, 0, 0, 1); const s = 1.3 + r() * 1.0, l = .5 + (u + 1) * .24 + r() * .22; leafCard(k, c[0] + n[0] * d, c[1] + n[1] * d * .75, c[2] + n[2] * d, s, r() * TAU, r() * TAU, n, new T.Color(l, l, l * .92)) }
+  k.add('plaster', new T.CylinderGeometry(R * 1.02, R * 1.28, 1.35, 12), x, .67, z, '#efeadd'); k.tube('bark', [[x, 1.2, z], [x + lean * .35, h * .34, z], top], R * .92, '#fff', sifat.q < 1 ? { n: 3, seg: 7 } : { n: 6, seg: 9 })
+  const cl = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r(), d = h * (.15 + r() * .17), e = [top[0] + Math.cos(a) * d, h * (.68 + r() * .24), top[2] + Math.sin(a) * d]; k.tube('bark', [[x + lean * .6, h * (.36 + r() * .1), z], [(top[0] + e[0]) / 2, h * .57, (top[2] + e[2]) / 2], e], R * .34, '#ddd', sifat.q < 1 ? { n: 2, seg: 4 } : { n: 4, seg: 5 }); cl.push(e) } cl.push([top[0], h * .93, top[2]])
+  const g = new T.PlaneGeometry(1, 1), nr = g.attributes.normal; for (const c of cl) for (let i = 0; i < (sifat.q < 1 ? 16 : 19); i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u), d = h * .17 * Math.cbrt(.25 + r() * .75), n = [Math.cos(a) * q, u, Math.sin(a) * q]; for (let j = 0; j < 4; j++) nr.setXYZ(j, 0, 0, 1); const s = (sifat.q < 1 ? 1.42 : 1.3) + r() * 1.0, l = .5 + (u + 1) * .24 + r() * .22; leafCard(k, c[0] + n[0] * d, c[1] + n[1] * d * .75, c[2] + n[2] * d, s, r() * TAU, r() * TAU, n, new T.Color(l, l, l * .92)) }
 }
 function leafCard(k, x, y, z, s, a, b, n, c) { let t = k.b.get(BARG); if (!t) k.b.set(BARG, t = { p: [], n: [], u: [], c: [] }); qt.setFromEuler(eu.set(a, b, a * 1.7, 'XYZ')); for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { v.set((u - .5) * s, (w - .5) * s, 0).applyQuaternion(qt); t.p.push(x + v.x, y + v.y, z + v.z); t.n.push(n[0], n[1] * .7 + .5, n[2]); t.u.push(u, w); t.c.push(c.r, c.g, c.b) } }
 export const bush = (k, r, x, z, s) => { for (let i = 0; i < 16; i++) { const a = r() * TAU, u = r(), q = Math.sqrt(1 - u * u), l = .6 + u * .35; leafCard(k, x + Math.cos(a) * q * s * .6, .15 + u * s * .75, z + Math.sin(a) * q * s * .6, s * .85, r() * 6, r() * 6, [Math.cos(a) * q, u, Math.sin(a) * q], new T.Color(l, l, l)) } }
@@ -384,12 +386,19 @@ function kocha(kind, i, stop, rails, kes, yo) {
     const st = stop && s > 0 && !rails; chet(s * (curb + .1), .07, .2, .2, '#c4c0b8'); flat('paving', s * (curb + (st ? 3.2 : 1.1)), .15, st ? 6 : 1.8, 0, LEN, '#fff'); if (!st) { flat('grass', s * (curb + 3.7), .13, 3.4, 0, LEN, '#fff'); for (let j = 0; j < 90; j++) { const x = s * (curb + 2.1 + r() * 3.2), z = -r() * LEN; if (yo && z < -26.5) continue; k.add('blade', new T.PlaneGeometry(.42, .2 + r() * .16), x, .22, z, `hsl(80 20% ${70 + r() * 25}%)`, { ry: r() * 3 }) } } flat('paving', s * (curb + 8), .14, 5.2, 0, LEN, '#e9e2d8'); if (!st) chet(s * (curb + 2), .13, .1, .16, '#b9b4aa')
     if (!st) { for (let z = 4 + r() * 2; z < LEN && bosh(z); z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN && bosh(z); z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : LZ)
     if (!st) yolka(k, rng(i * 71 + s * 13 + kind.length * 29 + 200), s, curb, kind, i, { yo, kuz: KUZ })
+    orqa(k, rng(i * 53 + s * 7 + kind.length), s, curb, kind, i, yo)
     if (kind === 'mahalla') { let z = 0; for (const w of yo ? [11, 14] : [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } 
     else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), fl > 6 ? 6.4 : 3, yo ? 28.6 : 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails) for (let z = 6; z < LEN; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
     if (!st && !CH && r() > .3) { const g = [[-1.6, 6], [1.2, 27]]; for (const [, z] of g) parked.push([kind + i, s, z + r() * 4]) }
   }
   if (stop) { const x = rails ? 5.45 : curb + 3.6, z = -20, bx = rails ? 4.1 : curb + .6; for (const q of [-3, 0, 3]) k.box('metal', x + 1.1, 1.4, z + q, .08, 2.6, .08, '#6e767a'); k.box('glass', x + 1.12, 1.35, z, .03, 2, 6.2, '#a9c4c6'); k.box('matte', x + .3, 2.76, z, 2.1, .1, 6.8, '#39474d'); k.box('metal', x - .74, 2.76, z, .05, .16, 6.8, '#aab0b3'); for (let j = 0; j < 4; j++) k.box('bark', x + .75, .62, z - .0, .42 - j * .0, .05, 4.4, '#c39a6b'); for (const q of [-1.8, 1.8]) k.box('metal', x + .75, .38, z + q, .4, .46, .06, '#777'); k.cyl('metal', bx, 1.7, -11.6, .04, .04, 3.1, '#8a9094'); k.box('matte', bx, 3.0, -11.6, .8, .8, .06, '#1b5fae'); k.add(textMat('BEKAT', '#1b5fae', '#fff', false, 256, 256), new T.PlaneGeometry(.72, .72), bx, 3.0, -11.56, '#fff'); k.cyl('metal', x + .9, .65, z + 4.3, .2, .17, .7, '#5d6b62') }
   return k
+}
+// uylar orqasi: chang hovli, ikkinchi qator binolar, daraxt - oradan osmon emas, shahar ko'rinadi
+function orqa(k, r, s, curb, kind, i, yo) {
+  k.add('grass', new T.PlaneGeometry(74, LEN), s * (curb + 47), .1, -LEN / 2, '#f0e4c8', { rx: -HP }); const X = s * (curb + 44), h = [16, 28.8, 12.8, 16, 28.8][(i + (s > 0 ? 2 : 0)) % 5], L = 24, z = -14, m = h > 20 ? 'oqhouse' : ['panhouse', 'ghisht'][i & 1], c = ['#efe6d4', '#e2e4de', '#ead9bf'][r() * 3 | 0], U = (w, H, a, b) => { const g = new T.PlaneGeometry(w, H), u = g.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * a, u.getY(q) * b); return g }
+  k.box('devor', X, h / 2, z, 12, h, L - .1, c); k.add(m, U(L, h, L / 6.4, h / 6.4), X - s * 6.08, h / 2, z, c, { ry: -s * HP, uv: 1 }); k.box('devor', X, h + .3, z, 12.8, .6, L + .6, '#c9c0b0'); for (let f = 1; f < h / 3.2; f++) for (let q = 0; q < 2; q++) k.box('devor', X - s * 6.6, f * 3.2 + .45, z - 6 + q * 12.8, 1.1, .95, 2.9, ['#d9cfbd', '#a9c4c0', '#d8c09c'][(f + q) % 3]) // balkonlar
+  if (!yo) { tree(k, r, s * (curb + 27), -39.2, 8.5); if (kind === 'mahalla' && sifat.q === 1) tree(k, r, s * (curb + 22), -13 - r() * 12, 7.5) }
 }
 // yo'l o'rtasidagi alohida tramvay yo'lagi: shag'al, o't, o'rtada simyog'och, bekatda orolcha
 function medyan(k, r, flat, stop, kes, och, yo) {

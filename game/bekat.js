@@ -236,7 +236,7 @@ function crowd(dt) {
   const all = [...S.crowd.map(c => c.P), ...S.yur.map(c => c.P), ...[...S.jon.values()].flat().filter(c => c.P).map(c => c.P), ...S.pax.map(p => p.P), ...S.props.filter(p => p.P).map(p => p.P)]; cam.getWorldDirection(cd); for (const P of all) { const p = P.g.position; P.dist = p.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false && (P.dist < 9 || (p.x - cp.x) * cd.x + (p.y + 1 - cp.y) * cd.y + (p.z - cp.z) * cd.z > -1) } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > (TEL && R.metro ? 2 : 3) || P.dist > 80))
 }
 const cd = new T.Vector3(), KESISH = 135 // tramvay: bekatdan shuncha narida ko'ndalang yo'l kesib o'tadi
-const RANG = ['#ecebe7', '#ecebe7', '#ecebe7', '#ecebe7', '#a9afb3', '#26292d', '#ecebe7', '#7a2420'], TIKO = ['#ecebe7', '#b3262a', '#ecebe7', '#5d7f9c', '#d8b13a'], buildSedan = n => { n ??= Math.random() * 40 | 0; const t = TURLAR[n % 6]; return mashina(t, t === 'damas' ? '#ecebe7' : t === 'tiko' ? TIKO[n % 5] : RANG[n % 8]) }
+const RANG = ['#ecebe7', '#ecebe7', '#ecebe7', '#ecebe7', '#a9afb3', '#26292d', '#ecebe7', '#7a2420'], TIKO = ['#ecebe7', '#b3262a', '#ecebe7', '#5d7f9c', '#d8b13a'], buildSedan = n => { n ??= Math.random() * 40 | 0; const t = TURLAR[n % 6]; const m = mashina(t, t === 'damas' ? '#ecebe7' : t === 'tiko' ? TIKO[n % 5] : RANG[n % 8]); m.traverse(q => { if (q.isMesh) q.castShadow = q.material === M.paint }); return m } // soyani kuzovning o'zi beradi
 // Telefonda metro: piksel zichligi 1.5 gacha, soya xaritasi 1024, egri sirtlar yengilroq
 function yengil(on) {
   sifat.q = on ? .7 : 1; const n = Math.min(devicePixelRatio || 1, on ? 1.5 : 2, chek); if (n !== ratio) { ratio = n; renderer.setPixelRatio(ratio); size() }

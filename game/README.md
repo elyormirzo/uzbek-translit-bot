@@ -42,6 +42,8 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `mashina.js`: ko‘chadagi mashinalar. Neksiya, Kobalt, Matiz va Damasga o‘xshash to‘rt shakl, zavod belgisiz; ko‘pi oq.
 
+`dokon.js`: do‘konlar. 9 xil vitrina (non, dorixona, choyxona, kitob, oshxona, gul, market, sartarosh, meva), 5 xil peshlavha (lotin va kirill) va eshik oldidagi mollar.
+
 `yolka.js`: yo‘lka hayoti. Ariq va ko‘prikchalar, so‘ri, skameyka, tarvuz yoki qovun uyumi (kuzda), kvas bochkasi, gazeta do‘koni, taksofon, non aravachasi, dorda kir.
 
 `jon.js`: shu joylardagi odamlar. So‘rida choy, skameykada suhbat, supurgi, koptok, sotuvchi va xaridor, taksofon. Holatlar `people-kit.js` dagi `jon()` da.
