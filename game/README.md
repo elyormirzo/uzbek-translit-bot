@@ -2,12 +2,12 @@
 
 ## Oxirgi bekat (`bekat.html`)
 
-To‘rt xil tramvay (yashil 71-619, sariq 71-619, Vario LF, eski qizil), sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
+Yetti xil tramvay (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5, eski qizil), sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
 
 - `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
 - `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
 - `kirish.js`: metroga kirish zallari (oltita boshlang‘ich bekatning har biri suratiga qarab), turniket, eskalator, zina, platforma uchlaridagi devor bezaklari
-- `tramvay.js`: 71-619 va Vario LF tramvaylari, rang va shakli gazeta.uz va podrobno.uz suratlariga qarab
+- `tramvay.js`: 71-619, Vario LF va Tatra T6B5 tramvaylari, rang va shakli gazeta.uz, podrobno.uz, mytashkent.uz va sputniknews.uz suratlariga qarab. 9, 13 va 26-yo‘nalishlar 2013-yilgi sxemadan (mytashkent.uz)
 - `metro-logo.png`: Toshkent metrosining rasmiy belgisi (poyezd va bekat ustunlarida). Ommaviy yoki tijoriy chiqarishdan oldin ruxsat kerak
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
