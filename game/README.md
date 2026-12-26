@@ -2,7 +2,7 @@
 
 ## Oxirgi bekat (`bekat.html`)
 
-Sakkiz tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 kunduzi va kechqurun, eski qizil), sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
+Yetti tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 kunduzi va kechqurun), alohida “Retro reys” (RVZ-6: qizil-sariq 2275, qarshidan ko‘k-oq 2277; `rvz.js`, suratlar uz-electro.narod.ru), sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
 
 - `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
 - `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
