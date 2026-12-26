@@ -74,6 +74,18 @@ const ROUTES = {
     lines: [[1, 'Darsdan chiqib, oxirgi avtobusga ulgurdim. Rahmat, kutib turganingizga.'], [0, 'Yoshlar hali ham joy berishadi. Shunga xursandman.'], [2, 'Derazaga boshimni qo‘ysam, uyga yetganimni bilmayman.'], [3, 'Oldinga o‘ting, yo‘lakda turmang, deb baqiradigan chiptachi bor edi.'], [1, 'Terlagan derazaga ism yozib ketardik.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Anavi mashinaga signal bering, uxlab qoldi shekilli!', 1], [2, 'Novvoyxonaga ketyapman. Kechqurun issiq non bo‘ladi.']],
     end: 'Oxirgi yo‘lovchi tushdi. Motor o‘chdi, chinorlar shitirlab turibdi.'
   },
+  trol: {
+    sim: true, name: 'Škoda 14Tr', sub: '6-yo‘nalish. Chilonzordan Beshyog‘ochga', max: 15, stops: ['Chilonzor 20-kvartal', 'Farhod bozori', 'Novza', 'Beshyog‘och'], taxta: '6  BESHYOG‘OCH', bell: 'Signal',
+    env: { top: '#3a78b8', hor: '#cddbe0', sun: '#ffeccb', dir: [-.55, .62, .4], si: 3.7, amb: 1.5, fog: '#c4d0d6', cl: .56, ex: 1 }, chunk: i => i % 7 === 5 ? 'mahalla' : 'avenue',
+    lines: [[1, 'Trolleybusda motor ovozi yo‘q, faqat g‘uvillaydi. Yoqadi.'], [3, 'Shtanga simdan chiqib ketsa, haydovchi arqonni tortib joyiga qo‘yardi.'], [0, 'Yigirmanchi kvartalda joy egallardik, oxirigacha o‘tirib borardik.'], [2, 'Oltinchi kelsa, Beshyog‘ochga yetib oldim deyavering.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Oldinda biri yo‘l bermayapti, signal bering!', 1], [1, 'Talabalar orqa eshikdan chiqardi. Men ham.']],
+    end: 'Beshyog‘och. 2010-yil 30-aprelda Toshkentning so‘nggi trolleybusi, oltinchi, shu yerga kelgan edi.'
+  },
+  ziu: {
+    sim: true, name: 'ZiU-9', sub: '17-yo‘nalish. Vokzaldan Kabel zavodiga', max: 14, stops: ['Shimoliy vokzal', 'Mirobod', 'Salar', 'Kabel zavodi'], taxta: '17  KABEL ZAVODI', bell: 'Signal',
+    env: { top: '#4471a3', hor: '#edcfa2', sun: '#ffcf94', dir: [-.66, .42, -.5], si: 4, amb: 1.45, fog: '#dcc4a2', cl: .46, ex: 1.05 }, chunk: i => i % 5 > 2 ? 'mahalla' : 'avenue',
+    lines: [[0, 'Poyezddan tushib, to‘g‘ri o‘n yettinchiga o‘tirardik.'], [3, 'Kabel zavodida o‘ttiz yil ishladim. Har tong shu yo‘l.'], [1, 'Orqa oynadan simga qarab ketishni yaxshi ko‘raman.'], [2, 'Sumkam og‘ir, eshikni biroz ushlab turing, xo‘pmi?'], [0, 'Burilishda sekinroq, shtanga chiqib ketmasin.'], [3, 'Anavi mashinaga signal bering, uxlab qoldi shekilli!', 1]],
+    end: 'Kabel zavodi, oxirgi bekat. O‘n yettinchi aylanib, yana vokzalga qaytadi.'
+  },
   metro: { ...UND, car: 'metro', far: 'eski', name: 'O‘zbekiston yo‘li', stops: ['Chorsu', 'G‘afur G‘ulom', 'Alisher Navoiy', 'O‘zbekiston', 'Kosmonavtlar'],
     lines: [...TALK, [1, 'Chorsudan ko‘kat oldim, vagon rayhon hidiga to‘ldi.'], [0, 'Navoiyning gumbazlariga har safar boshimni ko‘tarib qarayman.'], [3, 'Kosmonavtlarda har safar yulduzlarni sanayman.']], end: 'Poyezd bo‘shadi, ko‘k devorlar jim. Ertaga yana shu yerda.' },
   dostlik: { ...UND, car: 'eski', far: 'yumaloq', name: 'O‘zbekiston yo‘li, davomi', stops: ['Oybek', 'Toshkent', 'Mashinasozlar', 'Do‘stlik'],
@@ -162,8 +174,8 @@ function chunk(i) {
   const jy = R.metro && !R.up ? 0 : S.stops.find(s => s.name !== 'Chorsu' && joy(s.name) && i - Math.floor(s.d / LEN) > -2 && i - Math.floor(s.d / LEN) < 3), jk = jy && (TUR[joy(jy.name)[0]] || 'bog')
   if (R.up) { const g = new T.Group(), z = jk || R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(!TEL); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, route === 'sergeli' ? 'serg' : st ? 'arch' : 'tall')).make(!TEL || st >= 0)); return put(g) }
   if (R.metro) return put((geos[st < 0 ? 't' : 'm' + S.stops[st].name] ||= st < 0 ? buildTunnel() : buildStation(HALLS[S.stops[st].name], S.stops[st].name)).make(false))
-  const { z, yo } = joyTuri(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), q = z + v + here + kes + (yo ? 'y' : '') + (R.kuz ? 'k' : '') + (R.rails ? 'r' : '') + (R.tun ? 't' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes, yo, !!R.tun)).make())
-  if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(i * 7 + (d | 0) + (s > 0 ? 3 : 0)); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
+  const { z, yo } = joyTuri(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), q = z + v + here + kes + (yo ? 'y' : '') + (R.kuz ? 'k' : '') + (R.rails ? 'r' : '') + (R.tun ? 't' : '') + (R.sim ? 's' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes, yo, !!R.tun, !!R.sim)).make())
+  if (!R.rails) for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(i * 7 + (d | 0) + (s > 0 ? 3 : 0)); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
   return g
 }
 
@@ -231,7 +243,7 @@ function newRun(r) {
   if (R.rails) { S.nav = NAV.filter(q => q !== r && q !== 'kech').reverse(); S.nextTram = 4 }
   keys.gas = keys.brake = false; $('bell').textContent = R.bell
 }
-const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem', 'tram'], carOf = (r, n = 0) => { const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.stops.at(-1).toUpperCase(), n) }
+const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem', 'tram'], carOf = (r, n = 0) => { const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.taxta || R.stops.at(-1).toUpperCase(), n) }, qarshi = n => stock['q' + n] ||= buildCar(n, n === 'trol' ? '6  CHILONZOR 20' : n === 'trolm' ? '18  GANGA' : '17  VOKZAL')
 // qarama-qarshi relsda qolgan uch xil tramvay navbat bilan o'tadi
 function say(p, t) { $('who').textContent = WHO[p]; $('line').textContent = t; $('say').hidden = false; S.sayT = 7.5 }
 let noteT = 0; function note(t, s = 3) { $('note').textContent = t; noteT = s }
@@ -284,8 +296,9 @@ function step(dt) {
   }
   if (S.rung > 0) S.rung -= dt; if (S.sayT > 0 && (S.sayT -= dt) <= 0 && !(S.want && S.want < 14)) $('say').hidden = true; if (S.want) { S.want += dt; if (S.want > 16) { S.want = 0; $('say').hidden = true } }
   if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''
-  S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (route !== 'bus') snd.fx('clack') } snd.motor(S.v, S.held)
-  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3 && !S.props.some(p => (p.kind === 'odam' || p.kind === 'mashina') && p.d < S.d && p.d > S.d - 65); for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan()); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
+  S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (!C.axles) snd.fx('clack') } snd.motor(S.v, S.held)
+  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3 && !S.props.some(p => (p.kind === 'odam' || p.kind === 'mashina') && p.d < S.d && p.d > S.d - 65); for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan()); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 || S.cars.some(c => c.trol) ? -1.75 : -5 }) } }
+  if (R.sim && (S.nextTrol = (S.nextTrol ?? 5) - dt) < 0) { if (S.cars.some(c => c.trol || c.x === -5 && c.d > S.d + VIEW - 30)) S.nextTrol = 2; else { S.trolN = (S.trolN || 0) + 1; const m = put(qarshi(['trolm', 'ziuk', route === 'trol' ? 'ziu' : 'trol'][S.trolN % 3])); m.rotation.set(0, Math.PI, 0); S.nextTrol = 12 + Math.random() * 8; S.cars.push({ d: S.d + VIEW + 14, m, v: 9, x: -5, trol: 1 }) } }
   if (R.rails && (S.nextTram -= dt) < 0) { if (S.cars.some(c => c.x === -TX)) S.nextTram = 2; else { const n = S.nav.shift(), m = carOf(n); S.nav.push(n); S.nextTram = 9 + Math.random() * 6; m.rotation.set(0, Math.PI, 0); for (const d of m.userData.doors) { d.rotation.y = 0; d.position.z = d.userData.z } put(m); S.cars.push({ d: S.d + VIEW + 10, m, v: 9, x: -TX }) } }
   for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt * (R.rails ? yol(c) : 1); if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
 }
@@ -363,10 +376,10 @@ function hud() {
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run' }
 const havo = () => { $('havo').textContent = save.yomgir ? 'Ob-havo: yomg‘irli' : 'Ob-havo: ochiq'; $('havo').setAttribute('aria-pressed', !!save.yomgir) }
 function menu() { havo(); state = 'menu'; snd.stop(); newRun('ktm'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
-  fill('tickets', [['tramlar', { name: 'Tramvay', sub: '9, 13, 17, 26-yo‘nalish va eski qizil', note: '8 ta yo‘l' }], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }]]) }
-function lines(t) { show('lines'); $('lT').textContent = t ? 'Tramvaylar' : 'Metro yo‘llari'; $('lS').style.display = t ? 'none' : ''; $('lines').classList.toggle('ochiq', !!t); fill('lineList', t ? NAV.map(n => [n, ROUTES[n]]) : Object.entries(ROUTES).filter(([, r]) => r.metro)) }
+  fill('tickets', [['tramlar', { name: 'Tramvay', sub: '9, 13, 17, 26-yo‘nalish va eski qizil', note: '8 ta yo‘l' }], ['trollar', { name: 'Trolleybus', sub: 'Škoda 14Tr va ZiU-9, simlar ostida', note: '2 ta yo‘l' }], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }]]) }
+function lines(t) { show('lines'); $('lT').textContent = t === 2 ? 'Trolleybuslar' : t ? 'Tramvaylar' : 'Metro yo‘llari'; $('lS').style.display = t ? 'none' : ''; $('lines').classList.toggle('ochiq', !!t); fill('lineList', t ? (t === 2 ? ['trol', 'ziu'] : NAV).map(n => [n, ROUTES[n]]) : Object.entries(ROUTES).filter(([, r]) => r.metro)) }
 function fill(box, list) {
-  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'yollar' ? lines() : id === 'tramlar' ? lines(1) : enter(id); return b })) }
+  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'yollar' ? lines() : id === 'tramlar' ? lines(1) : id === 'trollar' ? lines(2) : enter(id); return b })) }
 // kirish zali: karta, turniket, eskalator, keyin reys
 let lobby, goId, leaving = 0
 function enter(id) {
