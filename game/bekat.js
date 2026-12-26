@@ -133,7 +133,7 @@ function chunk(i) {
   const jy = R.metro && !R.up ? 0 : S.stops.find(s => s.name !== 'Chorsu' && joy(s.name) && i - Math.floor(s.d / LEN) > -2 && i - Math.floor(s.d / LEN) < 3), jk = jy && (TUR[joy(jy.name)[0]] || 'bog')
   if (R.up) { const g = new T.Group(), z = jk || R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(!TEL); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, route === 'sergeli' ? 'serg' : st ? 'arch' : 'tall')).make(!TEL || st >= 0)); return put(g) }
   if (R.metro) return put((geos[st < 0 ? 't' : 'm' + S.stops[st].name] ||= st < 0 ? buildTunnel() : buildStation(HALLS[S.stops[st].name], S.stops[st].name)).make(false))
-  const ch = R.rails ? S.stops.find(s => s.name === 'Chorsu') : 0, cq = ch ? i - Math.floor(ch.d / LEN) : 9, z = cq === 0 || cq === 1 ? 'chorsu' : cq > -2 && cq < 4 ? 'chorsu2' : jk || R.chunk(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), q = z + v + here + kes + (R.kuz ? 'k' : '') + (R.rails ? 'r' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes)).make())
+  const ch = R.rails ? S.stops.find(s => s.name === 'Chorsu') : 0, cq = ch ? i - Math.floor(ch.d / LEN) : 9, z = cq === 0 || cq === 1 ? 'chorsu' : cq > -2 && cq < 4 ? 'chorsu2' : jk || R.chunk(i), v = ((i % 5) + 5) % 5, kes = !!R.rails && S.props.some(p => p.kind === 'light' && Math.floor(p.d / LEN) === i), yo = !!R.rails && S.stops.some((s, n) => n < S.stops.length - 1 && Math.floor((s.d + KESISH) / LEN) === i), q = z + v + here + kes + (yo ? 'y' : '') + (R.kuz ? 'k' : '') + (R.rails ? 'r' : ''), g = put((geos[q] ||= buildStreet(z, v, here, !!R.rails, !!R.kuz, kes, yo)).make())
   if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(['#ecebe7', '#ecebe7', '#8f979c', '#2b3036'][(i + d | 0) & 3]); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
   return g
 }
@@ -164,9 +164,10 @@ function crowd(dt) {
   for (const c of S.crowd) if (c.esc != null) { const W = 9, E = c.E ||= endOf(S.stops[n].name, c.esc, !!R.up), L = W + E.H + .3, a = (now * .75 + c.ph) % L, s = c.up ? a : L - a, h = s - W, q = c.esc ? -1 : 1, z = 59.95 - E.z0 + h, x0 = escX({ name: S.stops[n].name }), ride = h > 0
     c.P.g.position.set(q * (x0 - (x0 === 7.4 ? 1.8 * clamp((.3 - h) / 1.5, 0, 1) : 0) + (c.up ? -.72 : .72) * clamp(1 + h * .4, .3, 1)), SIDE + (ride ? E.sg * climb(h, E.rise) : 0), S.d - c.d - q * z); c.P.g.rotation.set(0, (c.up ? 1 : 0) !== c.esc ? Math.PI : 0, 0); c.P.pose(now, ride && !E.zina ? 0 : .7, a * 4.6) }
   else { if (c.go) { c.z += dt * c.go * (c.ry ? -1 : 1); if (c.z > 30) c.z = -26; if (c.z < -26) c.z = 30 } c.P.g.position.set(c.x, c.y, S.d - c.d + c.z); c.P.g.rotation.set(0, c.ry + (c.go ? 0 : Math.sin(now * .22 + c.ph) * .14), 0); c.P.pose(now, c.go ? 1 : 0, c.z * (c.ry ? -1 : 1) * 4.6 + c.ph, !c.go && PHONE.includes(c.P.i) ? 1 : 0) }
-  const all = [...S.crowd.map(c => c.P), ...S.pax.map(p => p.P)]; cam.getWorldDirection(cd); for (const P of all) { const p = P.g.position; P.dist = p.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false && (P.dist < 9 || (p.x - cp.x) * cd.x + (p.y + 1 - cp.y) * cd.y + (p.z - cp.z) * cd.z > -1) } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > (TEL && R.metro ? 2 : 3) || P.dist > 80))
+  const all = [...S.crowd.map(c => c.P), ...S.pax.map(p => p.P), ...S.props.filter(p => p.P).map(p => p.P)]; cam.getWorldDirection(cd); for (const P of all) { const p = P.g.position; P.dist = p.distanceToSquared(cp); P.g.visible = P.dist < 8100 && P.show !== false && (P.dist < 9 || (p.x - cp.x) * cd.x + (p.y + 1 - cp.y) * cd.y + (p.z - cp.z) * cd.z > -1) } all.sort((a, b) => a.dist - b.dist).forEach((P, i) => P.lod(i > (TEL && R.metro ? 2 : 3) || P.dist > 80))
 }
-const cd = new T.Vector3()
+const cd = new T.Vector3(), KESISH = 135 // tramvay: bekatdan shuncha narida ko'ndalang yo'l kesib o'tadi
+const RANG = ['#ecebe7', '#8f979c', '#2b3036', '#7a2420', '#ecebe7']
 // Telefonda metro: piksel zichligi 1.5 gacha, soya xaritasi 1024, egri sirtlar yengilroq
 function yengil(on) {
   sifat.q = on ? .7 : 1; const n = Math.min(devicePixelRatio || 1, on ? 1.5 : 2, chek); if (n !== ratio) { ratio = n; renderer.setPixelRatio(ratio); size() }
@@ -174,14 +175,18 @@ function yengil(on) {
 }
 function newRun(r) {
   yengil(TEL && !!ROUTES[r].metro)
-  if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g) } for (const o of [...S.pax, ...S.crowd]) letGo(o.P); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
+  if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars]) { o.m && scene.remove(o.m); o.g && scene.remove(o.g); o.m2 && scene.remove(o.m2); o.P && letGo(o.P) } for (const o of [...S.pax, ...S.crowd]) letGo(o.P); for (const e of S.esc) scene.remove(e.g) } for (const c of train) scene.remove(c)
   route = r; const R = ROUTES[r]; C = CARS[R.car || r]; HALF = C.L / 2; FL = C.F; X = R.metro ? 2.1 : R.rails ? TX : ROADX; SIDE = R.metro ? 1.12 : .15; const gap = R.metro ? 320 : 280
   S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], crowd: [], crowdN: -1, esc: [], escN: -1, chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...R.lines].sort(() => Math.random() - .5), want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
   S.stops.forEach((s, i) => { S.props.push({ d: s.d, m: put((geos['mark' + r] ||= buildMark(X + C.W / 2 + .5, SIDE + .012, C.L)).make(false)) }); const last = i === S.stops.length - 1; if (!last) for (let j = 0; j < (i === 0 ? 3 : 2 + (Math.random() * 2 | 0)); j++) { const w = (i * 2 + j) % 4, P = person(w), p = { w, P, m: P.g, st: 'wait', x: X + C.W / 2 + 1.7 + (j % 2) * .7, z: -3.4 + j * 1.9, d: s.d, t: 0, ph: Math.random() * 6 }; s.wait.push(p); S.pax.push(p) } })
   if (R.rails) for (const s of S.stops) if (s.name === 'Chorsu') S.props.push({ kind: 'chorsu', d: s.d, m: put((geos.chorsu ||= buildChorsu()).make()) })
   if (!R.metro || R.up) for (const s of S.stops) { const j = s.name !== 'Chorsu' && joy(s.name); if (j) { const m = () => (geos['joy' + j + !!R.kuz] ||= buildAtrof(j, R.kuz)).make(!(TEL && R.up)); S.props.push({ kind: 'joy', d: s.d, y: R.up ? -UP : 0, make: m, m: null }) } }
   minoraD = (S.stops.find(s => s.name === 'Bodomzor' && !R.metro) || { d: 1e9 }).d
-  if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + 165, red: i % 2 === 0 || Math.random() < .4, m: put((geos['lr' + !!R.rails] ||= buildLight('r', R.rails)).make()), g: put((geos['lg' + !!R.rails] ||= buildLight('g', R.rails)).make()), t: 0 }; S.props.push(L); if (R.rails && i !== 0) S.props.push({ kind: 'sheep', d: s.d + 95, m: put((geos.sheep ||= buildSheep()).make()), off: 0 }) })
+  const nima = []; while (nima.length < S.stops.length) nima.push(...['odam', 'mashina', 'sheep'].sort(() => Math.random() - .5)); if (nima[0] === 'sheep') nima.push(nima.shift())
+  if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + (R.rails ? 205 : 165), red: i % 2 === 0 || Math.random() < .4, m: put((geos['lr' + !!R.rails] ||= buildLight('r', R.rails)).make()), g: put((geos['lg' + !!R.rails] ||= buildLight('g', R.rails)).make()), t: 0 }; S.props.push(L); if (!R.rails) return; const d = s.d + KESISH, k = nima[i]
+    if (k === 'sheep') S.props.push({ kind: 'sheep', d, m: put((geos.sheep ||= buildSheep()).make()), off: 0 })
+    else if (k === 'odam') { const P = person(ARALASH[Math.random() * 16 | 0]); S.props.push({ kind: k, d, dz: -6.3, P, x: 6.4, y: -1, w: .3, v: 0 }) }
+    else { const y = Math.random() < .5 ? -1 : 1, mk = () => { const m = put(buildSedan(RANG[Math.random() * 5 | 0])); m.visible = false; return m }; S.props.push({ kind: k, d, dz: -y * 2, m: mk(), x: -y * 60, y, w: 2.4, v: 0, m2: mk(), x2: y * 52, v2: 0 }) } })
   car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf(r, 1), carOf(r, 2)] : [])]; for (const c of train) scene.add(c); if (TEL && R.metro) train.slice(1).forEach(soyasiz)
   const e = R.env, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; scene.environment = envs[r] ||= R.metro && !R.up ? hallEnv(renderer) : skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = !R.metro || !!R.up; far.position.y = R.up ? -UP : 0; scene.fog.color.set(e.fog); scene.fog.near = R.metro && !R.up ? 30 : 70; scene.fog.far = R.metro && !R.up ? 200 : 620
   sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro || !!R.up; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); lamp.intensity = R.metro && !R.up ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; salon = false; $('camB').textContent = cab ? 'Salon' : 'Kabina'
@@ -238,6 +243,7 @@ function step(dt) {
     const u = p.d - S.d
     if (p.kind === 'light') { if (p.red && u < 42 && !p.pass) { p.t += dt * (S.v < 2 ? 1 : .22); if (p.t > 2.6) p.red = false } if (u < HALF - 1 && !p.pass) { p.pass = true; if (p.red) { mood(-12); note('Qizil chiroqdan o‘tib ketdik'); snd.fx('bad') } } else if (p.red && u < 75 && !p.told) { p.told = true; note('Oldinda qizil chiroq') } }
     if (p.kind === 'sheep' && !p.gone) { if (u < 60 && !p.told) { p.told = true; note(`Relsda qo‘ylar! ${R.bell}ni bosing`, 5); snd.fx('baa') } if (S.rung > 0 && u < 65) { p.gone = true; mood(4); snd.fx('baa') } else if (u < HALF + 4.5 && S.v > 0) { S.v = 0; if (!p.hit) { p.hit = true; mood(-6); note(`${R.bell}ni bosing, qo‘ylar o‘tsin`, 6) } } }
+    if (p.kind === 'odam' || p.kind === 'mashina') kesib(p, u + p.dz * (p.kind === 'odam' ? 1 : 0) - HALF, dt)
     if (p.kind === 'sheep' && p.gone) p.off = Math.min(9, p.off + dt * 3.2)
   }
   if (S.rung > 0) S.rung -= dt; if (S.sayT > 0 && (S.sayT -= dt) <= 0 && !(S.want && S.want < 14)) $('say').hidden = true; if (S.want) { S.want += dt; if (S.want > 16) { S.want = 0; $('say').hidden = true } }
@@ -245,7 +251,32 @@ function step(dt) {
   S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (route !== 'bus') snd.fx('clack') } snd.motor(S.v, S.held)
   if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3; for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan(['#ecebe7', '#ecebe7', '#ecebe7', '#8f979c', '#2b3036', '#7a2420'][Math.random() * 6 | 0])); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : R.rails ? (back ? 1 : -1) * (Math.random() < .5 ? 8.45 : 11.6) : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
   if (R.rails && (S.nextTram -= dt) < 0) { if (S.cars.some(c => c.x === -TX)) S.nextTram = 2; else { const n = S.nav.shift(), m = carOf(n); S.nav.push(n); S.nextTram = 9 + Math.random() * 6; m.rotation.set(0, Math.PI, 0); for (const d of m.userData.doors) { d.rotation.y = 0; d.position.z = d.userData.z } put(m); S.cars.push({ d: S.d + VIEW + 10, m, v: 9, x: -TX }) } }
-  for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt; if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
+  for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt * (R.rails ? yol(c) : 1); if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
+}
+// Chorraha: odam yoki mashina relsni kesib o'tadi. Tezlik sal kamaytirilsa, tramvay to'xtamasdan o'tadi.
+// p.y - yo'nalish (-1 chapga, 1 o'ngga), r - relsimizga nisbatan bosib o'tgani, f - tramvay oldigacha masofa
+function kesib(p, f, dt) {
+  const odam = p.kind === 'odam', ket = f < -2 * HALF - 3
+  if (!p.told && f < 80 && f > 0) { p.told = true; note(odam ? 'Oldinda odam o‘tyapti. Sal sekinlang' : 'Oldinda chorraha, mashina o‘tyapti. Sal sekinlang', 4.5) }
+  if (!p.on && f < 55 && f > 0) { p.on = true; p.min = S.v; const te = 1.22 * f / Math.max(S.v, 12.5); if (odam) p.v = clamp((1.9 + p.x - TX) / te, 1, 1.6); else { p.v = 7.5; p.x = TX + p.y * (1.6 + p.w - p.v * te) } p.v0 = p.v }
+  if (!p.on) return
+  let r = p.y * (p.x - TX); const otdi = r - p.w > 1.6
+  if (!otdi && f > -2 * HALF) {
+    p.min = Math.min(p.min, S.v)
+    if (!p.bad && f < 16 && S.v > 2 && f / S.v < (1.6 + p.w - r) / p.v + .1) { p.bad = true; mood(-8); snd.fx('bad'); note(odam ? 'Ehtiyot bo‘ling! Odam sal qoldi' : 'Ehtiyot bo‘ling! Mashina bilan sal qoldi', 4); if (r + p.w < -2) p.kut = true; else p.v = odam ? 3.8 : 14 }
+    if (f < 2.2 && f > -1 && r + p.w > -1.6 && !p.kut) S.v = 0
+  } else if (!p.done && f < 2) { p.done = true; if (!p.bad) { if (p.min > 1) { mood(5); snd.fx('good'); note('Yaxshi, to‘xtamasdan o‘tdik') } else note('To‘xtash shart emas edi, sal sekinlash kifoya', 4) } }
+  if (p.kut && ket) { p.kut = false; p.v = p.v0 }
+  const chek = odam ? 17 : 75; if (p.kut) { p.v = damp(p.v, 0, 7, dt); p.x += p.y * Math.max(0, Math.min(p.v * dt, -1.95 - p.w - r)) } else if (Math.abs(p.x) < chek || p.x * p.y < 0) p.x += p.y * p.v * dt; else p.v = 0
+  if (p.m2) { const q = Math.abs(p.x2), yur = ket || p.yurdi; if (yur) { p.yurdi = true; p.v2 = Math.min(7.5, p.v2 + 2.4 * dt) } else p.v2 = Math.min(7, Math.max(0, (q - 16.9) * .9)); if (p.x2 * p.y > -75) p.x2 -= p.y * p.v2 * dt }
+  p.band = p.x * p.y < 15 || !!p.m2 && p.yurdi && p.x2 * p.y > -15
+}
+// Asosiy yo'ldagi mashina va qarshi tramvay chorraha bo'shashini hamda oldidagini kutadi
+function yol(c) {
+  let g = 99; const yon = Math.sign(c.v), h = Math.abs(c.x) < 3 ? 15 : 3
+  for (const p of S.props) if (p.kind === 'sheep' ? p.told && p.off < 9 : p.told && (p.band || !p.on)) { const m = (c.d - p.d) * yon - 9 - h; if (m > -2) g = Math.min(g, m) }
+  for (const o of S.cars) if (o !== c && o.x === c.x && Math.sign(o.v) === yon) { const m = (c.d - o.d) * yon - 6; if (m > -3) g = Math.min(g, m) }
+  return clamp(g / 12, 0, 1)
 }
 function finish() {
   state = 'end'; snd.stop(); const m = Math.round(S.mood), old = save.best[route] || 0; save.best[route] = Math.max(old, m); store(); $('say').hidden = true; $('note').textContent = ''
@@ -260,7 +291,10 @@ function draw(dt) {
   const i0 = Math.floor((S.d - 45) / LEN), i1 = Math.floor((S.d + (R.metro && !R.up ? 195 : TEL && R.up ? 205 : VIEW)) / LEN); for (const [i, m] of S.chunks) if (i < i0 || i > i1) { scene.remove(m); S.chunks.delete(i) } for (let i = i0; i <= i1; i++) { let m = S.chunks.get(i); if (!m) { m = chunk(i); S.chunks.set(i, m) } m.position.z = S.d - i * LEN }
   const cur = CALM ? 0 : Math.sin(S.d * .0062) * .00042 * clamp((S.d - 60) / 120, 0, 1); bend.value.set(cur, 0)
   minora.visible = far.visible; minora.position.set(78, far.position.y, Math.max(-490, S.d - minoraD - 48))
-  for (const p of S.props) { if (p.make) { const on = Math.abs(p.d - S.d) < 520; if (on && !p.m) p.m = put(p.make()); if (p.m) { p.m.position.set(0, p.y, S.d - p.d); p.m.visible = on } continue } p.m.position.set(p.kind === 'sheep' ? X + (p.off || 0) : 0, p.gone ? Math.abs(Math.sin(now * 11)) * .07 : 0, S.d - p.d); p.m.visible = p.kind === 'light' ? p.red : p.kind !== 'chorsu' || Math.abs(p.d - S.d) < 640; if (p.g) { p.g.position.copy(p.m.position); p.g.visible = !p.red } }
+  for (const p of S.props) {
+    if (p.kind === 'odam') { const g = p.P.g, yu = p.on && !p.kut && Math.abs(p.x) < 17; g.position.set(p.x, Math.abs(p.x) > 13.2 ? .19 : .04, S.d - p.d - p.dz); g.rotation.set(0, -HP, 0); p.P.pose(now, yu ? 1 : 0, p.x * 4.6, 0, p.kut ? -.8 : 0); continue }
+    if (p.kind === 'mashina') { for (const [m, x, y, z] of [[p.m, p.x, p.y, p.dz], [p.m2, p.x2, -p.y, -p.dz]]) { m.visible = !!p.told && Math.abs(x) < 74 && Math.abs(p.d - S.d) < 200; m.position.set(x, .185 * clamp((Math.abs(x) - 11.5) / 1.8, 0, 1), S.d - p.d - z); m.rotation.y = -y * HP } continue }
+    if (p.make) { const on = Math.abs(p.d - S.d) < 520; if (on && !p.m) p.m = put(p.make()); if (p.m) { p.m.position.set(0, p.y, S.d - p.d); p.m.visible = on } continue } p.m.position.set(p.kind === 'sheep' ? X + (p.off || 0) : 0, p.gone ? Math.abs(Math.sin(now * 11)) * .07 : 0, S.d - p.d); p.m.visible = p.kind === 'light' ? p.red : p.kind !== 'chorsu' || Math.abs(p.d - S.d) < 640; if (p.g) { p.g.position.copy(p.m.position); p.g.visible = !p.red } }
   for (const c of S.cars) c.m.position.set(c.x, 0, S.d - c.d)
   const k = S.v / R.max, shakeY = CALM ? 0 : Math.sin(S.d * 2.1) * .012 * k; S.sway = damp(S.sway, cur * 30, 3, dt); train.forEach((c, i) => c.position.set(X, i ? 0 : shakeY, i * 19.5)); for (const w of car.userData.wheels) w.rotation.x = -S.d / .5 * (w.rotation.y ? -1 : 1); car.rotation.set(-S.a * .004, 0, S.sway + (CALM ? 0 : Math.sin(S.d * .5) * .006 * k))
   for (const d of doors) { const { z, q, s, w } = d.userData; if (s < 0) continue; if (R.metro) { d.position.z = z + q * S.open * .6; d.position.x = C.W / 2 - .005 + S.open * .035 } else { d.rotation.y = -q * S.open * 1.35; d.position.z = z + q * S.open * w * .42; d.position.x = C.W / 2 - .005 - S.open * .12 } }
