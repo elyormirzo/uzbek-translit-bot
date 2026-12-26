@@ -4,11 +4,11 @@ import * as T from './vendor/three.module.min.js'
 export const bend = { value: new T.Vector2(0, 0.0011) }
 export const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }
 
-// ---------------------------------------------------------------- Atlas (4x4 katak, 256px)
-const TILE = { white: 0, ikat: 1, koshin: 2, panjara: 3, glass: 4, paving: 5, adobe: 6, door: 7, carpet: 8, stripe: 9, asphalt: 10, marble: 11, non: 12, qovun: 13, choyxona: 14, metro: 15 }
+// ---------------------------------------------------------------- Atlas (4 ustun, 8 qator, 256px)
+const TILE = { white: 0, ikat: 1, koshin: 2, panjara: 3, glass: 4, paving: 5, adobe: 6, door: 7, carpet: 8, stripe: 9, asphalt: 10, marble: 11, non: 12, qovun: 13, choyxona: 14, metro: 15, bekat: 16 }
 
 export function makeAtlas() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 1024
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 2048
   const g = cv.getContext('2d'), r = rng(7)
   const at = (name, fn) => { const i = TILE[name]; g.save(); g.beginPath(); g.rect(i % 4 * 256, (i >> 2) * 256, 256, 256); g.clip(); g.translate(i % 4 * 256, (i >> 2) * 256); fn(); g.restore() }
   const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h) }
@@ -61,6 +61,7 @@ export function makeAtlas() {
   })
   sign('non', '#d3214a', '#fff3d6', 'ISSIQ', 'NON'); sign('qovun', '#ffc42e', '#2a1038', 'QOVUN', 'SHIRIN!')
   sign('choyxona', '#0f8f88', '#fff3d6', 'CHOY', 'XONA'); sign('metro', '#1d4fa3', '#ffffff', 'METRO', 'CHORSU')
+  sign('bekat', '#ffc42e', '#2a1038', 'BEKAT')
   const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8
   return t
 }
@@ -77,7 +78,7 @@ export function makeMaterial(map) {
 
 const C = new T.Color(), M = new T.Matrix4(), Q = new T.Quaternion(), EU = new T.Euler(), V = new T.Vector3(), P = new T.Vector3(), S1 = new T.Vector3(1, 1, 1), N3 = new T.Matrix3()
 const IN = 5 / 1024
-const uvOf = (tile, u, v) => { const i = TILE[tile]; return tile === 'white' ? [.125, .875] : [(i % 4) / 4 + IN + u * (.25 - 2 * IN), 1 - ((i >> 2) + 1) / 4 + IN + v * (.25 - 2 * IN)] }
+const uvOf = (tile, u, v) => { const i = TILE[tile]; return tile === 'white' ? [.125, .9375] : [(i % 4) / 4 + IN + u * (.25 - 2 * IN), 1 - ((i >> 2) + 1) / 8 + IN / 2 + v * (.125 - IN)] }
 
 export class Kit {
   p = []; n = []; u = []; c = []

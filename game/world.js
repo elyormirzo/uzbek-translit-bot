@@ -106,6 +106,34 @@ export const ENV = [
 export function buildChunks() {
   return ZONES.map((z, i) => [0, 1, 2].map(v => { const k = new Kit(); zones[z](k, rng(i * 97 + v * 13 + 5), v); return k.geo() }))
 }
+// "Oxirgi bekat" uchun: bekat bo'lagi (o'ng yo'lka bo'sh) va metro tunneli
+class StopKit extends Kit {
+  skip(x, z) { return this.on && x > 4.45 && x < 9.6 && z < -4 && z > -37 }
+  add(g, x, y, z, c, o) { return this.skip(x, z) ? this : super.add(g, x, y, z, c, o) }
+  panel(x, y, z, ...a) { return this.skip(x, z) ? this : super.panel(x, y, z, ...a) }
+}
+export function buildStreet(zone, v, stop, night) {
+  const k = new StopKit(), r = rng(ZONES.indexOf(zone) * 97 + v * 13 + 5); k.on = stop; zones[zone](k, r, v); k.on = false
+  if (night) for (const s of [-1, 1]) for (let i = 0; i < 34; i++) if (r() > .35) k.panel(s * 12.9, 1.8 + ((r() * 5) | 0) * 1.8, -7.8 - ((r() * 13) | 0) * 1.86, 1, 1.05, 'white', 1, 1, { ry: -s * HP, color: pick(r, ['#ffcf7a', '#ffe0a0', '#ffb95e']), glow: 4 })
+  if (stop && zone !== 'metro') {
+    k.panel(7, .1, -20.5, 5.2, 33, 'marble', 3, 16, { rx: -HP, color: '#ffe3cc' })
+    k.box(8.6, 1.5, -20, .12, 2.6, 7, '#8fd0cc'); for (const z of [-16.6, -23.4]) for (const x of [6.7, 8.6]) k.box(x, 1.45, z, .13, 2.8, .13, '#f7ead0'); k.box(7.6, 2.95, -20, 2.7, .16, 7.6, '#d3214a'); k.box(7.6, 3.08, -20, 2.3, .12, 7.2, '#fff3dc')
+    k.box(8.1, .55, -20, .6, .1, 5, '#a5683a'); for (const z of [-18, -22]) k.box(8.1, .3, z, .5, .5, .12, '#6e432b')
+    k.box(4.9, 1.7, -13, .1, 3.4, .1, '#2a1038'); k.box(4.9, 3.5, -13, .1, 1.1, 1.1, '#2a1038'); k.panel(4.9, 3.5, -12.4, 1.1, 1.1, 'bekat'); k.box(4.9, 3.5, -12.95, 1.24, 1.24, .1, '#2a1038'); k.panel(4.9, 3.5, -12.88, 1.1, 1.1, 'bekat', 1, 1, { glow: night ? 2.5 : 1 })
+    if (night) { k.box(7.6, 2.84, -20, 1.4, .05, 6, '#fff0c4', { glow: 4 }) }
+  }
+  return k.geo()
+}
+export function buildTunnel(v) {
+  const k = new Kit(), n = 9
+  k.panel(0, 0, -LEN / 2, 9.6, LEN, 'asphalt', 4, 14, { rx: -HP, color: '#9a86a6' })
+  for (let z = .7; z < LEN; z += 1.4) k.box(0, .015, -z, 7.6, .03, .35, '#4b3a56')
+  for (const l of [-1, 1]) for (const d of [-.62, .62]) k.box(l * LANE + d, .06, -LEN / 2, .09, .1, LEN, '#e9dfe6')
+  for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI; k.box(Math.cos(a) * 5, Math.sin(a) * 5.2, -LEN / 2, .3, 2, LEN, i % 2 ? '#6d5a7d' : '#64516f', { rz: a }) }
+  for (let z = 4; z < LEN; z += 8) for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI; k.box(Math.cos(a) * 4.82, Math.sin(a) * 5.02, -z, .3, 2, .5, '#85708f', { rz: a }) }
+  for (const s of [-1, 1]) { for (const y of [1.6, 1.85, 2.1]) k.box(s * 4.6, y, -LEN / 2, .08, .08, LEN, ['#d3214a', '#12a5a0', '#ffc42e'][(y * 4 - 6) | 0] || '#ffc42e'); for (let z = 8; z < LEN; z += 16) k.box(s * 4.35, 3, -z, .16, .22, 1.3, '#ffe2a0', { glow: 4 }) }
+  return k.geo()
+}
 export function buildPortal() { // metroga kirish/chiqish
   const k = new Kit()
   for (const s of [-1, 1]) { k.box(s * 11, 6, 0, 13, 12, 1.4, '#f2dfba'); k.panel(s * 7.6, 4.4, .74, 4.4, 8, 'koshin', 2, 4) ; k.panel(s * 7.6, 4.4, -.74, 4.4, 8, 'koshin', 2, 4, { ry: Math.PI }) }
@@ -155,6 +183,9 @@ export function buildObstacles() {
   g.low = low.map(x => x.geo()); g.high = high.map(x => x.geo())
   k = new Kit(); for (const s of [-1, 1]) { k.box(s * .95, .55, -.4, .12, 1.1, .12, '#fff0d8'); k.box(s * .95, .05, -.4, .16, .1, .8, '#5d3a52') } for (let i = 0; i < 7; i++) k.box(-.9 + i * .3, 1.02, -.4, .3, .3, .1, i % 2 ? '#fff6e2' : '#d3214a'); g.bar = k.geo()
   g.van = damas().geo()
+  // bekat: yo'lakdagi sariq maydoncha va ustundagi belgi (o'ng va chap tomon uchun)
+  g.stop = [-1, 1].map(s => { const k = new Kit(); k.box(0, .03, -5, 2.2, .04, 10, '#ffc42e'); for (let i = 0; i < 5; i++) for (const q of [-1, 1]) k.box(q * .3, .055, -1.4 - i * 1.9, .75, .03, .26, '#2a1038', { ry: q * .65 }); const x = s * 2.35; k.box(x, 2.2, -.4, .14, 4.4, .14, '#d3214a'); k.box(x, 4.3, -.44, 1.5, 1.5, .1, '#2a1038'); k.panel(x, 4.3, -.37, 1.36, 1.36, 'bekat'); return k.geo() })
+  g.pax = [0, 1, 2, 3].map(paxGeo)
   g.long = [vehicle(13, '#d3214a', '#ffc42e', { rail: 1, tram: 1, sign: 'non' }), vehicle(13, '#12a5a0', '#ffc42e', { rail: 1, tram: 1, sign: 'choyxona' }), vehicle(13, '#2b6fc2', '#ffc42e', { rail: 1, top: '#e8f3ff', sign: 'metro' }), vehicle(13, '#2f9e5b', '#fff3dc', { sign: 'qovun' })].map(x => x.geo())
   // minib yuriladigan kalta nusxalar: pantografi oldinda, ko'rinishni to'smaydi
   g.ride = [vehicle(8, '#d3214a', '#ffc42e', { rail: 1, tram: 1, pant: .16 }), vehicle(8, '#12a5a0', '#ffc42e', { rail: 1, tram: 1, pant: .16 }), vehicle(8, '#2b6fc2', '#ffc42e', { rail: 1, top: '#e8f3ff' }), vehicle(8, '#2f9e5b', '#fff3dc')].map(x => x.geo())
@@ -176,6 +207,17 @@ export function buildPickups() {
 const doppi = (k, c = '#2a1038', d = '#fff') => { k.cyl(0, .5, 0, .27, .33, .2, c, { seg: 4, ry: .785 }); k.cyl(0, .48, 0, .3, .33, .14, c, { seg: 10 }); for (let i = 0; i < 4; i++) k.box(Math.sin(i * 1.571) * .29, .5, Math.cos(i * 1.571) * .29, .1, .12, .1, d, { ry: i * 1.571 + .785 }) }
 const face = (k, skin, brow = '#2a1038') => { k.ball(0, .24, 0, .34, skin, { smooth: 1, s: [1, 1, .95] }); for (const s of [-1, 1]) { k.ball(s * .13, .27, -.3, .055, '#1b1026', { smooth: 1, s: [1, 1.35, .6] }); k.box(s * .13, .38, -.3, .13, .035, .05, brow, { rz: -s * .12 }); k.ball(s * .33, .23, 0, .08, skin, { smooth: 1 }) } k.ball(0, .2, -.34, .055, skin, { smooth: 1 }) }
 const limb = (w, h, c, end, ec, tile) => { const k = new Kit(); k.box(0, -h / 2, 0, w, h, w, c, tile ? { tile } : {}); end && k.box(0, -h - .02, end[1], w + .04, .14, end[0], ec); return k.geo() }
+export function paxGeo(i) { // yo'lovchilar: buvi, talaba, novvoy, dehqon
+  const k = new Kit(), skin = ['#efbd92', '#e8b184', '#f2c39a', '#d99a6c'][i], coat = ['#8a3fa0', '#2b6fc2', '#fff8ea', '#2f9e5b'][i]
+  if (i === 0) { k.cyl(0, .55, 0, .3, .5, 1.1, '#fff', { tile: 'ikat', seg: 12 }); k.box(0, 1.15, 0, .56, .4, .36, coat) } else { for (const s of [-1, 1]) { k.box(s * .15, .42, 0, .2, .8, .22, '#4a3040'); k.box(s * .15, .07, .05, .22, .14, .34, '#2a1420') } k.box(0, 1.08, 0, .56, .62, .34, coat) }
+  k.box(-.38, 1.08, 0, .16, .55, .18, coat); k.box(.4, 1.5, 0, .16, .6, .17, coat, { rz: -.25 }); k.ball(.49, 1.84, 0, .11, skin, { smooth: 1 })
+  k.ball(0, 1.68, 0, .33, skin, { smooth: 1 }); for (const s of [-1, 1]) k.ball(s * .12, 1.71, .29, .05, '#1b1026', { smooth: 1 }); k.ball(0, 1.63, .33, .05, skin, { smooth: 1 })
+  if (i === 0) { k.ball(0, 1.76, -.06, .37, '#fff8ea', { smooth: 1, s: [1, .95, .95] }); k.ball(0, 1.36, .1, .2, '#fff8ea', { d: 1 }) }
+  if (i === 1) { k.ball(0, 1.76, -.06, .345, '#2a1420', { smooth: 1, s: [1, .95, .95] }); k.box(0, 1.1, -.3, .46, .55, .24, '#ffc42e'); for (const s of [-1, 1]) k.box(s * .12, 1.71, .33, .17, .13, .02, '#59c3e6') }
+  if (i === 2) { k.cyl(0, 2.08, 0, .32, .27, .32, '#fff', { seg: 12 }); k.box(0, 1, .19, .42, .6, .03, '#d3214a'); k.cyl(-.42, .92, .3, .28, .28, .12, '#e59a3c', { seg: 10 }) }
+  if (i === 3) { k.box(0, 1.55, .3, .3, .09, .08, '#2a1420'); k.ball(0, 1.75, -.06, .34, '#2a1420', { smooth: 1, s: [1, .95, .95] }); k.cyl(0, 2.02, 0, .27, .32, .18, '#2a1038', { seg: 8 }); k.ball(-.42, .85, .28, .28, '#2c7a3e', { d: 1 }) }
+  return k.geo()
+}
 export const CHARS = {
   jasur: { name: 'Jasur', about: 'Qovunlarni qulatgan bola', price: 0 },
   lola: { name: 'Lola', about: 'Atlas ko‘ylak, tez oyoq', price: 400 },

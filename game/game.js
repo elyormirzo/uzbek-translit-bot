@@ -9,15 +9,17 @@ const ZONE = 480, VIEW = 150, G = 36, JUMP = 12, ROOF = 2.75, CALM = matchMedia(
 const zoneAt = d => Math.floor(Math.max(0, d) / ZONE) % 4
 
 // ---------------------------------------------------------------- Saqlash
-let save = { best: 0, bank: 0, own: ['jasur'], who: 'jasur', mute: false, level: 0, prog: [0, 0, 0] }
+let save = { best: 0, bank: 0, own: ['jasur'], who: 'jasur', mute: false, level: 0, prog: [0, 0, 0], v: 1 }
 try { save = { ...save, ...JSON.parse(localStorage.getItem('qoch-jasur') || '{}') } } catch { }
+if (save.v < 2) { if (save.level > 1) save.prog = [0, 0, 0]; save.v = 2 } // topshiriqlar ro'yxati uzaydi
 if (!CHARS[save.who]) save.who = 'jasur'
 const store = () => { try { localStorage.setItem('qoch-jasur', JSON.stringify(save)) } catch { } }
 const GOALS = [ // har daraja uchun uchta topshiriq
   n => [['coin', 60 + n * 40, 'tanga yig‘ing'], ['jump', 15 + n * 10, 'marta sakrang'], ['roof', 1 + n, 'marta transport tomiga chiqing']],
-  n => [['roll', 12 + n * 8, 'marta dumalang'], ['dist', 1200 + n * 600, 'metr yuguring'], ['ride', 1 + n, 'marta chipta bilan mining']]
+  n => [['roll', 12 + n * 8, 'marta dumalang'], ['dist', 1200 + n * 600, 'metr yuguring'], ['ride', 1 + n, 'marta chipta bilan mining']],
+  n => [['pax', 12 + n * 8, 'yo‘lovchi tashing'], ['full', 1 + n, 'marta salonni to‘ldiring'], ['jump', 25 + n * 10, 'marta sakrang']]
 ]
-const goals = () => GOALS[save.level % 2](save.level >> 1)
+const goals = () => GOALS[save.level % 3](Math.floor(save.level / 3))
 function goal(kind, by = 1) { goals().forEach(([k, n], i) => { if (k === kind && save.prog[i] < n) { save.prog[i] = Math.min(n, save.prog[i] + by); if (save.prog[i] >= n) toast('Topshiriq bajarildi') } }) }
 
 // ---------------------------------------------------------------- Sahna
@@ -65,7 +67,7 @@ function pose(c, mode, t, sp = 1) {
 
 // ---------------------------------------------------------------- O'yin holati
 let S, hero, seller, kite, rideG, state = 'load', chunks = [], things = [], coins = [], bits = [], freeM = new Map(), last = 0, shake = 0
-const fresh = () => ({ d: 0, sp: 12, lane: 0, x: 0, from: 0, y: 0, vy: 0, ground: true, roll: 0, anim: 0, score: 0, coins: 0, mult: 1, row: 55, safe: 0, block: [0, 0, 0], pend: 0, power: {}, stumble: 0, chase: 3, zone: 0, zoneN: 0, dead: 0, revived: false, combo: 0, comboT: 0, inv: 0, roof: false, nextPick: 130, mile: 0, onVehicle: null })
+const fresh = () => ({ d: 0, sp: 12, lane: 0, x: 0, from: 0, y: 0, vy: 0, ground: true, roll: 0, anim: 0, score: 0, coins: 0, mult: 1, row: 55, safe: 0, block: [0, 0, 0], pend: 0, power: {}, stumble: 0, chase: 3, zone: 0, zoneN: 0, dead: 0, revived: false, combo: 0, comboT: 0, inv: 0, pax: [], roof: false, picks: 0, nextPick: 130, mile: 0, onVehicle: null })
 
 function take(geo, cast = true) { const a = freeM.get(geo) || []; const m = a.pop() || mesh(geo, cast); m.visible = true; m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.userData.geo = geo; scene.add(m); return m }
 function give(m) { const g = m.userData.geo; if (!freeM.has(g)) freeM.set(g, []); freeM.get(g).push(m); scene.remove(m) }
@@ -110,18 +112,35 @@ function spawnRow() {
       else if (q < .8) add('low', obs.low[z], l, d); else if (q < .92) add('high', obs.high[z], l, d)
     }
   }
-  if (d > S.nextPick) { const p = ['varrak', 'magnit', 'kozmunchoq', 'osh', 'chipta', 'chipta'][(R() * 6) | 0]; add('pick', pick[p], safe, d + len + gap * .5, { p, y: 1.15 }); S.nextPick = d + 210 + R() * 130 }
+  if (d > S.nextPick) { const p = !S.picks++ ? 'chipta' : ['varrak', 'magnit', 'kozmunchoq', 'osh', 'chipta', 'chipta'][(R() * 6) | 0]; add('pick', pick[p], safe, d + len + gap * .5, { p, y: 1.15 }); S.nextPick = d + 210 + R() * 130 }
   S.row += len + gap
 }
-const POW = { varrak: ['Varrak', 7], magnit: ['Magnit', 11], kozmunchoq: ['Ko‘zmunchoq', 20], osh: ['Osh: ikki baravar ochko', 12], chipta: ['Chipta', 7.5] }
+const POW = { varrak: ['Varrak', 7], magnit: ['Magnit', 11], kozmunchoq: ['Ko‘zmunchoq', 20], osh: ['Osh: ikki baravar ochko', 12], chipta: ['Chipta', 14] }
 const RIDE = ['Eski tramvayga mindingiz', 'Eski tramvayga mindingiz', 'Metroga mindingiz', 'Avtobusga mindingiz']
 function power(p) {
   audio.sfx('power'); if ((p === 'varrak' && S.power.chipta) || (p === 'chipta' && S.power.varrak)) p = 'magnit'
   S.power[p] = POW[p][1]; toast(p === 'chipta' ? RIDE[zoneAt(S.d)] : POW[p][0])
   if (p === 'varrak') { const a = S.d + 14, b = S.d + S.sp * 6.6; let l = S.lane; for (let d = a; d < b; d += 16) { coinRun(l, d, d + 11, 7); l = clamp(l + (Math.random() < .5 ? 1 : -1), -1, 1) } }
-  if (p === 'chipta') { goal('ride'); audio.sfx('bell'); rideG = take(obs.ride[zoneAt(S.d)]); S.y = Math.max(S.y, .1); S.roll = 0; shake = .3 }
+  if (p === 'chipta') { goal('ride'); audio.sfx('bell'); rideG = take(obs.ride[zoneAt(S.d)]); S.y = Math.max(S.y, .1); S.roll = 0; shake = .3; stops() }
 }
-function endRide() { if (rideG) { give(rideG); burst(S.x, 1, 0, 14); rideG = null } S.inv = 1.4; S.vy = 4; S.ground = false }
+// Bekatlar: minib ketayotganda to'rtta bekat, har birida ikki yo'lovchi. Sariq yo'lakda bo'lsangiz chiqadi.
+const SEATS = 8, FARE = 5, FULL = 40
+let leaving = []
+function stops() {
+  let l = Math.random() < .5 ? -1 : 1; const v = S.sp * 1.35; for (const t of things) if (t.kind === 'stop') t.done = 1
+  for (let i = 0; i < 4; i++) { const d = S.d + v * (2.6 + i * 2.8); const t = add('stop', obs.stop[l < 0 ? 0 : 1], l, d, { len: 10 }); t.w = [0, 1].map(j => ({ m: take(obs.pax[(i * 2 + j + picksSeed) % 4]), z: 4 + j * 1.5 })); if (Math.random() < .7) l = -l }
+  picksSeed++
+}
+let picksSeed = 0
+function drop(t) { give(t.m); for (const w of t.w || []) give(w.m); t.w = null }
+function board(t) {
+  for (const w of t.w) if (S.pax.length < SEATS) S.pax.push({ m: w.m, t: -S.pax.length % 2 * .12, x: w.m.position.x, y: w.m.position.y, z: w.m.position.z }); else give(w.m)
+  t.w = null; goal('pax', 2); audio.sfx('power'); if (S.pax.length === SEATS) { goal('full'); toast('Salon to‘ldi!') } else toast(`Yo‘lovchi: ${S.pax.length}/${SEATS}`)
+}
+function endRide() {
+  const n = S.pax.length
+  if (n) { const pay = n * FARE + (n === SEATS ? FULL : 0); S.coins += pay; S.score += pay * 5; goal('coin', pay); toast(`Oxirgi bekat: +${pay} tanga`); audio.sfx('bell'); audio.sfx('coin', 8); S.pax.forEach((p, i) => leaving.push({ m: p.m, t: 0, s: i % 2 ? 1 : -1 })); S.pax = [] }
+  if (rideG) { give(rideG); burst(S.x, 1, 0, 14); rideG = null } S.inv = 1.4; S.vy = 4; S.ground = false }
 
 function burst(x, y, z, n, c = ['#ffc42e', '#d3214a', '#fff', '#12a5a0']) { for (let i = 0; i < n; i++) bits.push({ x, y, z, vx: (Math.random() - .5) * 9, vy: 3 + Math.random() * 6, vz: (Math.random() - .7) * 8, t: .7 + Math.random() * .4, c: new T.Color(c[i % c.length]) }) }
 
@@ -178,6 +197,7 @@ function step(dt) {
   // to'qnashuv
   for (const t of things) {
     if (t.gone) continue; const a = pos(t), u = S.d - a
+    if (t.kind === 'stop') { if (!t.rang && !t.done && u > -26) { t.rang = 1; if (ride) audio.sfx('bell') } if (!t.done && u > 2.5) { t.done = 1; if (ride && Math.abs(t.lane * LANE - S.x) < 1.3) board(t) } continue }
     if (t.bell && !t.rang && a - S.d < 45) { t.rang = 1; audio.sfx('bell') }
     if (u < -.4 || u > t.len + .15 || Math.abs(t.lane * LANE - S.x) > (t.kind === 'pick' ? 1.3 : 1.42)) continue
     if (t.kind === 'pick') { if (Math.abs(S.y + .9 - t.y) < 1.9) { t.gone = 1; t.m.visible = false; power(t.p); burst(S.x, S.y + 1, -1, 10) } continue }
@@ -199,7 +219,7 @@ function step(dt) {
     if (mag && dz < 13 && dz > -2) { const k = 1 - Math.exp(-9 * dt); c.x += (S.x - c.x) * k; c.y += (S.y + .9 - c.y) * k; c.d += (S.d + 1 - c.d) * k * .7 }
     if (Math.abs(dz) < .95 && Math.abs(c.x - S.x) < 1 && Math.abs(c.y - S.y - .85) < 1.25) { S.coins++; S.score += 5; S.combo++; S.comboT = .6; goal('coin'); audio.sfx('coin', S.combo); bits.push({ x: c.x, y: c.y, z: -dz, vx: 0, vy: 3, vz: 0, t: .3, c: new T.Color('#fff3c0') }); coins.splice(i, 1) } else if (dz < -8) coins.splice(i, 1)
   }
-  for (let i = things.length - 1; i >= 0; i--) if (S.d - pos(things[i]) > things[i].len + 10) { give(things[i].m); things.splice(i, 1) }
+  for (let i = things.length - 1; i >= 0; i--) if (S.d - pos(things[i]) > things[i].len + 10) { drop(things[i]); things.splice(i, 1) }
   const zn = Math.floor(S.d / ZONE); if (zn !== S.zoneN) { S.zoneN = zn; S.mult = Math.min(6, 1 + zn); toast(`${ENV[zoneAt(S.d)].name} · ×${S.mult}`); if (rideG) { give(rideG); rideG = take(obs.ride[zoneAt(S.d)]); audio.sfx('bell') } }
 }
 function bump() { audio.sfx('bump'); shake = .35; burst(S.x, 1.2, -.3, 6, ['#fff', '#ffc42e']); if (S.stumble > 0) return die(null); S.stumble = 5; S.chase = 5; toast('Ehtiyot bo‘ling, sotuvchi yaqin!') }
@@ -221,6 +241,9 @@ function draw(dt) {
     if (t.fling) { const f = t.fling; f.t = (f.t || 0) + dt; m.position.x += f.vx * f.t; m.position.y += f.vy * f.t - 12 * f.t * f.t; m.rotation.set(f.t * 3, f.t * 2, f.t * 4); if (f.t > 1.5) m.visible = false }
     if (t.kind === 'pick') { m.rotation.y = now * 2.2; m.position.y = t.y + Math.sin(now * 4) * .12; m.scale.setScalar(1.25) }
   }
+  for (const t of things) if (t.w) t.w.forEach((w, j) => { const u = S.d - pos(t); w.m.position.set(t.lane * 4.95, (z === 2 ? 1 : .12) + Math.abs(Math.sin(now * 6 + j * 2)) * .14, u - w.z); w.m.rotation.set(0, -t.lane * .5, Math.sin(now * 5 + j) * .06) })
+  if (state !== 'pause') S.pax.forEach((p, i) => { p.t += dt; const k = clamp(p.t / .45, 0, 1), e = k * k * (3 - 2 * k); p.m.position.set(p.x + (S.x + (i % 2 ? .52 : -.52) - p.x) * e, p.y + (S.y - .5 - p.y) * e + Math.sin(k * Math.PI) * 2, p.z + (-1.35 - (i >> 1) * .85 - p.z) * e); p.m.rotation.set(0, Math.PI * e, k === 1 ? Math.sin(now * 5 + i * 1.7) * .07 : 0) })
+  for (let i = leaving.length - 1; i >= 0; i--) { const p = leaving[i]; if (!p.t) p.o = p.m.position.clone(); p.t += dt; p.m.position.set(p.o.x + p.s * 6 * p.t, Math.max(.1, p.o.y + 6 * p.t - 14 * p.t * p.t), p.o.z + Math.max(0, p.t - .35) * S.sp); p.m.rotation.y = p.t * 5; if (p.t > 1.3) { give(p.m); leaving.splice(i, 1) } }
   let n = 0; for (const c of coins) { const dz = S.d - c.d; if (dz < -VIEW || n >= 260) continue; coinMesh.setMatrixAt(n++, mtx.compose(v3.set(c.x, c.y, dz), q0.setFromEuler(eu.set(0, now * 3.4 + c.d * .25, 0)), s3.setScalar(1))) } coinMesh.count = n; coinMesh.instanceMatrix.needsUpdate = true
   n = 0; for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t -= dt; if (b.t <= 0) { bits.splice(i, 1); continue } b.vy -= 18 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += (b.vz + (run ? S.sp : 0)) * dt; if (n < 120) { bitMesh.setMatrixAt(n, mtx.compose(v3.set(b.x, b.y, b.z), q0.setFromEuler(eu.set(b.t * 9, b.t * 7, 0)), s3.setScalar(Math.min(1, b.t * 3)))); bitMesh.setColorAt(n++, b.c) } } bitMesh.count = n; bitMesh.instanceMatrix.needsUpdate = true; if (bitMesh.instanceColor) bitMesh.instanceColor.needsUpdate = true
 
@@ -250,11 +273,11 @@ function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidd
 let hudKey = ''
 function hud() {
   $('score').textContent = fmt(S.score); $('coins').textContent = S.coins; $('mult').textContent = '×' + S.mult * (S.power.osh ? 2 : 1)
-  const ps = Object.keys(S.power), key = ps.join(); if (key !== hudKey) { hudKey = key; $('powers').replaceChildren(...ps.map(p => { const d = document.createElement('div'); d.className = 'pw ' + p; d.append(POW[p][0].split(':')[0], document.createElement('i')); return d })) }
+  const ps = Object.keys(S.power), key = ps.join() + S.pax.length; if (key !== hudKey) { hudKey = key; $('powers').replaceChildren(...ps.map(p => { const d = document.createElement('div'); d.className = 'pw ' + p; d.append(p === 'chipta' ? `Yo‘lovchi ${S.pax.length}/${SEATS}` : POW[p][0].split(':')[0], document.createElement('i')); return d })) }
   ps.forEach((p, i) => { $('powers').children[i].lastChild.style.transform = `scaleX(${clamp(S.power[p] / POW[p][1], 0, 1)})` })
 }
 function goalList(el) { el.replaceChildren(...goals().map(([, n, t], i) => { const li = document.createElement('li'), p = Math.floor(save.prog[i]); li.className = p >= n ? 'done' : ''; const b = document.createElement('b'), s = document.createElement('span'), m = document.createElement('i'); s.textContent = `${fmt(n)} ${t}`; b.textContent = p >= n ? 'Bajarildi' : `${fmt(p)}/${fmt(n)}`; m.style.width = p / n * 100 + '%'; li.append(s, b, m); return li })) }
-function clear() { for (const t of things) give(t.m); for (const c of chunks) { give(c.m); c.p && give(c.p) } things = []; chunks = []; coins = []; bits = []; if (rideG) { give(rideG); rideG = null } }
+function clear() { for (const t of things) drop(t); for (const p of [...(S?.pax || []), ...leaving]) give(p.m); if (S) S.pax = []; leaving = []; for (const c of chunks) { give(c.m); c.p && give(c.p) } things = []; chunks = []; coins = []; bits = []; if (rideG) { give(rideG); rideG = null } }
 function setHero(id) { if (hero) scene.remove(hero.root); hero = makeChar(id); scene.add(hero.root) }
 function menu() { clear(); S = fresh(); chunkTo(0); audio.stop(); state = 'menu'; show('menu'); $('best').textContent = fmt(save.best); $('bank').textContent = fmt(save.bank); goalList($('goals')); setHero(save.who) }
 function begin(from) { audio.start(); clear(); S = fresh(); if (from) { Object.assign(S, from); S.row = S.d + 45; S.zoneN = Math.floor(S.d / ZONE); S.nextPick = S.d + 120; S.inv = 2 } chunkTo(S.d); hero.root.rotation.y = 0; seller.root.position.set(1.5, 0, 3); state = 'run'; show(null); audio.play(); toast(from ? ENV[zoneAt(S.d)].name : 'Qoch, qoch!'); $('hint').hidden = save.best > 0 || !!from; if (!save.best) setTimeout(() => { $('hint').hidden = true }, 5500) }

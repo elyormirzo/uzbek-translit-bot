@@ -1,0 +1,214 @@
+// Oxirgi bekat: tramvay, avtobus va metro haydovchisi haqidagi sokin o'yin.
+import * as T from './vendor/three.module.min.js'
+import { LEN, ROADX, CARS, bend, makeMaterials, buildCar, buildSedan, buildPerson, buildStreet, buildStation, buildTunnel, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildSheep, buildMark } from './real.js'
+
+const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
+const VIEW = 240, SEATS = 8, HP = Math.PI / 2, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
+const WHO = ['Buvi', 'Talaba', 'Novvoy', 'Otaxon']
+let X = ROADX, HALF = 7, FL = .92, SIDE = .15, C = CARS.tram
+
+// ---------------------------------------------------------------- Yo'nalishlar. Gap: [kim, matn, 'bell' = signal so'raydi]
+const ROUTES = {
+  tram: {
+    name: 'Eski tramvay', sub: 'Oqshom. Chorsudan O‘rdagacha', max: 14, stops: ['Chorsu', 'Eski Jo‘va', 'Xadra', 'O‘rda'], bell: 'Qo‘ng‘iroq',
+    env: { top: '#3f6391', hor: '#f0b27c', sun: '#ffb574', dir: [-.62, .34, -.72], si: 4.2, amb: 1.5, fog: '#d9ab86', cl: .5, ex: 1.15 }, chunk: i => i === 2 ? 'chorsu' : i < 12 ? 'avenue' : 'mahalla',
+    lines: [[0, 'Shu tramvayda maktabga borardim. Derazasi o‘shanda ham ochilmasdi.'], [1, 'Dadam aytgan: bu yerda ilgari tramvay o‘tardi. Endi o‘zim mindim.'], [3, 'Qo‘ng‘irog‘ini bir chalib bering, uka. Sog‘inganman.', 1], [2, 'Non hali issiq. Bir burda oling, haydovchi.'], [0, 'Rels taqillasa, nevaram darrov uxlab qolardi.'], [3, 'Oldinlari hovlidan chiqmay bilardik: tramvay kelyapti.'], [1, 'Oxirgi o‘rindiqni band qilaylik, u yerdan yo‘l yaxshi ko‘rinadi.'], [2, 'Yana bir marta chaling, mahalla eshitsin!', 1]],
+    end: 'Toshkent tramvayi 2016-yilda to‘xtagan. Bugun u yana bir reysga chiqdi.'
+  },
+  bus: {
+    name: 'Sariq avtobus', sub: 'Yozgi kun. Xiyobondan Bodomzorgacha', max: 15, stops: ['Xiyobon', 'Abdulla Qodiriy', 'Minor', 'Bodomzor'], bell: 'Signal',
+    env: { top: '#2f6fb8', hor: '#c3d7e4', sun: '#fff1da', dir: [.55, .78, .3], si: 3.9, amb: 1.45, fog: '#bccddA', cl: .52, ex: 1 }, chunk: i => i % 9 > 5 ? 'mahalla' : 'avenue',
+    lines: [[1, 'Darsdan chiqib, oxirgi avtobusga ulgurdim. Rahmat, kutib turganingizga.'], [0, 'Yoshlar hali ham joy berishadi. Shunga xursandman.'], [2, 'Derazaga boshimni qo‘ysam, uyga yetganimni bilmayman.'], [3, 'Oldinga o‘ting, yo‘lakda turmang, deb baqiradigan chiptachi bor edi.'], [1, 'Terlagan derazaga ism yozib ketardik.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Anavi mashinaga signal bering, uxlab qoldi shekilli!', 1], [2, 'Novvoyxonaga ketyapman. Kechqurun issiq non bo‘ladi.']],
+    end: 'Oxirgi yo‘lovchi tushdi. Motor o‘chdi, chinorlar shitirlab turibdi.'
+  },
+  metro: {
+    name: 'Metro', sub: 'Yer osti. Chorsudan Kosmonavtlargacha', max: 19, stops: ['Chorsu', 'G‘afur G‘ulom', 'Alisher Navoiy', 'O‘zbekiston', 'Kosmonavtlar'], bell: 'Signal', metro: true,
+    env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#ffe3bd', dir: [.2, 1, .25], si: .9, amb: 1.25, fog: '#1d1712', cl: 0, ex: 1.05 }, chunk: () => 'metro',
+    lines: [[1, 'Yozda bu yer eng salqin joy. Bir bekat ortiq yuraman.'], [0, 'Bitta jetonim bor, hali ham saqlayman. Omad keltiradi.'], [3, 'Birinchi marta tushganimda saroymi deb o‘ylaganman.'], [2, 'Vagon eshigidagi yozuvni hamma yoddan biladi.'], [1, 'Tunnelda bir signal bering, aks sadosini eshitamiz!', 1], [0, 'Bekatlarning har biri boshqacha. Shoshmasdan qarash kerak.'], [3, 'Uchrashuv doim o‘rtadagi ustun yonida bo‘lardi.'], [2, 'Ikki bekat uxlab olaman, uyg‘otib yuboring.']],
+    end: 'Poyezd bo‘shadi, qandillar yonib turibdi. Ertaga yana shu yerda.'
+  }
+}
+let save = { best: {}, mute: false }; try { save = { ...save, ...JSON.parse(localStorage.getItem('oxirgi-bekat') || '{}') } } catch { }
+const store = () => { try { localStorage.setItem('oxirgi-bekat', JSON.stringify(save)) } catch { } }
+
+// ---------------------------------------------------------------- Ovoz: motor, rels taqillashi, yomg'ir, sokin tor kuyi
+const snd = (() => {
+  let ac, out, hum, humG, rainG, nb, next = 0, st = 0, timer; const f = n => 440 * 2 ** ((n - 69) / 12)
+  const MEL = [62, 0, 0, 69, 0, 67, 65, 0, 64, 0, 65, 0, 62, 0, 0, 0, 57, 0, 62, 0, 65, 0, 64, 62, 60, 0, 0, 0, 57, 0, 0, 0, 65, 0, 0, 69, 0, 72, 70, 0, 69, 0, 67, 0, 65, 0, 0, 0, 64, 0, 65, 67, 0, 65, 64, 0, 62, 0, 0, 0, 0, 0, 0, 0]
+  const tone = (t, fr, d, v, type = 'sine', to) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(fr, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05) }
+  const noise = (t, d, v, fr, q = 1) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d) }
+  const tick = () => { while (next < ac.currentTime + .2) { const n = MEL[st % 64]; if (n) { tone(next, f(n), 1.5, .075, 'triangle'); tone(next, f(n + 12), .7, .018) } if (st % 16 === 0) { tone(next, f([38, 41, 36, 38][(st / 16 | 0) % 4]), 3.4, .09, 'triangle'); tone(next, f([57, 60, 55, 57][(st / 16 | 0) % 4]), 3.2, .035, 'triangle') } next += .27; st++ } }
+  return {
+    start(kind) {
+      try {
+        if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.connect(ac.destination); nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const a = nb.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1
+          hum = ac.createOscillator(); hum.type = 'sawtooth'; const lp = ac.createBiquadFilter(); lp.frequency.value = 260; humG = ac.createGain(); humG.gain.value = 0; hum.connect(lp).connect(humG).connect(out); hum.start()
+          const r = ac.createBufferSource(), hp = ac.createBiquadFilter(); r.buffer = nb; r.loop = true; hp.type = 'highpass'; hp.frequency.value = 2600; rainG = ac.createGain(); rainG.gain.value = 0; r.connect(hp).connect(rainG).connect(out); r.start() }
+        ac.resume(); this.mute(save.mute); rainG.gain.value = 0; clearInterval(timer); next = ac.currentTime + .1; timer = setInterval(tick, 60)
+      } catch { ac = null }
+    },
+    stop() { clearInterval(timer); if (ac) { humG.gain.value = 0; rainG.gain.value = 0 } }, mute(v) { if (out) out.gain.value = v ? 0 : .8 },
+    motor(v, gas) { if (ac) { hum.frequency.setTargetAtTime(38 + v * 8, ac.currentTime, .1); humG.gain.setTargetAtTime(v < .1 ? .02 : .05 + gas * .06, ac.currentTime, .15) } },
+    fx(n, kind) {
+      if (!ac) return; const t = ac.currentTime
+      if (n === 'clack') { noise(t, .07, .32, 420, 2); noise(t + .1, .07, .24, 360, 2) }
+      if (n === 'door') { noise(t, .5, .2, 1900); tone(t + .45, 130, .09, .3, 'square', 70) }
+      if (n === 'chime') { tone(t, f(76), .7, .2); tone(t + .3, f(72), 1, .2) }
+      if (n === 'bell') { if (kind === 'tram') for (const d of [0, .17, .34]) { tone(t + d, 1480, .7, .24); tone(t + d, 3730, .3, .09) } else if (kind === 'metro') { for (const [d, v] of [[0, .16], [.45, .07], [.85, .03]]) { tone(t + d, 392, .4, v, 'sawtooth'); tone(t + d, 494, .4, v, 'sawtooth') } } else { tone(t, 330, .4, .16, 'square'); tone(t, 415, .4, .14, 'square') } }
+      if (n === 'good') [74, 77, 81].forEach((m, i) => tone(t + i * .1, f(m), .5, .15, 'triangle')); if (n === 'bad') tone(t, 190, .35, .22, 'triangle', 120); if (n === 'baa') { tone(t, 420, .5, .12, 'sawtooth', 340) }
+    }
+  }
+})()
+
+// ---------------------------------------------------------------- Sahna
+const renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); let ratio = Math.min(devicePixelRatio || 1, 2); renderer.setPixelRatio(ratio); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap
+renderer.toneMapping = T.ACESFilmicToneMapping
+const scene = new T.Scene(); scene.fog = new T.Fog('#ccc', 60, 420); const cam = new T.PerspectiveCamera(50, 1, .08, 1800), sun = new T.DirectionalLight(), lamp = new T.SpotLight('#ffe6bd', 0, 70, .42, .8, 1.2)
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 40, bottom: -30, near: 1, far: 170 }); scene.add(sun, sun.target, lamp, lamp.target)
+const sky = makeSky(); scene.add(sky); const envs = {}
+
+let geos = {}, far, car, train = [], doors = [], S = null, state = 'load', route = 'tram', cab = false, keys = { gas: false, brake: false }, now = 0, last = 0, bank = {}
+const put = m => { scene.add(m); return m }
+function chunk(i) {
+  const R = ROUTES[route], here = S.stops.some(s => Math.floor(s.d / LEN) === i), st = S.stops.findIndex(s => Math.abs(Math.floor(s.d / LEN) - i) <= 1)
+  if (R.metro) return put((geos[st < 0 ? 't' : 'm' + st % 5] ||= st < 0 ? buildTunnel() : buildStation(st % 5)).make(false))
+  const z = here && R.chunk(i) === 'chorsu' ? 'chorsu' : R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + here + route, g = put((geos[q] ||= buildStreet(z, v, here, route === 'tram')).make())
+  if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(['#ecebe7', '#ecebe7', '#8f979c', '#2b3036'][(i + d | 0) & 3]); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
+  return g
+}
+
+function newRun(r) {
+  if (S) { for (const c of S.chunks.values()) scene.remove(c); for (const o of [...S.props, ...S.cars, ...S.pax]) { scene.remove(o.m); o.g && scene.remove(o.g) } } for (const c of train) scene.remove(c)
+  route = r; C = CARS[r]; HALF = C.L / 2; FL = C.F; X = r === 'metro' ? 2.1 : ROADX; SIDE = r === 'metro' ? 1.12 : .15; const R = ROUTES[r], gap = R.metro ? 320 : 280
+  S = { d: 60, v: 0, a: 0, mood: 80, stops: R.stops.map((name, i) => ({ name, d: 60 + i * gap, wait: [] })), at: 0, open: 0, doorsOpen: false, phase: 'board', q: [], pax: [], chunks: new Map(), props: [], cars: [], served: 0, good: 0, lines: [...R.lines].sort(() => Math.random() - .5), want: 0, sayT: 0, jolt: 0, sway: 0, clack: 0, nextCar: 2, held: 0, brakeT: 0, over: 0 }
+  S.stops.forEach((s, i) => { S.props.push({ d: s.d, m: put((geos['mark' + r] ||= buildMark(X + C.W / 2 + .5, SIDE + .012, C.L)).make(false)) }); const last = i === S.stops.length - 1; if (!last) for (let j = 0; j < (i === 0 ? 3 : 2 + (Math.random() * 2 | 0)); j++) { const w = (i * 2 + j) % 4, p = { w, m: put(buildPerson(w)), st: 'wait', x: X + C.W / 2 + 1.7 + (j % 2) * .7, z: -3.4 + j * 1.9, d: s.d, t: 0, ph: Math.random() * 6 }; s.wait.push(p); S.pax.push(p) } })
+  if (!R.metro) S.stops.slice(0, -1).forEach((s, i) => { const L = { kind: 'light', d: s.d + 165, red: i % 2 === 0 || Math.random() < .4, m: put((geos.lr ||= buildLight('r')).make()), g: put((geos.lg ||= buildLight('g')).make()), t: 0 }; S.props.push(L); if (r === 'tram' && i !== 0) S.props.push({ kind: 'sheep', d: s.d + 95, m: put((geos.sheep ||= buildSheep()).make()), off: 0 }) })
+  car = carOf(r); doors = car.userData.doors; train = [car, ...(R.metro ? [carOf('metro', 1), carOf('metro', 2)] : [])]; for (const c of train) scene.add(c)
+  const e = R.env, u = sky.userData.u; u.top.value.set(e.top); u.hor.value.set(e.hor); u.sunC.value.set(e.sun); u.sunD.value.set(...e.dir).normalize(); u.cl.value = e.cl; scene.environment = envs[r] ||= R.metro ? hallEnv(renderer) : skyEnv(renderer, sky); scene.environmentIntensity = e.amb; sky.visible = far.visible = !R.metro; scene.fog.color.set(e.fog); scene.fog.near = R.metro ? 30 : 70; scene.fog.far = R.metro ? 200 : 620
+  sun.color.set(e.sun); sun.intensity = e.si; sun.castShadow = !R.metro; sun.target.position.set(X, 0, -8); sun.position.set(...e.dir).normalize().multiplyScalar(80).add(sun.target.position); lamp.intensity = R.metro ? 70 : 0; lamp.position.set(X, 1.6, -HALF - .3); lamp.target.position.set(X, .4, -HALF - 30); renderer.toneMappingExposure = e.ex; cab = !!R.metro; $('camB').textContent = cab ? 'Tashqari' : 'Kabina'
+  keys.gas = keys.brake = false; $('bell').textContent = R.bell
+}
+const stock = {}; const carOf = (r, n = 0) => stock[r + n] ||= buildCar(r, ROUTES[r].stops.at(-1).toUpperCase(), n > 0)
+function say(p, t) { $('who').textContent = WHO[p]; $('line').textContent = t; $('say').hidden = false; S.sayT = 7.5 }
+let noteT = 0; function note(t, s = 3) { $('note').textContent = t; noteT = s }
+const mood = n => { S.mood = clamp(S.mood + n, 0, 100) }
+
+// ---------------------------------------------------------------- Haydash
+const target = () => S.stops[S.at], err = () => S.d - target().d
+const canOpen = () => S.phase === 'drive' && S.v < .2 && Math.abs(err()) < 5
+function door() {
+  if (state !== 'run') return
+  if (S.phase === 'drive') { if (!canOpen()) { if (S.v >= .2) note('Avval to‘xtang'); else note('Bekatga yetmadingiz'); return }
+    const e = Math.abs(err()); if (e < 1.2) { S.good++; mood(8); note('Aniq to‘xtadingiz!'); snd.fx('good') } else note('To‘xtadik'); arrive() }
+  else if (S.phase === 'ready') { S.doorsOpen = false; snd.fx('door'); S.phase = 'drive'; S.at++; note('Ehtiyot bo‘ling, eshiklar yopiladi', 3.5); snd.fx('chime'); S.stopSaid = false }
+}
+function arrive() {
+  S.doorsOpen = true; snd.fx('door'); S.v = 0; const end = S.at === S.stops.length - 1, inside = S.pax.filter(p => p.st === 'in'), out = end ? inside : S.at === 0 ? [] : inside.slice(0, Math.max(1, Math.min(inside.length, 1 + (Math.random() * 2 | 0))))
+  S.q = [...out.map(p => ({ p, out: true })), ...target().wait.map(p => ({ p }))].map((o, i) => ({ ...o, at: .7 + i * .55 })); S.phaseT = 0; S.phase = 'board'
+}
+const seatOf = i => ({ x: i % 2 ? .3 : -.3, z: -C.L * .27 + (i >> 1) * C.L * .19 + (i % 2) * .8 })
+function boarding(dt) {
+  S.phaseT += dt
+  for (const o of S.q) if (!o.done && S.phaseT > o.at) {
+    o.done = true; const p = o.p, dz = C.doors[1 + p.w % 2]; p.t = 0; p.from = p.m.position.clone()
+    if (o.out) { p.st = 'move'; p.seat = null; p.path = [[X + .5, FL, dz], [X + C.W / 2 + .7, SIDE, dz], [X + C.W / 2 + 2 + Math.random() * 1.2, SIDE, dz + 3 + Math.random() * 3]]; p.then = 'gone'; p.d = target().d }
+    else { const used = S.pax.filter(q => q.seat != null).map(q => q.seat); let s = 0; while (used.includes(s)) s++; if (s >= SEATS) continue; p.seat = s; const c = seatOf(s); p.path = [[X + C.W / 2 + .7, SIDE, dz], [X + .5, FL, dz], [X + c.x, FL, c.z]]; p.st = 'move'; p.then = 'in'; S.served++ }
+  }
+  if (S.phase === 'board' && S.q.every(o => o.done) && !S.pax.some(p => p.st === 'move')) {
+    if (S.at === S.stops.length - 1) return finish(); S.phase = 'ready'; note('Eshikni yoping', 99)
+    const l = S.lines.shift(); if (l && S.pax.some(p => p.st === 'in')) { const p = S.pax.find(p => p.st === 'in' && p.w === l[0]); say(l[0], l[1]); S.want = l[2] ? 1 : 0; if (p) p.talk = 7 }
+  }
+}
+function bell() { if (state !== 'run') return; snd.fx('bell', route); S.rung = .8; if (S.want) { S.want = 0; mood(8); $('line').textContent = 'Rahmat! Xuddi o‘sha ovoz.'; S.sayT = 3.5; setTimeout(() => snd.fx('good'), 700) } }
+function step(dt) {
+  const R = ROUTES[route], locked = S.phase !== 'drive'
+  S.held = keys.gas && !locked ? Math.min(1, S.held + dt * 1.4) : Math.max(0, S.held - dt * 3); S.brakeT = keys.brake ? Math.min(1, S.brakeT + dt * .85) : 0
+  let a = S.held * 2.3 * (1 - (S.v / R.max) ** 2) - .12 - S.v * .012 - (keys.brake ? 1.1 + S.brakeT * 2.9 : 0)
+  const e = err(); if (!locked && keys.brake && S.v < 1.2 && Math.abs(e) < 1.6 && S.v > .05) a = Math.min(a, -1.2)
+  const v0 = S.v; S.v = clamp(S.v + a * dt, 0, R.max); S.a = damp(S.a, (S.v - v0) / dt, 9, dt); S.d += S.v * dt
+  if (S.a < -3.1 && S.v > 1) { S.jolt += dt; mood(-9 * dt); if (S.jolt > .35 && !S.jolted) { S.jolted = true; note('Sekinroq, odamlar turibdi!'); snd.fx('bad') } } else { S.jolt = 0; if (S.v < .5 || keys.gas) S.jolted = false }
+  if (S.phase === 'board') boarding(dt); S.open = damp(S.open, S.doorsOpen ? 1 : 0, 5, dt)
+  if (S.phase === 'drive') {
+    if (!S.stopSaid && e > -70) { S.stopSaid = true; note((S.at === S.stops.length - 1 ? 'Oxirgi bekat: ' : 'Bekat: ') + target().name, 4); snd.fx('chime') }
+    if (e > 9) { // bekat o'tib ketdi
+      mood(-14); snd.fx('bad'); if (S.at === S.stops.length - 1) { S.v = 0; note('Oxirgi bekatdan o‘tib ketdik'); arrive() } else { note('Bekat o‘tib ketdi'); S.at++; S.stopSaid = false } }
+  }
+  for (const p of S.props) {
+    const u = p.d - S.d
+    if (p.kind === 'light') { if (p.red && u < 42 && !p.pass) { p.t += dt * (S.v < 2 ? 1 : .22); if (p.t > 2.6) p.red = false } if (u < HALF - 1 && !p.pass) { p.pass = true; if (p.red) { mood(-12); note('Qizil chiroqdan o‘tib ketdik'); snd.fx('bad') } } else if (p.red && u < 75 && !p.told) { p.told = true; note('Oldinda qizil chiroq') } }
+    if (p.kind === 'sheep' && !p.gone) { if (u < 60 && !p.told) { p.told = true; note(`Relsda qo‘ylar! ${R.bell}ni bosing`, 5); snd.fx('baa') } if (S.rung > 0 && u < 65) { p.gone = true; mood(4); snd.fx('baa') } else if (u < HALF + 4.5 && S.v > 0) { S.v = 0; if (!p.hit) { p.hit = true; mood(-6); note(`${R.bell}ni bosing, qo‘ylar o‘tsin`, 6) } } }
+    if (p.kind === 'sheep' && p.gone) p.off = Math.min(9, p.off + dt * 3.2)
+  }
+  if (S.rung > 0) S.rung -= dt; if (S.sayT > 0 && (S.sayT -= dt) <= 0 && !(S.want && S.want < 14)) $('say').hidden = true; if (S.want) { S.want += dt; if (S.want > 16) { S.want = 0; $('say').hidden = true } }
+  if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''
+  S.clack += S.v * dt; if (S.clack > 12.5) { S.clack = 0; if (route !== 'bus') snd.fx('clack') } snd.motor(S.v, S.held)
+  if ((S.nextCar -= dt) < 0) { S.nextCar = R.metro ? 14 + Math.random() * 12 : 3.5 + Math.random() * 5; const back = !R.metro && Math.random() < .3; for (let i = 0; i < (R.metro ? 3 : 1); i++) { const m = put(R.metro ? buildFarTrain(i) : buildSedan(['#ecebe7', '#ecebe7', '#ecebe7', '#8f979c', '#2b3036', '#7a2420'][Math.random() * 6 | 0])); m.rotation.y = back || R.metro ? 0 : Math.PI; if (R.metro) m.rotation.y = Math.PI; S.cars.push({ d: back ? S.d - 40 : S.d + VIEW + i * 19.6, m, v: R.metro ? 15 : back ? -15 : 10 + Math.random() * 3, x: R.metro ? -2.1 : back ? 1.75 : Math.random() < .6 ? -1.75 : -5 }) } }
+  for (let i = S.cars.length - 1; i >= 0; i--) { const c = S.cars[i]; c.d -= c.v * dt; if (c.d < S.d - 60 || c.d > S.d + VIEW + 60) { scene.remove(c.m); S.cars.splice(i, 1) } }
+}
+function finish() {
+  state = 'end'; snd.stop(); const m = Math.round(S.mood), old = save.best[route] || 0; save.best[route] = Math.max(old, m); store(); $('say').hidden = true; $('note').textContent = ''
+  $('eTitle').textContent = m >= 85 ? 'Ajoyib reys bo‘ldi' : m >= 55 ? 'Yaxshi yetib keldik' : 'Yo‘l biroz silkindi'; $('eText').textContent = ROUTES[route].end; $('ePax').textContent = S.served; $('eStops').textContent = `${S.good}/${S.stops.length - 1}`; $('eMood').textContent = m + '%'; show('end')
+}
+
+// ---------------------------------------------------------------- Chizish
+const farStock = []; const buildFarTrain = i => { const g = (farStock[i] ||= buildCar('metro', 'CHORSU', i > 0)).clone(); return g }
+const cp = new T.Vector3(12, 2.4, -13), cl = new T.Vector3(2, 1.8, 0), v1 = new T.Vector3(), v2 = new T.Vector3()
+function draw(dt) {
+  now += dt; const R = ROUTES[route], wide = cam.aspect > 1
+  const i0 = Math.floor((S.d - 45) / LEN), i1 = Math.floor((S.d + VIEW) / LEN); for (const [i, m] of S.chunks) if (i < i0 || i > i1) { scene.remove(m); S.chunks.delete(i) } for (let i = i0; i <= i1; i++) { let m = S.chunks.get(i); if (!m) { m = chunk(i); S.chunks.set(i, m) } m.position.z = S.d - i * LEN }
+  const cur = CALM ? 0 : Math.sin(S.d * .0062) * .00042 * clamp((S.d - 60) / 120, 0, 1); bend.value.set(cur, 0)
+  for (const p of S.props) { p.m.position.set(p.kind === 'sheep' ? X + (p.off || 0) : 0, p.gone ? Math.abs(Math.sin(now * 11)) * .07 : 0, S.d - p.d); p.m.visible = p.kind === 'light' ? p.red : true; if (p.g) { p.g.position.copy(p.m.position); p.g.visible = !p.red } }
+  for (const c of S.cars) c.m.position.set(c.x, 0, S.d - c.d)
+  const k = S.v / R.max, shakeY = CALM ? 0 : Math.sin(S.d * 2.1) * .012 * k; S.sway = damp(S.sway, cur * 30, 3, dt); train.forEach((c, i) => c.position.set(X, i ? 0 : shakeY, i * 19.5)); for (const w of car.userData.wheels) w.rotation.x = -S.d / .5 * (w.rotation.y ? -1 : 1); car.rotation.set(-S.a * .004, 0, S.sway + (CALM ? 0 : Math.sin(S.d * .5) * .006 * k))
+  for (const d of doors) { const { z, q, s, w } = d.userData; if (s < 0) continue; if (R.metro) { d.position.z = z + q * S.open * .6; d.position.x = C.W / 2 - .005 + S.open * .035 } else { d.rotation.y = -q * S.open * 1.35; d.position.z = z + q * S.open * w * .42; d.position.x = C.W / 2 - .005 - S.open * .12 } }
+  const stride = (m, k, a) => { const [l, r] = m.userData.legs; l.rotation.x = Math.sin(k) * a; r.rotation.x = -Math.sin(k) * a }
+  for (const p of S.pax) {
+    const m = p.m
+    if (p.st === 'wait') m.position.set(p.x, SIDE, S.d - p.d + p.z), m.rotation.set(0, -HP - .3 + Math.sin(now * .35 + p.ph) * .3, 0), stride(m, 0, 0)
+    if (p.st === 'move') { p.t += dt * 1.5; const n = Math.min(2.999, p.t), i = n | 0, f = n - i, A = i ? p.path[i - 1] : [p.from.x, p.from.y, p.from.z], B = p.path[i]; stride(m, p.t * 8, .5); m.position.set(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f + Math.abs(Math.cos(p.t * 8)) * .025, A[2] + (B[2] - A[2]) * f); m.rotation.set(0, Math.atan2(B[0] - A[0], B[2] - A[2]), 0); if (p.t >= 3) { p.st = p.then; p.z = m.position.z; p.x = m.position.x; p.d = S.d } }
+    if (p.st === 'in') { const c = seatOf(p.seat); if (p.talk > 0) p.talk -= dt; stride(m, 0, 0); m.position.set(X + c.x, FL + shakeY, c.z); m.rotation.set(S.a * .035, HP * (p.seat % 2 ? 1 : -1) + Math.sin(now * .4 + p.ph) * .3, S.sway * 1.5 + Math.sin(now * 1.3 + p.ph) * .025) }
+    if (p.st === 'gone') { p.x += dt * .15; p.z += dt * 1.1; stride(m, now * 6 + p.ph, .45); m.position.set(p.x, SIDE, S.d - p.d + p.z); m.rotation.set(0, .1, 0) }
+  }
+  // kamera: menyuda yondan, yo'lda orqadan, bekatda yo'lovchilar tomondan
+  const stopView = state !== 'menu' && S.phase !== 'drive'; let kf = 2.4
+  if (state === 'menu') { v1.set(wide ? 10.6 : 10.4, 1.75, wide ? -14.5 : -18); v2.set(wide ? 7.4 : 5.4, wide ? 2 : .9, -2); kf = 9 }
+  else if (cab && !stopView) { v1.set(X - .3, FL + 1.32 + shakeY * .6, -HALF + .98); v2.set(X - .25 + S.sway * 10, FL + 1.12, -HALF - 22); kf = 40 }
+  else if (stopView) { v1.set(X + C.W / 2 + (R.metro ? 2.1 : 3.4), SIDE + 1.95, C.doors[1] + (wide ? 8 : 9.5)); v2.set(X + 1.1, SIDE + (wide ? 1.35 : .85), C.doors[1] - 2); kf = 2.2 }
+  else if (R.metro) { v1.set(-1.9, 2.6, -HALF + 9); v2.set(X - .9, 1.7, -HALF - 8) }
+  else { v1.set(X - 2.9, 4.5, HALF + (wide ? 6.8 : 9.5)); v2.set(X - .3, wide ? 1.5 : 1, -9) }
+  const kk = 1 - Math.exp(-kf * dt); cp.lerp(v1, kk); cl.lerp(v2, kk); cam.position.copy(cp); cam.lookAt(cl); sky.position.copy(cam.position); renderer.render(scene, cam)
+}
+function hud() {
+  const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'} · ${Math.round(S.v * 3.6)} km/soat` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
+  const d = $('door'), open = canOpen(), rdy = S.phase === 'ready'; d.disabled = !open && !rdy; d.textContent = rdy ? 'Yopish' : open ? 'Ochish' : 'Eshik'
+}
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run' }
+function menu() { state = 'menu'; snd.stop(); newRun('tram'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
+  $('tickets').replaceChildren(...Object.entries(ROUTES).map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.sub; e.textContent = save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`; b.append(n, s, e); b.onclick = () => begin(id); return b })) }
+function begin(id) { snd.start(id); newRun(id); state = 'run'; $('say').hidden = true; show(null); note(ROUTES[id].stops[0] + '. Yo‘lovchilar chiqyapti', 4); arrive() }
+function pause() { if (state !== 'run') return; state = 'pause'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
+function resume() { state = 'run'; snd.start(route); show(null); document.activeElement?.blur() }
+for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys[n] = v; b.classList.toggle('on', v) }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true) }); for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(u, () => set(false)); b.addEventListener('contextmenu', e => e.preventDefault()) }
+const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }
+addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
+addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = false; if (e.code === 'Space' && state === 'run') e.preventDefault() })
+const view = () => { cab = !cab; $('camB').textContent = cab ? 'Tashqari' : 'Kabina' }
+$('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = $('toMenu').onclick = menu; $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+function size() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect > 1 ? 46 : 58; cam.updateProjectionMatrix() } addEventListener('resize', size)
+let slow = 0, frames = 0
+function frame(t) {
+  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause') return
+  if (state === 'run') { for (let i = 0; i < 2 && state === 'run'; i++) step(dt / 2); if (state === 'run') hud() } draw(dt)
+  if (raw < .2 && state === 'run') { frames++; if (raw > .024) slow++; if (frames > 90) { if (slow > 55 && ratio > .8) { ratio = Math.max(.8, ratio * .8); renderer.setPixelRatio(ratio); size() } frames = slow = 0 } }
+}
+async function start(d) {
+  try { await Promise.race([document.fonts.load('700 60px "PT Sans"'), new Promise(r => setTimeout(r, 2500))]) } catch { }
+  makeMaterials(); far = buildFar().make(false); far.position.set(0, 0, -520); scene.add(far)
+  size(); menu(); $('load').remove(); const r = d?.run; if (r && ROUTES[r.id] && r.at > 0) { begin(r.id); S.at = clamp(r.at | 0, 0, S.stops.length - 1); S.d = target().d; S.mood = +r.mood || 80; S.served = r.served | 0; S.good = r.good | 0; arrive(); pause() }
+  requestAnimationFrame(t => { last = t; frame(t) })
+}
+window.claude?.hot?.snapshot(() => state === 'run' || state === 'pause' ? { run: { id: route, at: Math.max(0, S.at - (S.phase === 'drive' ? 1 : 0)), mood: S.mood, served: S.served, good: S.good } } : {})
+const boot = d => start(d).catch(e => { const l = $('load'); if (l) l.textContent = 'O‘yin ochilmadi: brauzeringiz WebGL’ni qo‘llamasligi mumkin.'; console.error(e) })
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data)
+window.__ob = { get S() { return S }, get state() { return state }, keys, step, draw, hud, door, bell, begin, err, view, renderer } // sinov uchun

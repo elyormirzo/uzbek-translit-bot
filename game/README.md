@@ -1,4 +1,15 @@
-# Qoch, Jasur!
+# Ikki o‘yin: “Oxirgi bekat” va “Qoch, Jasur!”
+
+## Oxirgi bekat (`bekat.html`)
+
+Eski tramvay, sariq avtobus va metro haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
+
+- `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
+- `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
+
+Boshqaruv: ekrandagi pedallar yoki ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera, P pauza.
+
+## Qoch, Jasur! (`index.html`)
 
 Toshkent haqidagi 3D yugurish o‘yini (Subway Surfers janrida). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas.
 
@@ -9,5 +20,7 @@ Toshkent haqidagi 3D yugurish o‘yini (Subway Surfers janrida). Brauzerda, tele
 - `kit.js`: geometriya yig‘uvchi va naqshlar atlasi
 - `audio.js`: musiqa va tovushlar (WebAudio, fayllarsiz)
 - `vendor/`: three.js 0.180.0 (MIT)
+
+Chipta olinsa, qahramon tramvay, metro yoki avtobusga minadi: to‘rt bekatda sariq yo‘lakka o‘tib yo‘lovchi olinadi (8 o‘rin), oxirgi bekatda har biri 5 tanga to‘laydi, to‘la salon uchun yana 40.
 
 Boshqaruv: surish yoki strelkalar/WASD, `P` pauza. Rekord va tangalar brauzerning o‘zida saqlanadi.
