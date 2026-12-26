@@ -1,4 +1,5 @@
 // "Oxirgi bekat" uchun real ko'rinish: PBR materiallar, teksturalar, transport, ko'cha va metro. Hammasi kodda yasaladi.
+import { ivitish } from './yomgir.js'
 import { yolka } from './yolka.js'
 import * as T from './vendor/three.module.min.js'
 import { apartment, house, UY } from './uylar.js'
@@ -58,6 +59,7 @@ export function makeMaterials() {
   M.matte = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .78 })); M.cloth = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); M.metal = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .27, metalness: .95 }))
   M.glass = patch(new T.MeshPhysicalMaterial({ vertexColors: true, color: '#ffffff', roughness: .04, metalness: 0, transparent: true, opacity: .3, depthWrite: false, envMapIntensity: 1.7, side: T.DoubleSide })); M.dark = patch(new T.MeshStandardMaterial({ vertexColors: true, color: '#fff', roughness: .06, metalness: .55, envMapIntensity: 1.3 }))
   M.lamp = patch(new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))
+  for (const [n, q] of [['asphalt', 1], ['paving', .75], ['plaster', .15], ['granite', .3], ['grass', 0], ['bark', 0]]) ivitish(M[n], q)
 }
 const texts = {}
 // Bekatlar bezagi (metrotashkent.narod.ru suratlari bo'yicha), har biri kanvasda chiziladi
@@ -191,7 +193,9 @@ const noseMat = (sub, C) => texts['nose' + sub] ||= (() => {
   }
   const t = tex(c); return patch(new T.MeshPhysicalMaterial({ map: t, alphaTest: .5, roughness: .28, clearcoat: .6, clearcoatRoughness: .2, vertexColors: true }))
 })()
-export function buildCar(type, title, mid = false, still = false) { // still: eshiklari ochilmaydigan (qarshidan o'tadigan) poyezd
+// Oyna artgichi: p - burilish nuqtasi, q - uchi. Yomg'irda bekat.js uni z o'qi atrofida buradi
+export function artgich(p, q) { const k = new Build(), d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]]; k.tube('matte', [[0, 0, 0], d], .012, '#0c0c0d', { n: 2, seg: 5 }); k.tube('matte', [[d[0] * .35, d[1] * .35, d[2] * .35 - .008], [d[0], d[1], d[2] - .008]], .016, '#111112', { n: 2, seg: 4 }); const g = k.make(false); g.position.set(...p); g.userData.a = Math.atan2(d[0], d[1]); g.userData.r = Math.hypot(d[0], d[1]); return g }
+export function buildCar(type, title, mid = false, still = false) { const art = []; // still: eshiklari ochilmaydigan (qarshidan o'tadigan) poyezd
   const C = CARS[type], k = new Build(), { L, W, B, F, belt, wt, T: Tp, H, r, bow } = C, w2 = W / 2, e = L / 2 - r, RUB = '#141416'
   const IN = C.sub === 'a' ? { wall: '#ebe6d9', floor: '#474d55', door: '#1f74cf', top: '#dde1e4', pole: '#b9bec2' } : { wall: '#e2e2dc', floor: '#5a554d', door: '#aeb4b6', top: '#d5d6d2', pole: '#aab0b4' }
   const nose = C.sub && !mid, bw = d => C.sub && !(nose && d < 0) ? .05 : bow, LN = (X, y, d) => nose && d < 0 ? C.lean * Math.max(0, (y - C.y0) / (Tp - C.y0)) ** 1.35 * (1 - Math.abs(X / w2) ** 5) : 0
@@ -229,10 +233,10 @@ export function buildCar(type, title, mid = false, still = false) { // still: es
       const light = (x, y, R) => on(x, y, .015, (X, Y, z) => { k.cyl('metal', X, Y, z, R * 1.25, R * 1.25, .04, '#c9cdd0', { rx: HP, seg: 20 }); k.ball('lamp', X, Y, z - .012, R, '#fff6e0', { glow: 1.7, s: [1, 1, .4] }) })
       k.add(noseMat(C.sub, C), G(0)); const gl = [-1.32, 1.32], y0 = C.sub === 'b' ? 1.65 : 1.68, y1 = C.sub === 'b' ? 2.72 : 2.78; { const g = grid(24, 8, (a, b) => srf(gl[0] + a * 2.64, y0 + b * (y1 - y0), -.02)); k.add('glass', flip(g), 0, 0, 0, '#7f9498') }
       if (C.sub === 'a') { for (const e of [-1, 1]) { for (let i = 0; i < 5; i++) on(e * (1.13 - i * .012), 2.82 - i * .17, .012, (X, Y, z) => k.box('lamp', X, Y, z, .05, .13, .03, '#f6faff', { glow: 1.8, rz: e * .22 })); for (let i = 0; i < 2; i++) on(e * (1.08 - i * .04), 1.62 - i * .17, .012, (X, Y, z) => k.box('lamp', X, Y, z, .05, .15, .03, '#f6faff', { glow: 1.8, rz: -e * .3 })); light(e * 1.07, 1.98, .05); light(e * 1.07, 1.83, .05) }
-        plate(textMat(title, '#0b0d10', '#ffc21f', true, 512, 110), .5, 2.93, .84, .16); plate(logoDark(), .02, 1.4, .36, .36); plate(textMat('36', '#0b0d10', '#ffc21f', true, 160, 128), .46, 1.3, .27, .2); on(.55, 2.05, .03, (X, Y, z) => k.box('matte', X, Y, z, .025, .7, .025, '#111', { rz: .75 })) }
-      if (C.sub === 'b') { for (const e of [-1, 1]) on(e * .97, 2.86, .02, (X, Y, z) => { k.cyl('matte', X, Y, z, .1, .1, .07, '#0d0d0f', { rx: HP, seg: 20 }); k.ball('lamp', X, Y, z - .03, .07, '#ff2418', { glow: 1.5, s: [1, 1, .5] }) }); for (const x of [-.46, -.28, -.1, .16, .34, .52]) light(x, 1.35, .062); plate(textMat(title, '#1a1d20', '#f3f3ee', true, 512, 96), .02, 1.79, .92, .17, '#fff', .008); plate(textMat('41', '#1a1d20', '#f3f3ee', true, 160, 128), .9, 1.78, .24, .18, '#fff', .008); for (const x of [-.2, .3]) on(x, 2.0, .03, (X, Y, z) => k.box('matte', X, Y, z, .02, .6, .02, '#111', { rz: .35 })) }
-      if (C.sub === 'd') { for (const e of [-1, 1]) for (const [x, y] of [[1.06, 1.42], [1.03, 1.27], [1.0, 1.12]]) light(e * x, y, .042); plate(textMat(title, '#e6d6d0', '#8a2a26', true, 512, 120), 0, 2.86, .8, .17); plate(textMat('23', '#23262a', '#e9e4c4', true, 160, 128), -.86, 1.82, .24, .19, '#fff', .008); for (const x of [-.5, .35]) on(x, 2.0, .03, (X, Y, z) => k.box('matte', X, Y, z, .02, .6, .02, '#111', { rz: .4 })) }
-      if (C.sub === 'c') { for (const e of [-1, 1]) for (const y of [1.24, 1.05]) light(e * .97, y, .06); for (const e of [-1, 1]) on(e * .75, 2.96, .01, (X, Y, z) => k.ball('lamp', X, Y, z, .05, '#c23a10', { s: [1, 1, .5] })); plate(textMat(title, '#2a0806', '#ff3a28', true, 512, 110), 0, 1.84, .92, .2, '#fff', .008); on(-.2, 2.1, .03, (X, Y, z) => k.box('matte', X, Y, z, .025, .7, .025, '#111', { rz: -.6 })) }
+        plate(textMat(title, '#0b0d10', '#ffc21f', true, 512, 110), .5, 2.93, .84, .16); plate(logoDark(), .02, 1.4, .36, .36); plate(textMat('36', '#0b0d10', '#ffc21f', true, 160, 128), .46, 1.3, .27, .2); on(.55, 2.05, .03, (X, Y, z) => art.push(artgich([X + .24, Y - .26, z], [X - .24, Y + .26, z]))) }
+      if (C.sub === 'b') { for (const e of [-1, 1]) on(e * .97, 2.86, .02, (X, Y, z) => { k.cyl('matte', X, Y, z, .1, .1, .07, '#0d0d0f', { rx: HP, seg: 20 }); k.ball('lamp', X, Y, z - .03, .07, '#ff2418', { glow: 1.5, s: [1, 1, .5] }) }); for (const x of [-.46, -.28, -.1, .16, .34, .52]) light(x, 1.35, .062); plate(textMat(title, '#1a1d20', '#f3f3ee', true, 512, 96), .02, 1.79, .92, .17, '#fff', .008); plate(textMat('41', '#1a1d20', '#f3f3ee', true, 160, 128), .9, 1.78, .24, .18, '#fff', .008); for (const x of [-.2, .3]) on(x, 2.0, .03, (X, Y, z) => art.push(artgich([X + .1, Y - .28, z], [X - .1, Y + .28, z]))) }
+      if (C.sub === 'd') { for (const e of [-1, 1]) for (const [x, y] of [[1.06, 1.42], [1.03, 1.27], [1.0, 1.12]]) light(e * x, y, .042); plate(textMat(title, '#e6d6d0', '#8a2a26', true, 512, 120), 0, 2.86, .8, .17); plate(textMat('23', '#23262a', '#e9e4c4', true, 160, 128), -.86, 1.82, .24, .19, '#fff', .008); for (const x of [-.5, .35]) on(x, 2.0, .03, (X, Y, z) => art.push(artgich([X + .12, Y - .28, z], [X - .12, Y + .28, z]))) }
+      if (C.sub === 'c') { for (const e of [-1, 1]) for (const y of [1.24, 1.05]) light(e * .97, y, .06); for (const e of [-1, 1]) on(e * .75, 2.96, .01, (X, Y, z) => k.ball('lamp', X, Y, z, .05, '#c23a10', { s: [1, 1, .5] })); plate(textMat(title, '#2a0806', '#ff3a28', true, 512, 110), 0, 1.84, .92, .2, '#fff', .008); on(-.2, 2.1, .03, (X, Y, z) => art.push(artgich([X - .2, Y - .29, z], [X + .2, Y + .29, z]))) }
       for (const s of [-1, 1]) { // kabina yon oynasi, oyna-ko'zgu, burun hoshiyasi
         const X = s * (w2 + .008), z = -e; if (C.sub === 'a') { k.box('paint', X, (Tp + .95) / 2, z + .1, .014, Tp - .95, .24, C.edge); k.box('paint', X, B + .22, z + .1, .014, .44, .24, C.lo); k.box('paint', s * (w2 + .1), 2.3, z + .55, .16, .26, .2, '#eceef0') } else if (C.sub === 'd') { for (const y of [2.02, 2.1]) k.tube('metal', [[s * (w2 + .02), y, z + .22], [s * (w2 + .13), y, z + .02], [s * (w2 + .1), y, z - .3]], .013, '#cfd2d4', { n: 8, seg: 6 }); k.box('matte', s * (w2 + .1), 2.32, z - .3, .2, .5, .05, '#1a1b1e'); k.box('matte', s * (w2 + .02), 2.02, z + .22, .05, .22, .1, '#1a1b1e')
           const a0 = -e, pl = (p, c, o) => { const h = new T.Shape(); p.forEach((q, i) => h[i ? 'lineTo' : 'moveTo'](...q)); k.add('paint', new T.ShapeGeometry(h), s * (w2 + o), 0, 0, c, { ry: -HP }) }, cur = (t, y) => [a0 + t * .6, y - .5 * (1 - t) ** 1.9], band = (y0, y1, c, o) => { const p = []; for (let i = 0; i <= 14; i++) p.push(cur(i / 14, y1)); for (let i = 14; i >= 0; i--) p.push(cur(i / 14, y0)); pl(p, c, o) }
@@ -257,7 +261,7 @@ export function buildCar(type, title, mid = false, still = false) { // still: es
     }
     if (front && !mid) { // yo'nalish taxtasi, artgichlar, raqam
       put(0, 0, (X, y, z) => { const m = textMat(title); k.box('matte', 0, (wtop + Tp) / 2 + .04, z, 1.36, .25, .05, RUB); k.add(m, new T.PlaneGeometry(1.26, .2), 0, (wtop + Tp) / 2 + .04, z - .03, '#fff', { ry: Math.PI })
-        if (!C.sub) { for (const x of [-.55, .35]) { k.box('matte', x, wb + .3, z - .035, .018, .62, .02, '#111', { rz: .5 }); k.box('matte', x + .13, wb + .02, z - .04, .3, .03, .03, '#111') } k.add(textMat(type === 'bus' ? '01 246 TSH' : '2016', '#f1f1ee', '#111', false), new T.PlaneGeometry(.52, .115), 0, .66, z - .05, '#fff', { ry: Math.PI }) }
+        if (!C.sub) { for (const x of [-.55, .35]) { art.push(artgich([x + .15, wb + .03, z - .035], [x - .15, wb + .57, z - .035])); k.box('matte', x + .13, wb + .02, z - .04, .3, .03, .03, '#111') } k.add(textMat(type === 'bus' ? '01 246 TSH' : '2016', '#f1f1ee', '#111', false), new T.PlaneGeometry(.52, .115), 0, .66, z - .05, '#fff', { ry: Math.PI }) }
         if (type === 'bus') for (let i = 0; i < 5; i++) k.box('matte', 0, .86 + i * .055, z - .02, .95, .022, .04, '#2a2a2c'); if (type === 'tram') { k.cyl('metal', 0, 1.02, z, .15, .15, .05, '#c9c9c9', { rx: HP, seg: 22 }); k.ball('lamp', 0, 1.02, z - .012, .12, '#fff1d0', { s: [1, 1, .35], glow: 1.5 }); k.box('matte', 0, .5, z - .2, .16, .12, .5, '#222') } })
     } else if (!front) k.box('matte', 0, B + .1, end + dir * (bow + .05), .3, .2, .3, '#202022')
   }
@@ -301,9 +305,9 @@ export function buildCar(type, title, mid = false, still = false) { // still: es
     const dx = s > 0 ? w2 - .005 : -w2 + .04, dz = d + q * C.dw / 4; if (still || mid || s < 0) { k.join(D, dx, 0, dz); continue } // ochilmaydigan eshik kuzov bilan bitta chiziladi
     const g = D.make(); g.position.set(dx, 0, dz); g.userData = { z: g.position.z, q, s, w }; mov.push(g); doors.push(g)
   }
-  const out = k.make(); for (const g of mov) out.add(g)
+  const out = k.make(); for (const g of [...mov, ...art]) out.add(g)
   for (const z of C.axles || []) for (const s of [-1, 1]) { const g = wheel().make(); g.position.set(s * 1.06, .5, z); if (s < 0) g.rotation.y = Math.PI; const h = new T.Group(); h.add(g); out.add(h); wheels.push(g) }
-  out.userData = { doors, wheels, C }; return out
+  out.userData = { doors, wheels, C, art }; return out
 }
 let WH; function wheel(R = .5) { if (WH) return WH; const k = WH = new Build(); k.add('matte', new T.LatheGeometry([[.29, -.14], [.44, -.15], [.49, -.12], [.5, -.05], [.5, .05], [.49, .12], [.44, .15], [.29, .14]].map(p => new T.Vector2(...p)), 32), 0, 0, 0, '#19191b', { rz: HP }); k.cyl('metal', .06, 0, 0, .3, .3, .04, '#a9a9a6', { rz: HP, seg: 28 }); k.cyl('matte', .1, 0, 0, .13, .15, .14, '#6f6f6d', { rz: -HP, seg: 18 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.cyl('matte', .085, Math.cos(a) * .22, Math.sin(a) * .22, .035, .035, .03, '#2d2d2f', { rz: HP, seg: 8 }) } return k }
 
@@ -326,7 +330,7 @@ const YOL = () => texts.yol ||= (() => { // relslar orasidagi shag'al va o't (my
   const [c, g] = canvas(1024), r = rng(77); g.fillStyle = '#857b6b'; g.fillRect(0, 0, 1024, 1024)
   for (let i = 0; i < 26000; i++) { const s = 1.5 + r() * 4.5; g.fillStyle = `hsl(${28 + r() * 16} ${6 + r() * 12}% ${32 + r() * 36}%)`; g.fillRect(r() * 1024, r() * 1024, s, s * .8) }
   for (let i = 0; i < 46; i++) { const x = r() * 1024, y = r() * 1024, R = 30 + r() * 95; for (let j = 0; j < R * 5; j++) { const a = r() * TAU, d = R * Math.sqrt(r()), X = (x + Math.cos(a) * d + 1024) % 1024, Y = (y + Math.sin(a) * d * 1.6 + 1024) % 1024; g.strokeStyle = `hsl(${74 + r() * 24} ${36 + r() * 18}% ${26 + r() * 22}%)`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + (r() - .5) * 9, Y - 5 - r() * 9); g.stroke() } }
-  const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return patch(new T.MeshStandardMaterial({ map: t, roughness: 1, vertexColors: true }))
+  const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; return ivitish(patch(new T.MeshStandardMaterial({ map: t, roughness: 1, vertexColors: true })), .2)
 })()
 let KUZ = 0, BARG = 'leaf' // kuzda daraxtlarning bir qismi sarg'ayadi
 export const kuzda = (on, f) => { KUZ = on ? 1 : 0; try { return f() } finally { KUZ = 0; BARG = 'leaf' } }
@@ -558,12 +562,12 @@ export function buildViaduct(stop, name = '', style = 'arch') { // arch: shisha 
   return k
 }
 export function makeSky() {
-  const u = { top: { value: new T.Color() }, hor: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(.4, .5, -1).normalize() }, cl: { value: .55 }, gr: { value: new T.Color('#77736b') } }
-  const m = new T.Mesh(new T.SphereGeometry(900, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform vec3 top,hor,sunC,sunD,gr;uniform float cl;
+  const u = { top: { value: new T.Color() }, hor: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(.4, .5, -1).normalize() }, cl: { value: .55 }, yor: { value: 1 }, gr: { value: new T.Color('#77736b') } }
+  const m = new T.Mesh(new T.SphereGeometry(900, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform vec3 top,hor,sunC,sunD,gr;uniform float cl,yor;
 float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 q){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(q);q=q*2.03+7.1;a*=.5;}return s;}
 void main(){vec3 d=normalize(p);float e=max(d.y,0.);vec3 c=mix(hor,top,1.-exp(-e*3.4));float s=max(dot(d,sunD),0.);c+=sunC*(pow(s,900.)*18.+pow(s,24.)*.28+pow(s,5.)*.14);
-if(d.y>.01){vec2 q=d.xz/(d.y+.12)*1.25;float k=fb(q),k2=fb(q+sunD.xz*.16);float a=smoothstep(1.-cl,1.-cl+.28,k)*smoothstep(.01,.16,d.y);vec3 w=mix(hor*.72,vec3(1.)*.55+sunC*.55,clamp(.55+(k-k2)*3.2,0.,1.));c=mix(c,w,a*.88);}
+if(d.y>.01){vec2 q=d.xz/(d.y+.12)*1.25;float k=fb(q),k2=fb(q+sunD.xz*.16);float a=smoothstep(1.-cl,1.-cl+.28,k)*smoothstep(.01,.16,d.y);vec3 w=mix(hor*.72,(vec3(1.)*.55+sunC*.55)*yor,clamp(.55+(k-k2)*3.2,0.,1.));c=mix(c,w,a*.88);}
 if(d.y<0.)c=mix(hor,gr,smoothstep(0.,-.08,d.y));gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

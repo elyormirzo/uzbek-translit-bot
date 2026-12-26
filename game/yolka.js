@@ -35,8 +35,8 @@ export function gazeta(k, s, x, z) { // gazeta do'koni
   k.add(yozuv('GAZETA', '#2f6f9f', '#ffffff'), new T.PlaneGeometry(1.7, .3), x - s * .91, 2.42, z, '#fff', { ry: -s * HP })
 }
 export function yolka(k, r, s, curb, kind, i, { yo, kuz }) {
-  const X = curb + 7.5, ox = yo ? 22 : 35, mah = kind === 'mahalla', n = (i * 2 + (s > 0 ? 1 : 0) + kind.length) % 5; ariq(k, s, curb + 5.55, yo ? [[0, 27], [39.4, LEN]] : [[0, LEN]])
-  const z = 11 + r() * 3; if (mah) n % 2 ? sori(k, s, s * X, -z, r) : n === 2 ? poliz(k, s, s * X, -z, r, kuz) : skameyka(k, s, s * (X + .6), -z)
+  const X = curb + 7.2, ox = yo ? 22 : 35, mah = kind === 'mahalla', n = (i * 2 + (s > 0 ? 1 : 0) + kind.length) % 5; ariq(k, s, curb + 5.55, yo ? [[0, 27], [39.4, LEN]] : [[0, LEN]])
+  const z = 11 + r() * 3; if (mah) n % 2 ? sori(k, s, s * X, -z, r) : n === 2 ? poliz(k, s, s * X, -z, r, kuz) : skameyka(k, s, s * (X + .3), -z)
   else [poliz, gazeta, sori, kvas, skameyka][n](k, s, s * X, -z, r, kuz)
   if (ox > 26 || z < 13) skameyka(k, s, s * (X - .7), -(yo ? 20 : 26 + r() * 5))
 }

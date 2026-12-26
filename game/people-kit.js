@@ -5,10 +5,11 @@ const PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15], kit = []
 let blobG, blobM; const blob = patch => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(.45, 'rgba(0,0,0,.26)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }); if (patch) patch(m); return m }
 // Birinchi 12 kishi o'yin bilan, qolganlari (12-19) keyinroq yuklanadi
 const PEOPLE = [], queue = [], open = (m, o) => { m.PEOPLE.forEach((d, i) => { PEOPLE[o + i] = d }); for (const [i, f] of queue.splice(0)) PEOPLE[i] ? f() : queue.push([i, f]); return true }
-export const COUNT = 20
+export const COUNT = 28
 export const has = i => !!PEOPLE[i]
 export const ready = import('./people.js').then(m => open(m, 0))
 export const rest = ready.then(() => import('./people2.js')).then(m => open(m, 12)).catch(() => false)
+export const yosh = rest.then(() => import('./people3.js')).then(m => open(m, 20)).catch(() => false) // 20-23 talaba qizlar, 24-27 bolalar
 export function loadPerson(i, patch) {
   if (kit[i]) return kit[i]; const d = PEOPLE[i], q = bin(d.p, Int16Array), pos = new Float32Array(q.length); for (let k = 0; k < q.length; k++) pos[k] = q[k] / 32767 * 2.2
   const at = { position: new T.BufferAttribute(pos, 3), normal: new T.BufferAttribute(bin(d.o, Int8Array), 3, true), uv: new T.BufferAttribute(bin(d.u, Uint16Array), 2, true), skinIndex: new T.BufferAttribute(bin(d.b, Uint8Array), 4), skinWeight: new T.BufferAttribute(bin(d.w, Uint8Array), 4, true) }
@@ -18,7 +19,7 @@ export function loadPerson(i, patch) {
   return kit[i] = { geo, mat, j: d.j }
 }
 // Turish holatlari: 0 erkin, 1 bir oyoqqa suyanib, 2 qo'l orqada, 3 qo'l qovushtirib, 4 sumka bog'ichini ushlab
-const STAND = [[0, 3], [0, 1], [0, 1], [2], [1, 4], [0, 1], [1, 2], [1], [1, 2], [0, 1], [3, 4], [1, 2], [0, 4], [0, 4], [1, 3], [2], [2], [3, 4], [1, 2], [0, 3]]
+const STAND = [[0, 3], [0, 1], [0, 1], [2], [1, 4], [0, 1], [1, 2], [1], [1, 2], [0, 1], [3, 4], [1, 2], [0, 4], [0, 4], [1, 3], [2], [2], [3, 4], [1, 2], [0, 3], [4, 1], [4, 1], [0, 1], [0, 1], [0, 2], [0, 1], [4, 0], [4, 0]]
 export class Person {
   constructor(i, patch) { this.g = new T.Group(); this.i = i; this.ph = Math.random() * 6.28; this.b = null; this.far = false; this.st = STAND[i][Math.random() * STAND[i].length | 0]; this.g.scale.setScalar(.97 + Math.random() * .06); const go = () => this.build(patch); PEOPLE[i] ? go() : queue.push([i, go]) }
   build(patch) {
@@ -27,6 +28,8 @@ export class Person {
     const q = new T.Mesh(blobG ||= new T.PlaneGeometry(1, .8).rotateX(-Math.PI / 2), blobM ||= blob(patch)); q.position.y = .012; q.renderOrder = 1; this.g.add(q)
     this.m = k.geo.map((g, n) => { const m = new T.SkinnedMesh(g, k.mat); m.bind(sk, new T.Matrix4()); m.frustumCulled = false; m.castShadow = !n; m.visible = !n === !this.far; this.g.add(m); return m }); this.b = B; this.sk = sk
   }
+  // qo'lga soyabon berish yoki olib qo'yish
+  soya(m) { if (this.s) this.g.remove(this.s); this.s = m || null; if (m) this.g.add(m) }
   lod(far) { this.far = far; if (!this.b) return; this.m[0].visible = !far; this.m[1].visible = far }
   // walk 0..1, step - qadam fazasi (radian), phone 0..1, look - boshni burish
   pose(t, walk = 0, step = 0, phone = 0, look = 0, hold = 0) {
@@ -40,6 +43,7 @@ export class Person {
       if (e === 3 && !phone) { A(5, -.2, 0, .06); A(6, -1.12, -.95); A(8, -.24, 0, -.06); A(9, -1.2, .95) }
       if (e === 4 && f > .5) { A(8, .22, 0, -.1); A(9, -2.42, .12) }
     }
+    if (this.s) { r(8, -.42, 0, -.1); r(9, -1.62, .3); r(10, .1); this.g.updateMatrixWorld(true); this.g.worldToLocal(this.s.position.setFromMatrixPosition(b[10].matrixWorld)); this.s.position.y -= .05; this.s.position.z += .04; this.s.rotation.set(-.08 - walk * .06, 0, .1) }
     if (hold) { r(8, -2.35 + br * .015, 0, .12); r(9, -.62, 0, 0); r(10, .2) }
   }
 }

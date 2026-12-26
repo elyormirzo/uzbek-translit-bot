@@ -278,6 +278,15 @@ C=[
  dict(id=17,g='female',t=SH(.7),age=.25,asia=.4,w=.25,h=1.61,skin=yf+mf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#8d4a55','flat')])],dress=1,skirt=('atlas','#5a2a86','bin'),hair=('long01','#2c201a'),shoe=['shoes03'],brow='eyebrow007',prop=['hbag']),
  dict(id=18,g='male',age=.0,asia=.45,w=-.15,h=1.78,t=SH(0.90),skin=ym,wear=[('male_casualsuit06',[('#3b3f46','flat'),None])],hair=('short04','#241c17'),shoe=['shoes06'],brow='eyebrow009',st=.12,prop=['phone']),
  dict(id=19,g='female',t=SH(.7),age=.35,asia=.5,w=.5,h=1.59,skin=mf+yf[:1],tone=(.98,.93,.88),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#0f7a4a','xon'),hair=('ponytail01','#2f241e'),cap=2,shoe=['shoes03'],brow='eyebrow005',browc='#3a2c24',prop=['kokil','hbag'],bagc='#4a2f26'),
+ # 20-27: talaba qizlar va bolalar (yo'lkada yuradi)
+ dict(id=20,g='female',t=SH(.7),age=.0,asia=.5,w=-.1,h=1.65,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#f3f1eb','flat')])],skirt=('plain','#20263a'),hair=('long01','#2a1d17'),shoe=['shoes03'],brow='eyebrow006',prop=['bag'],bagc='#c7a27c'),
+ dict(id=21,g='female',t=SH(.7),age=.0,asia=.55,w=-.1,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('male_casualsuit02',['#4a5a74',('#c98a3c','flat')])],hair=('ponytail01','#241a15'),shoe=['shoes05'],brow='eyebrow007',prop=['kokil','bag'],bagc='#3a3f4a'),
+ dict(id=22,g='female',t=SH(.7),age=.0,asia=.45,w=0,h=1.63,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('adras','#b23a5a','qizil'),hair=('long01','#2e211a'),shoe=['shoes03'],brow='eyebrow006',prop=['bag'],bagc='#22252c'),
+ dict(id=23,g='female',t=SH(.7),age=.0,asia=.4,w=-.05,h=1.67,skin=yf,tone=(.98,.93,.89),wear=[('male_casualsuit03',[('#a9c3de','soft'),('#2b2d35','soft')])],hair=('long01','#4a3325'),shoe=['shoes06'],brow='eyebrow006',browc='#3a2c24',prop=['hbag'],bagc='#8a5a3c'),
+ dict(id=24,g='female',kid=1,age=.0,asia=.5,w=-.05,h=1.2,skin=yf,wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#d0416a','xon'),hair=('ponytail01','#2a1e18'),cap=2,shoe=['shoes03'],brow='eyebrow006',prop=['kokil']),
+ dict(id=25,g='male',kid=1,age=.0,asia=.5,w=-.1,h=1.28,skin=ym[:1],wear=[('male_casualsuit04',[('#c8433a','flat'),'#41536e'])],hair=('short01',B1),shoe=['shoes05'],brow='eyebrow006'),
+ dict(id=26,g='female',kid=1,age=.0,asia=.45,w=-.1,h=1.3,skin=yf,wear=[('male_casualsuit02',['#46597a',('#e2b84a','flat')])],hair=('ponytail01','#33241c'),shoe=['shoes05'],brow='eyebrow006',prop=['kokil','bag'],bagc='#7a4fa0'),
+ dict(id=27,g='male',kid=1,age=.0,asia=.55,w=.0,h=1.15,skin=ym[:1],wear=[('male_casualsuit02',['#39465c',('#3f8a6a','flat')])],hair=('short04','#1f1815'),shoe=['shoes06'],brow='eyebrow006',prop=['bag'],bagc='#d2642c'),
 ]
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
@@ -285,8 +294,7 @@ if __name__=='__main__':
     with ProcessPoolExecutor(4) as ex: r=list(ex.map(make,[dict(C[i],seed=i) for i in ids]))
     old={}
     for i,x in zip(ids,r): json.dump(x,open(f'c{i}.json','w'))
-    for i in range(len(C)):
-        if not os.path.exists(f"c{i}.json"): print("yetishmaydi",i)
-    L=[json.load(open(f'c{i}.json')) for i in range(len(C))]
     g=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/')
-    for f,l in(('people.js',L[:12]),('people2.js',L[12:])): x="// Odamlar: MakeHuman (makehumancommunity.org, CC0) aktivlaridan yig'ilgan. Suyaklar: "+' '.join(RB)+"\nexport const PEOPLE = "+json.dumps(l,separators=(',',':'))+"\n"; open(g+f,'w').write(x); print(f,len(x)//1024,'KB')
+    for f,a,b in(('people.js',0,12),('people2.js',12,20),('people3.js',20,28)): # faqat o'zgargan fayl yoziladi
+        if not any(a<=i<b for i in ids): continue
+        l=[json.load(open(f'c{i}.json')) for i in range(a,b)]; x="// Odamlar: MakeHuman (makehumancommunity.org, CC0) aktivlaridan yig'ilgan. Suyaklar: "+' '.join(RB)+"\nexport const PEOPLE = "+json.dumps(l,separators=(',',':'))+"\n"; open(g+f,'w').write(x); print(f,len(x)//1024,'KB')
