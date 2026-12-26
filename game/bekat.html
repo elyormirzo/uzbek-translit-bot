@@ -18,10 +18,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #menu{justify-content:space-between;gap:20px;background:linear-gradient(#2b1a2466,#2b1a2400 34%)}
 h1{font:400 clamp(44px,12.5vw,92px)/.95 var(--cap);color:var(--paper);margin:0;text-shadow:0 3px 0 #2b1a2499}
 #menu p{color:var(--paper);margin:8px 0 0;max-width:30em;text-shadow:0 1px 5px #2b1a24}
-#tickets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:1160px;width:100%}
+#tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:940px;width:100%}
 .ticket{display:grid;gap:3px;text-align:start;padding:14px 16px 14px 26px;color:#fff;border-radius:4px;position:relative;box-shadow:0 5px 14px #2b1a2455;-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0 0/100% 19px;mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) 0 0/100% 19px}
 .ticket strong{font:400 25px/1.05 var(--cap)}.ticket span{font:400 15px/1.3 'PT Sans',sans-serif}.ticket em{font:700 15px 'PT Sans',sans-serif}
-.tram{background:var(--red)}.bus{background:var(--yel);color:var(--ink)}.metro{background:var(--blue)}.halqa{background:#1b7f86}
+.tram{background:var(--red)}.bus{background:var(--yel);color:var(--ink)}.yollar{background:#1b5f8f}.metro{background:#28598c}.qizil{background:#b3261f}.yashil{background:#2f7a38}.sergeli{background:#8f2f3f}.halqa{background:#f0ab1f;color:var(--ink)}#lines{background:#1a1420b8;gap:14px}#lines h2{font:400 34px/1.1 var(--cap);color:#fbeacb;margin:0 0 10px}#lines svg{width:min(100%,430px);max-height:36vh;display:block}#lines svg path{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}#lines svg circle{fill:#fff;stroke:#1a1420;stroke-width:3}#lineList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;max-width:760px}#back{justify-self:start;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#fbeacb;color:var(--ink);font:400 16px var(--cap);cursor:pointer}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between}
 #hud button{pointer-events:auto}
 .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
@@ -37,14 +37,16 @@ h1{font:400 clamp(44px,12.5vw,92px)/.95 var(--cap);color:var(--paper);margin:0;t
 .card{margin:auto;background:var(--paper);border-radius:10px;padding:24px;width:min(100%,430px);display:grid;gap:14px}.card h2{font:400 32px/1.05 var(--cap);margin:0}.card p{margin:0}#pause,#end{background:#2b1a2488}
 dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:7px 12px}dt{border-bottom:1px solid #2b1a2433}dd{margin:0;font:400 18px var(--cap);text-align:end}
 .card .main{background:var(--red);color:#fff}.row{display:flex;gap:10px}.row button{flex:1}.card button:not(.main){background:#ecd2a0}
-@media(max-width:1000px){#tickets{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){#tickets{grid-template-columns:minmax(0,1fr);gap:9px}.ticket{padding-block:10px;grid-template-columns:1fr auto;align-items:baseline}.ticket span{grid-column:1/-1;grid-row:2}.ticket strong{font-size:22px}}
-@media(max-height:480px){.pedal{height:74px}#tickets{grid-template-columns:repeat(4,minmax(0,1fr))}.mid{grid-template-columns:1fr 1fr;width:210px}h1{font-size:40px}}
+@media(max-width:680px){#tickets,#lineList{grid-template-columns:minmax(0,1fr);gap:9px}.ticket{padding-block:10px;grid-template-columns:1fr auto;align-items:baseline}.ticket span{grid-column:1/-1;grid-row:2}.ticket strong{font-size:22px}}
+@media(max-height:480px){.pedal{height:74px}#tickets{grid-template-columns:repeat(3,minmax(0,1fr))}.mid{grid-template-columns:1fr 1fr;width:210px}h1{font-size:40px}}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="O‘yin maydoni"></canvas>
 <div id="load">Birinchi reysga chiqyapmiz…</div>
 <section class="screen" id="menu" hidden><div><h1>Oxirgi<br>bekat</h1><p>Shoshilmang. Ohista haydang, bekatda to‘xtang, odamlarni tinglang.</p></div><div id="tickets"></div></section>
+<section class="screen" id="lines" hidden><div><h2>Metro yo‘llari</h2>
+<svg viewBox="0 0 430 300" aria-hidden="true"><path stroke="#f0ab1f" d="M335 168l38 22-6 42-60 20-90 12-54 26"/><path stroke="#d8352c" d="M88 292l-14-34 24-42 74-62q14-24 50-14t48 0l66-34"/><path stroke="#4a9a52" d="M262 10v96q0 20 14 32t-28 40"/><path stroke="#4f8fd0" d="M40 74l84 26q36 12 46 54 8 28 36 28l42-4 42-14 45 4"/><g><circle cx="88" cy="292" r="6"/><circle cx="74" cy="258" r="6"/><circle cx="40" cy="74" r="6"/><circle cx="98" cy="92" r="6"/><circle cx="136" cy="105" r="6"/><circle cx="171" cy="156" r="8"/><circle cx="184" cy="175" r="6"/><circle cx="212" cy="182" r="6"/><circle cx="248" cy="178" r="8"/><circle cx="335" cy="168" r="8"/><circle cx="216" cy="139" r="6"/><circle cx="272" cy="139" r="8"/><circle cx="336" cy="106" r="6"/><circle cx="262" cy="100" r="6"/><circle cx="262" cy="74" r="6"/><circle cx="262" cy="46" r="6"/><circle cx="373" cy="190" r="6"/><circle cx="370" cy="211" r="6"/><circle cx="367" cy="232" r="6"/><circle cx="307" cy="252" r="6"/></g></svg></div><div id="lineList"></div><button id="back" type="button">Orqaga</button></section>
 <div id="hud" hidden>
   <div class="top"><div class="board"><b id="next"></b><span id="info"></span><div class="mood" role="img" aria-label="Yo‘lovchilar kayfiyati"><i id="mood"></i></div></div><div class="side"><button id="pauseB" type="button">Pauza</button><button id="camB" type="button">Kabina</button></div></div>
   <div class="foot"><div id="say" hidden><b id="who"></b><span id="line"></span></div><div id="note" role="status"></div>

@@ -7,6 +7,8 @@ Eski tramvay, sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi s
 - `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
 - `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
 
+Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
+
 Boshqaruv: ekrandagi pedallar yoki ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera, P pauza.
 
 ## Qoch, Jasur! (`index.html`)

@@ -1,6 +1,6 @@
 // Oxirgi bekat: tramvay, avtobus va metro haydovchisi haqidagi sokin o'yin.
 import * as T from './vendor/three.module.min.js'
-import { LEN, ROADX, CARS, bend, makeMaterials, buildCar, buildSedan, buildPerson, buildStreet, buildStation, buildTunnel, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildSheep, buildMark } from './real.js'
+import { LEN, ROADX, CARS, bend, makeMaterials, buildCar, buildSedan, buildPerson, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildSheep, buildMark } from './real.js'
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
 const VIEW = 240, SEATS = 8, HP = Math.PI / 2, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -8,6 +8,8 @@ const WHO = ['Buvi', 'Talaba', 'Novvoy', 'Otaxon']
 let X = ROADX, HALF = 7, FL = .92, SIDE = .15, C = CARS.tram
 
 // ---------------------------------------------------------------- Yo'nalishlar. Gap: [kim, matn, 'bell' = signal so'raydi]
+const UND = { sub: 'Yer osti', max: 19, bell: 'Signal', metro: true, env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#ffe3bd', dir: [.2, 1, .25], si: .9, amb: 1.25, fog: '#1d1712', cl: 0, ex: 1.05 }, chunk: () => 'metro' }
+const TALK = [[1, 'Yozda bu yer eng salqin joy. Bir bekat ortiq yuraman.'], [0, 'Bitta jetonim bor, hali ham saqlayman. Omad keltiradi.'], [3, 'Birinchi marta tushganimda saroymi deb o‘ylaganman.'], [2, 'Vagon eshigidagi yozuvni hamma yoddan biladi.'], [1, 'Tunnelda bir signal bering, aks sadosini eshitamiz!', 1], [3, 'Uchrashuv doim o‘rtadagi ustun yonida bo‘lardi.'], [2, 'Ikki bekat uxlab olaman, uyg‘otib yuboring.']]
 const ROUTES = {
   tram: {
     name: 'Eski tramvay', sub: 'Oqshom. Chorsudan O‘rdagacha', max: 14, stops: ['Chorsu', 'Eski Jo‘va', 'Xadra', 'O‘rda'], bell: 'Qo‘ng‘iroq',
@@ -21,17 +23,23 @@ const ROUTES = {
     lines: [[1, 'Darsdan chiqib, oxirgi avtobusga ulgurdim. Rahmat, kutib turganingizga.'], [0, 'Yoshlar hali ham joy berishadi. Shunga xursandman.'], [2, 'Derazaga boshimni qo‘ysam, uyga yetganimni bilmayman.'], [3, 'Oldinga o‘ting, yo‘lakda turmang, deb baqiradigan chiptachi bor edi.'], [1, 'Terlagan derazaga ism yozib ketardik.'], [0, 'Bolam, sekinroq. Shoshadigan joyimiz yo‘q.'], [3, 'Anavi mashinaga signal bering, uxlab qoldi shekilli!', 1], [2, 'Novvoyxonaga ketyapman. Kechqurun issiq non bo‘ladi.']],
     end: 'Oxirgi yo‘lovchi tushdi. Motor o‘chdi, chinorlar shitirlab turibdi.'
   },
-  metro: {
-    name: 'Yer osti metrosi', sub: 'Eng go‘zal bekatlar bo‘ylab maxsus reys', max: 19, stops: ['Paxtakor', 'Mustaqillik maydoni', 'Alisher Navoiy', 'Kosmonavtlar', 'Bodomzor'], bell: 'Signal', metro: true,
-    env: { top: '#0b0a0a', hor: '#0b0a0a', sun: '#ffe3bd', dir: [.2, 1, .25], si: .9, amb: 1.25, fog: '#1d1712', cl: 0, ex: 1.05 }, chunk: () => 'metro',
-    lines: [[1, 'Yozda bu yer eng salqin joy. Bir bekat ortiq yuraman.'], [0, 'Bitta jetonim bor, hali ham saqlayman. Omad keltiradi.'], [3, 'Birinchi marta tushganimda saroymi deb o‘ylaganman.'], [2, 'Vagon eshigidagi yozuvni hamma yoddan biladi.'], [1, 'Tunnelda bir signal bering, aks sadosini eshitamiz!', 1], [0, 'Navoiyning gumbazlariga har safar boshimni ko‘tarib qarayman.'], [3, 'Uchrashuv doim o‘rtadagi ustun yonida bo‘lardi.'], [2, 'Ikki bekat uxlab olaman, uyg‘otib yuboring.']],
-    end: 'Poyezd bo‘shadi, oltin lolalar yonib turibdi. Ertaga yana shu yerda.'
-  },
+  metro: { ...UND, name: 'O‘zbekiston yo‘li', stops: ['Chorsu', 'G‘afur G‘ulom', 'Alisher Navoiy', 'O‘zbekiston', 'Kosmonavtlar'],
+    lines: [...TALK, [1, 'Chorsudan ko‘kat oldim, vagon rayhon hidiga to‘ldi.'], [0, 'Navoiyning gumbazlariga har safar boshimni ko‘tarib qarayman.'], [3, 'Kosmonavtlarda har safar yulduzlarni sanayman.']], end: 'Poyezd bo‘shadi, ko‘k devorlar jim. Ertaga yana shu yerda.' },
+  qizil: { ...UND, name: 'Chilonzor yo‘li', stops: ['Paxtakor', 'Mustaqillik maydoni', 'Amir Temur xiyoboni', 'Hamid Olimjon'],
+    lines: [...TALK, [2, 'Mustaqillikdagi qandillarga qarab bekatimni o‘tkazib yuborganman.'], [1, 'Xiyobonda chinorlar soyasida nabiram bilan uchrashamiz.']], end: 'Hamid Olimjon. Yashil ravoqlar ostida odimlar tindi.' },
+  yashil: { ...UND, name: 'Yunusobod yo‘li', stops: ['Yunus Rajabiy', 'Abdulla Qodiriy', 'Minor', 'Bodomzor'],
+    lines: [...TALK, [0, 'Oloy bozoriga Abdulla Qodiriyda tushiladi, adashmang.'], [3, 'Bodomzorda tushsangiz, Teleminora shundoq yoningizda.']], end: 'Poyezd bo‘shadi, oltin lolalar yonib turibdi. Ertaga yana shu yerda.' },
   halqa: {
-    name: 'Yer usti metrosi', sub: 'Halqa yo‘li. Shahar oyoq ostida', max: 19, stops: ['Do‘stlik 2', 'Yashnobod', 'Tuzel', 'Olmos', 'Rohat'], bell: 'Signal', metro: true, up: true,
+    name: 'Halqa yo‘li', sub: 'Yer usti', max: 19, stops: ['Texnopark', 'Yashnobod', 'Tuzel', 'Olmos', 'Rohat'], bell: 'Signal', metro: true, up: true,
     env: { top: '#2f6fb8', hor: '#cfdde6', sun: '#fff0d6', dir: [.62, .6, .35], si: 3.7, amb: 1.4, fog: '#c3d2dc', cl: .55, ex: 1 }, chunk: i => i % 7 > 4 ? 'mahalla' : 'avenue',
     lines: [[1, 'Uyimning tomi shu yerdan ko‘rinadi. Antennani to‘g‘rilash kerak ekan.'], [0, 'Pastda tirbandlik, biz esa uchib ketyapmiz.'], [3, 'Metro doim yer ostida bo‘ladi deb yurardim.'], [2, 'Deraza yonidagi joy eng yaxshisi. Chimyon ham ko‘rinadi.'], [1, 'Bir signal bering, pastdagi bolalar qo‘l silkitadi!', 1], [0, 'Kuzda daraxtlarni tepadan ko‘rish boshqacha.'], [3, 'Bozordan qaytyapman, ikki sumka bilan ham bemalol.'], [2, 'Quyosh vagon ichida biz bilan birga yuradi.']],
     end: 'Oxirgi bekat. Shisha tom ostida quyosh hali ham iliq.'
+  },
+  sergeli: {
+    name: 'Sergeli yo‘li', sub: 'Yer usti', max: 19, stops: ['Choshtepa', 'O‘zgarish', 'Sergeli', 'Yangihayot', 'Chinor'], bell: 'Signal', metro: true, up: true,
+    env: { top: '#47699a', hor: '#f1c79a', sun: '#ffc68c', dir: [.7, .36, -.55], si: 4, amb: 1.45, fog: '#dcbc9c', cl: .5, ex: 1.08 }, chunk: i => i % 5 > 2 ? 'mahalla' : 'avenue',
+    lines: [[1, 'Ilgari Sergelidan shaharga ikki avtobusda borardik.'], [0, 'Oqshom payti tepadan qarasangiz, chiroqlar daryoga o‘xshaydi.'], [3, 'Uyga yetib qoldik, choy damlangan bo‘lsa kerak.'], [2, 'Men har kuni birinchi vagonga chiqaman.'], [1, 'Bir signal bering, nevaram balkonda kutib turibdi!', 1], [0, 'Tuproq yo‘l esimda. Endi poyezd ustidan uchyapti.'], [3, 'Chinorgacha uxlab olsam bo‘ladi, oxirgi bekat.'], [2, 'Quyosh botayotganda bu yo‘l eng chiroyli.']],
+    end: 'Chinor. Quyosh botdi, bekat chiroqlari yondi.'
   }
 }
 let save = { best: {}, mute: false }; try { save = { ...save, ...JSON.parse(localStorage.getItem('oxirgi-bekat') || '{}') } } catch { }
@@ -77,8 +85,8 @@ let geos = {}, far, car, train = [], doors = [], S = null, state = 'load', route
 const put = m => { scene.add(m); return m }
 function chunk(i) {
   const R = ROUTES[route], here = S.stops.some(s => Math.floor(s.d / LEN) === i), st = S.stops.findIndex(s => Math.abs(Math.floor(s.d / LEN) - i) <= 1)
-  if (R.up) { const g = new T.Group(), z = R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + st] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name)).make()); return put(g) }
-  if (R.metro) return put((geos[st < 0 ? 't' : 'm' + st % 5] ||= st < 0 ? buildTunnel() : buildStation(st % 5, S.stops[st].name)).make(false))
+  if (R.up) { const g = new T.Group(), z = R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + 'up', low = (geos[q] ||= buildStreet(z, v, false, false)).make(); low.position.y = -UP; g.add(low, (geos[st < 0 ? 'via' : 'up' + S.stops[st].name] ||= buildViaduct(st >= 0, st < 0 ? '' : S.stops[st].name, st % 2 === 1)).make()); return put(g) }
+  if (R.metro) return put((geos[st < 0 ? 't' : 'm' + S.stops[st].name] ||= st < 0 ? buildTunnel() : buildStation(HALLS[S.stops[st].name], S.stops[st].name)).make(false))
   const z = here && R.chunk(i) === 'chorsu' ? 'chorsu' : R.chunk(i), v = ((i % 5) + 5) % 5, q = z + v + here + route, g = put((geos[q] ||= buildStreet(z, v, here, route === 'tram')).make())
   if (route === 'bus') for (const [, s, d] of parkedAt(z + v)) { const c = buildSedan(['#ecebe7', '#ecebe7', '#8f979c', '#2b3036'][(i + d | 0) & 3]); c.position.set(s * 8.4, .15, -d); c.rotation.y = s > 0 ? 0 : Math.PI; g.add(c) }
   return g
@@ -158,7 +166,7 @@ function finish() {
 }
 
 // ---------------------------------------------------------------- Chizish
-const farStock = []; const buildFarTrain = i => { const g = (farStock[i] ||= buildCar('metro', 'CHORSU', i > 0)).clone(); return g }
+const farStock = []; const buildFarTrain = i => { const g = (farStock[route + i] ||= buildCar('metro', ROUTES[route].stops[0].toUpperCase(), i > 0)).clone(); return g }
 const cp = new T.Vector3(12, 2.4, -13), cl = new T.Vector3(2, 1.8, 0), v1 = new T.Vector3(), v2 = new T.Vector3()
 function draw(dt) {
   now += dt; const R = ROUTES[route], wide = cam.aspect > 1; for (const m of car.children) if (m.renderOrder === 3) m.visible = !(cab && state !== 'menu' && S.phase === 'drive') // kabinada oyna xiralashtirmasin
@@ -181,7 +189,7 @@ function draw(dt) {
   if (state === 'menu') { v1.set(wide ? 10.6 : 10.4, 1.75, wide ? -14.5 : -18); v2.set(wide ? 7.4 : 5.4, wide ? 2 : .9, -2); kf = 9 }
   else if (cab && !stopView) { v1.set(X - .3, FL + 1.32 + shakeY * .6, -HALF + .98); v2.set(X - .25 + S.sway * 10, FL + 1.12, -HALF - 22); kf = 40 }
   else if (stopView) { v1.set(X + C.W / 2 + (R.metro ? 2.1 : 3.4), SIDE + 1.95, C.doors[1] + (wide ? 8 : 9.5)); v2.set(X + 1.1, SIDE + (wide ? 1.35 : .85), C.doors[1] - 2); kf = 2.2 }
-  else if (R.metro) { v1.set(-1.9, 2.6, -HALF + 9); v2.set(X - .9, 1.7, -HALF - 8) }
+  else if (R.metro) { v1.set(0, 3.1, -HALF + 7); v2.set(X - 1.3, 1.9, -HALF - 9) }
   else { v1.set(X - 2.9, 4.5, HALF + (wide ? 6.8 : 9.5)); v2.set(X - .3, wide ? 1.5 : 1, -9) }
   const kk = 1 - Math.exp(-kf * dt); cp.lerp(v1, kk); cl.lerp(v2, kk); cam.position.copy(cp); cam.lookAt(cl); sky.position.copy(cam.position); renderer.render(scene, cam)
 }
@@ -191,7 +199,10 @@ function hud() {
 }
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run' }
 function menu() { state = 'menu'; snd.stop(); newRun('tram'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
-  $('tickets').replaceChildren(...Object.entries(ROUTES).map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.sub; e.textContent = save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`; b.append(n, s, e); b.onclick = () => begin(id); return b })) }
+  fill('tickets', [['tram', ROUTES.tram], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }]]) }
+function lines() { show('lines'); fill('lineList', Object.entries(ROUTES).filter(([, r]) => r.metro)) }
+function fill(box, list) {
+  $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'yollar' ? lines() : begin(id); return b })) }
 function begin(id) { snd.start(ROUTES[id].metro ? 'metro' : id); newRun(id); state = 'run'; $('say').hidden = true; show(null); note(ROUTES[id].stops[0] + '. Yo‘lovchilar chiqyapti', 4); arrive() }
 function pause() { if (state !== 'run') return; state = 'pause'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
 function resume() { state = 'run'; snd.start(ROUTES[route].metro ? 'metro' : route); show(null); document.activeElement?.blur() }
@@ -200,7 +211,7 @@ const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }
 addEventListener('keydown', e => { if (e.code === 'Escape' || e.code === 'KeyP') return state === 'pause' ? resume() : pause(); if (state !== 'run') return; if (KEY[e.code]) { keys[KEY[e.code]] = true; e.preventDefault() } else if (!e.repeat) { if (e.code === 'Space') { e.preventDefault(); door() } if (e.code === 'KeyB' || e.code === 'KeyH') bell(); if (e.code === 'KeyC') view() } })
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = false; if (e.code === 'Space' && state === 'run') e.preventDefault() })
 const view = () => { cab = !cab; $('camB').textContent = cab ? 'Tashqari' : 'Kabina' }
-$('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = $('toMenu').onclick = menu; $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
+$('door').onclick = door; $('bell').onclick = bell; $('camB').onclick = view; $('pauseB').onclick = pause; $('resume').onclick = resume; $('quit').onclick = menu; $('toMenu').onclick = () => { const m = ROUTES[route].metro; menu(); if (m) lines() }; $('back').onclick = () => show('menu'); $('again').onclick = () => begin(route); $('mute').onclick = () => { save.mute = !save.mute; store(); snd.mute(save.mute); $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish' }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 function size() { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect > 1 ? 46 : 58; cam.updateProjectionMatrix() } addEventListener('resize', size)
 let slow = 0, frames = 0
