@@ -47,3 +47,22 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 `yomgir.js`: yomg‘ir. Ho‘l yer, ko‘lmak va halqalar, tomchilar, old oyna, soyabonlar. Menyudagi “Ob-havo” tugmasi bilan yoqiladi, yer osti metrosidan tashqari hamma yo‘nalishda ishlaydi.
 
 `trolleybus.js`: Toshkent trolleybuslari. Škoda 14Tr (6-yo‘nalish, 3054) va ZiU-9 (17-yo‘nalish, 3234) haydaladi, 3200 va 2541 qarshidan keladi. Yo‘nalish va sanalar: uz-electro.narod.ru, gazeta.uz (2010-05-01). Oraliq bekatlar uz-electro.narod.ru dagi surat yozuvlaridan (mashina raqami, yo‘nalish, ko‘cha), tramvay bekatlari 2009-yil sxemasidan.
+
+## Tramvay va trolleybus ovozlari
+
+`ovoz.js` (tramvay) va `ovoz2.js` (trolleybus): egasi yuklagan yozuvlardan kesilgan qisqa bo‘laklar (mp3, base64). Faqat shu transport reysida yuklanadi.
+
+| Bo‘lak | Manba fayl | Qayerda |
+|---|---|---|
+| `qong` | Tatra T3 qo‘ng‘irog‘i, Krasnodar | hamma tramvay |
+| `qongE` | Sound Ideas, One streetcar warning signal | Retro reys |
+| `eshik`, `eshik2` | Sound Ideas, Streetcar arrives, stops, drives off | eshik ochilishi va yopilishi |
+| `havo` | Sound Ideas, Long air brake release, 1915 streetcar | Retro reys eshigi |
+| `elon` | “Ostorojno, dveri zakrivayutsya” | Retro reys va 1998-yilgi Tatra |
+| `otdi` | Sound Ideas, Streetcar passing by | qarshidan o‘tgan tramvay |
+| `yur`, `yurE` | “Yezda v tramvaye”; “Vagon KM, starogo tramvaya” | yurish ovozi |
+| `yurT` | “11 trolleybus” | trolleybusning yurishi |
+| `shahar` | Long traffic ambience looping | trolleybus yo‘lidagi shahar shovqini |
+| `otdiT` | Trolley bus fast drive-by | qarshidan o‘tgan trolleybus |
+
+**Litsenziya:** Sound Ideas tijorat kutubxonasi, qolganlarining muallifi va sharti noma’lum. O‘yinni ommaga chiqarishdan oldin litsenziya olish yoki erkin yozuvlarga almashtirish kerak.
