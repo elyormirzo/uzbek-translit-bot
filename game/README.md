@@ -7,6 +7,7 @@ Yetti xil tramvay (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5, eski 
 - `bekat.js`: yo‘nalishlar, haydash, bekatlar, ovoz, interfeys
 - `real.js`: PBR materiallar, teksturalar, transport, ko‘cha va metro bekatlari (hammasi kodda yasaladi)
 - `kirish.js`: metroga kirish zallari (oltita boshlang‘ich bekatning har biri suratiga qarab), turniket, eskalator, zina, platforma uchlaridagi devor bezaklari
+- `atrof.js`: qolgan bekatlar atrofi (vokzal, sirk, Anhor, Muqimiy teatri, Traktor zavodi, xiyobon, planetariy, Minor masjidi, Teleminora, bozorlar, koshinli dahalar), gazeta.uz, mytashkent.uz, advantour.com va sputniknews.uz suratlariga qarab
 - `chorsu.js`: Chorsu bozori (katta gumbaz, yettita kichik gumbaz, rastalar) va Ko‘kaldosh madrasasi, gazeta.uz, sputniknews.uz va advantour.com suratlariga qarab
 - `tramvay.js`: 71-619, Vario LF va Tatra T6B5 tramvaylari, rang va shakli gazeta.uz, podrobno.uz, mytashkent.uz va sputniknews.uz suratlariga qarab. 9, 13 va 26-yo‘nalishlar 2013-yilgi sxemadan (mytashkent.uz)
 - `metro-logo.png`: Toshkent metrosining rasmiy belgisi (poyezd va bekat ustunlarida). Ommaviy yoki tijoriy chiqarishdan oldin ruxsat kerak
