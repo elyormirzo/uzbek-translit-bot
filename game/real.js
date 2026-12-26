@@ -337,10 +337,6 @@ function house(k, r, s, x, z0, w) { // mahalla uyi: darvoza, panjarali deraza, s
   for (const q of [-.1, -.34]) { const wz = z + w * q; k.box('matte', x - s * .02, 1.75, wz, .1, 1.55, 1.25, '#efece4'); k.box('dark', x - s * .06, 1.75, wz, .06, 1.4, 1.1, '#28323a'); for (let i = 0; i < 7; i++) k.box('matte', x - s * .13, 1.75, wz - .5 + i * .167, .018, 1.45, .018, '#ecebe6'); for (const y of [1.2, 2.3]) k.box('matte', x - s * .13, y, wz, .018, .02, 1.1, '#ecebe6'); k.box('plaster', x - s * .1, .95, wz, .24, .07, 1.4, '#cfc6b4') }
   k.cyl('matte', x - s * .16, h - .42, z, .03, .03, w, '#d9a514', { rx: HP, seg: 8 }); if (r() > .4) { k.box('matte', x - s * .24, h - .85, z - w * .22, .36, .5, .78, '#e6e4dc'); k.cyl('matte', x - s * .43, h - .85, z - w * .22, .18, .18, .02, '#6f7072', { rz: HP, seg: 16 }) }
 }
-function dome(k, x, z) { // Chorsu gumbazi
-  k.cyl('plaster', x, 4.5, z, 21, 21, 9, '#d9ccb2', { seg: 40 }); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; k.box('dark', x + Math.cos(a) * 20.9, 3.6, z + Math.sin(a) * 20.9, .3, 5, 2.1, '#2c3940', { ry: -a }) } k.cyl('tile', x, 9.6, z, 21.4, 21.4, 1.6, '#fff', { seg: 48 }); k.add('tile', new T.SphereGeometry(21, 48, 16, 0, TAU, 0, HP), x, 10.2, z, '#7fc6cf', { s: [1, .62, 1] })
-  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, p = []; for (let j = 0; j <= 8; j++) { const t = j / 8 * 1.42; p.push([x + Math.cos(a) * Math.cos(t) * 21.1, 10.2 + Math.sin(t) * 13.1, z + Math.sin(a) * Math.cos(t) * 21.1]) } k.tube('plaster', p, .2, '#e6e0cf', { n: 8, seg: 5 }) } k.cyl('tile', x, 24, z, 3, 3.6, 2.4, '#fff', { seg: 20 }); k.add('tile', new T.SphereGeometry(3, 20, 10, 0, TAU, 0, HP), x, 25.1, z, '#7fc6cf')
-}
 export const ROADX = 5, TX = 2.05 // avtobus yo'lagi; tramvay relslari yo'l o'rtasida
 const YOL = () => texts.yol ||= (() => { // relslar orasidagi shag'al va o't (mytashkent.uz, 2016-yil surati)
   const [c, g] = canvas(1024), r = rng(77); g.fillStyle = '#857b6b'; g.fillRect(0, 0, 1024, 1024)
@@ -355,23 +351,24 @@ export function buildStreet(kind, i, stop, rails, kuz = false, kes = false) {
 function kocha(kind, i, stop, rails, kes) {
   const k = new Build(), r = rng(i * 131 + kind.length * 17 + 3), curb = rails ? 13.2 : 7
   const flat = (m, x, y, w, z0, z1, c) => k.add(m, new T.PlaneGeometry(w, z1 - z0, 1, 10), x, y, -(z0 + z1) / 2, c, { rx: -HP })
-  if (rails) medyan(k, r, flat, stop, kes)
+  const CH = kind.startsWith('chorsu'); if (rails) medyan(k, r, flat, stop, kes, CH)
   else { flat('asphalt', 0, 0, 14, 0, LEN, '#fff'); for (const x of [-3.5, 3.5]) for (let z = 1; z < LEN; z += 5) flat('plaster', x, .008, .13, z, z + 2.4, '#fff'); for (const x of [-.12, .12]) flat('plaster', x, .008, .1, 0, LEN, '#fff') }
   for (const s of [-1, 1]) {
+    if (CH && (s > 0 || kind === 'chorsu')) { k.box('plaster', s * (curb + .1), .07, -20, .2, .2, LEN, '#c4c0b8'); flat('paving', s * (curb + (s > 0 ? 50 : 27)), .15, s > 0 ? 100 : 54, 0, LEN, '#c4b8a4'); lampPost(k, s, s * (curb + .7), -30); if (s > 0) { apartment(k, r, s, 122, 3, 37, [9, 5, 9, 4][i & 3], false); for (let z = 5; z < LEN; z += 8) tree(k, r, 111, -z, 9 + r() * 2) } else for (let z = 6; z < LEN; z += 13) bush(k, r, -curb - 3.2, -z, 1.3); continue }
     const st = stop && s > 0 && !rails; k.box('plaster', s * (curb + .1), .07, -20, .2, .2, LEN, '#c4c0b8'); flat('paving', s * (curb + (st ? 3.2 : 1.1)), .15, st ? 6 : 1.8, 0, LEN, '#fff'); if (!st) { flat('grass', s * (curb + 3.7), .13, 3.4, 0, LEN, '#fff'); for (let j = 0; j < 90; j++) { const x = s * (curb + 2.1 + r() * 3.2), z = -r() * LEN; k.add('blade', new T.PlaneGeometry(.42, .2 + r() * .16), x, .22, z, `hsl(80 20% ${70 + r() * 25}%)`, { ry: r() * 3 }) } } flat('paving', s * (curb + 8), .14, 5.2, 0, LEN, '#e9e2d8'); if (!st) k.box('plaster', s * (curb + 2), .13, -20, .1, .16, LEN, '#b9b4aa')
     if (!st) { for (let z = 4 + r() * 2; z < LEN; z += 8.5) tree(k, r, s * (curb + 3.4), -z, 8.5 + r() * 2.8); for (let z = 8; z < LEN; z += 8.5) if (r() > .35) bush(k, r, s * (curb + 3.5), -z, .9 + r() * .5) } lampPost(k, s, s * (curb + (st ? 6.6 : 1.5)), st ? -36 : -30)
-    if (kind === 'mahalla') { let z = 0; for (const w of [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } else if (kind === 'chorsu' && s > 0) dome(k, 41, -20)
+    if (kind === 'mahalla') { let z = 0; for (const w of [11, 14, 15]) { house(k, r, s, s * (curb + 9.6), z, w); z += w } } 
     else { const fl = [5, 9, 4][(i + (s > 0 ? 1 : 0)) % 3]; apartment(k, r, s, s * (curb + 13), 3, 37, fl, kind === 'avenue' && (i + s) % 5 === 0); if (!rails) for (let z = 6; z < LEN; z += 13) tree(k, r, s * (curb + 9.4), -z, 7 + r() * 2) }
-    if (!st && kind !== 'chorsu' && r() > .3) { const g = [[-1.6, 6], [1.2, 27]]; for (const [, z] of g) parked.push([kind + i, s, z + r() * 4]) }
+    if (!st && !CH && r() > .3) { const g = [[-1.6, 6], [1.2, 27]]; for (const [, z] of g) parked.push([kind + i, s, z + r() * 4]) }
   }
   if (stop) { const x = rails ? 5.45 : curb + 3.6, z = -20, bx = rails ? 4.1 : curb + .6; for (const q of [-3, 0, 3]) k.box('metal', x + 1.1, 1.4, z + q, .08, 2.6, .08, '#6e767a'); k.box('glass', x + 1.12, 1.35, z, .03, 2, 6.2, '#a9c4c6'); k.box('matte', x + .3, 2.76, z, 2.1, .1, 6.8, '#39474d'); k.box('metal', x - .74, 2.76, z, .05, .16, 6.8, '#aab0b3'); for (let j = 0; j < 4; j++) k.box('bark', x + .75, .62, z - .0, .42 - j * .0, .05, 4.4, '#c39a6b'); for (const q of [-1.8, 1.8]) k.box('metal', x + .75, .38, z + q, .4, .46, .06, '#777'); k.cyl('metal', bx, 1.7, -11.6, .04, .04, 3.1, '#8a9094'); k.box('matte', bx, 3.0, -11.6, .8, .8, .06, '#1b5fae'); k.add(textMat('BEKAT', '#1b5fae', '#fff', false, 256, 256), new T.PlaneGeometry(.72, .72), bx, 3.0, -11.56, '#fff'); k.cyl('metal', x + .9, .65, z + 4.3, .2, .17, .7, '#5d6b62') }
   return k
 }
 // yo'l o'rtasidagi alohida tramvay yo'lagi: shag'al, o't, o'rtada simyog'och, bekatda orolcha
-function medyan(k, r, flat, stop, kes) {
+function medyan(k, r, flat, stop, kes, och) {
   const W = 3.65, yol = (w, z0, z1, y, c = '#fff') => { const g = new T.PlaneGeometry(w, z1 - z0, 1, 10), u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 5, (p.getY(i) - (z0 + z1) / 2) / 5); k.add(YOL(), g, 0, y, -(z0 + z1) / 2, c, { rx: -HP }) }
   for (const s of [-1, 1]) { flat('asphalt', s * 10, 0, 6.5, 0, LEN, '#fff'); for (let z = 1; z < LEN; z += 5) flat('plaster', s * 10, .008, .13, z, z + 2.4, '#fff') }
-  const Z = kes ? [[0, 26], [32, LEN]] : [[0, LEN]]; for (const [a, b] of Z) { yol(W * 2, a, b, .03, KUZ ? '#f0dcc0' : '#fff'); for (const s of [-1, 1]) if (!(stop && s > 0)) { k.box('plaster', s * 6.78, .08, -(a + b) / 2, .18, .2, b - a, '#e9e7e0'); flat('grass', s * 5.15, .07, 3.1, a, b, KUZ ? '#d9b988' : '#d9dcc0'); for (let z = a + 3.5; z < b - 2.5; z += 7.6) tree(k, r, s * (5 + r() * .5), -z, 8.6 + r() * 2.4) } }
+  const Z = kes ? [[0, 26], [32, LEN]] : [[0, LEN]]; for (const [a, b] of Z) { yol(W * 2, a, b, .03, KUZ ? '#f0dcc0' : '#fff'); for (const s of [-1, 1]) if (!(stop && s > 0)) { k.box('plaster', s * 6.78, .08, -(a + b) / 2, .18, .2, b - a, '#e9e7e0'); flat('grass', s * 5.15, .07, 3.1, a, b, KUZ ? '#d9b988' : '#d9dcc0'); if (!och) for (let z = a + 3.5; z < b - 2.5; z += 7.6) tree(k, r, s * (5 + r() * .5), -z, 8.6 + r() * 2.4) } }
   if (kes) { flat('paving', 0, .03, 13.7, 26, 32, '#b5b1aa'); for (let x = -12.6; x < 13; x += 1.05) if (Math.abs(x) > 7) flat('plaster', x, .01, .55, 27, 31, '#fff') }
   for (const c of [-TX, TX]) { for (const d of [-.74, .74]) { k.box('metal', c + d, .05, -20, .065, .06, LEN, '#a39d96'); k.box('matte', c + d - Math.sign(d) * .06, .033, -20, .05, .02, LEN, '#2a251f') } k.cyl('matte', c, 5.42, -20, .012, .012, LEN, '#1c1c1e', { rx: HP, seg: 5 }) }
   // o't tutamlari
