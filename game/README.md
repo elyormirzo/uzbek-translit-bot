@@ -68,7 +68,8 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 | `motorM` | “Ostorojno, dveri zakrivayutsya” (jo‘nash qismi) | tezlikka qarab ko‘tariladigan motor ovozi |
 | metro `elon` | “Ostorojno, dveri zakrivayutsya 1” va “Zvuki metro 7” eshigi | 81-717 poyezdlari (eski, chilonzor) eshik yopganda |
 | metro `eshik`, `eshik2` | “Zvuki metro 7” | eshik ochilishi va yopilishi |
-| metro `shahar` | “Stansiya metro, pribitiye i otxod poyezda” | bekat shovqini |
-| `otdiM` | Series 1000, Subway 1025_41 | qarshidan o‘tgan poyezd |
+| metro `shahar` | “Metro, the train leaves the station” (boshi) | bekat shovqini |
+| `otdiM`, `otdiM2` | Series 1000, Subway 1025_41; “Metro: the train passes by” | qarshidan o‘tgan poyezd |
+| `kelish` | “Metro, train arrival and departure” | eskalatorda: pastda poyezd kirib kelyapti |
 
 **Litsenziya:** Sound Ideas tijorat kutubxonasi, qolganlarining muallifi va sharti noma’lum. O‘yinni ommaga chiqarishdan oldin litsenziya olish yoki erkin yozuvlarga almashtirish kerak.
