@@ -9,12 +9,12 @@ const tutunMat = () => { if (TM) return TM; const [c, g] = canvas(64, 64), r = g
 export class Avariya {
   constructor(sh) { this.sh = sh; this.sin = []; this.tut = []; this.silk = 0; this.S = null; $('usta').onclick = () => { this.usta(); $('usta').blur() } }
   yop() { this.tugat(); for (const q of this.sin) q.m.removeFromParent(); for (const q of this.tut) q.removeFromParent(); this.sin = []; this.tut = []; this.silk = 0; $('usta').hidden = true }
-  // kuzovni urilgan joyidan ichkariga bosish: (lx, lz) mashina ichidagi nuqta
+  // kuzovni urilgan joyidan ichkariga bosish: (lx, lz) mashina ichidagi nuqta. Yaqin nuqtalar birga siljiydi (ichki qavat tashqariga chiqmasin), tomi ezilmaydi
   pachoq(M, L, W, lx, lz, kuch) {
     const r = .55 + Math.min(.55, kuch * .045), ch = Math.min(.34, .05 + kuch * .022), l = Math.hypot(lx / W, lz / L) || 1, nx = -lx / W / l, nz = -lz / L / l; M.updateMatrixWorld(true); Q.copy(M.matrixWorld).invert()
     M.traverse(o => { if (!o.isMesh || o.userData.av || (M.userData.wheels || []).some(w => { for (let q = o; q && q !== M; q = q.parent) if (q === w) return true; return false })) return
       if (!o.userData.g0) { o.userData.g0 = o.geometry; o.geometry = o.geometry.clone() } const p = o.geometry.attributes.position, n = o.geometry.attributes.normal; Q1.copy(Q).multiply(o.matrixWorld); const q = Q1.clone().invert(); let t = 0
-      for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(Q1); const d = Math.hypot(V.x - lx, (V.y - .65) * .8, V.z - lz); if (d > r) continue; const h = xash(V.x, V.y, V.z), s = (1 - d / r) ** .7 * ch * (.8 + h * .3) * Math.min(1, Math.max(0, (V.y - .22) / .3)); V.x += nx * s + (h - .5) * s * .12; V.z += nz * s; V.y += (xash(V.z, V.x, V.y) - .5) * s * .16; V.applyMatrix4(q); p.setXYZ(i, V.x, V.y, V.z); if (n) { n.setXYZ(i, n.getX(i) + (h - .5) * 1.1 * s / ch, n.getY(i) + (xash(V.y, V.z, V.x) - .5) * 1.1 * s / ch, n.getZ(i)) } t = 1 }
+      for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i).applyMatrix4(Q1); const d = Math.hypot(V.x - lx, (V.y - .65) * .8, V.z - lz); if (d > r) continue; const a = Math.round(V.x * 12), b = Math.round(V.y * 12), c = Math.round(V.z * 12), h = xash(a, b, c), h2 = xash(c, a, b), s = (1 - d / r) ** .7 * ch * (.8 + h * .3) * Math.min(1, Math.max(0, (V.y - .22) / .3)) * Math.min(1, Math.max(0, (1.12 - V.y) / .25)); if (!s) continue; V.x += nx * s + (h - .5) * s * .12; V.z += nz * s; V.y += (h2 - .5) * s * .16; V.applyMatrix4(q); p.setXYZ(i, V.x, V.y, V.z); if (n) { n.setXYZ(i, n.getX(i) + (h - .5) * 1.1 * s / ch, n.getY(i) + (h2 - .5) * 1.1 * s / ch, n.getZ(i)) } t = 1 }
       if (t) { p.needsUpdate = true; if (n) n.needsUpdate = true } })
   }
   tuzat(v) { v.m.traverse(o => { if (o.userData.g0) { o.geometry.dispose(); o.geometry = o.userData.g0; o.userData.g0 = null } }); v.zarar = 0; if (v.max0) v.max = v.max0 }

@@ -4,7 +4,7 @@ import * as T from './vendor/three.module.min.js'
 import { canvas, tex, patch } from './real.js'
 export const YA = 1.25, Y0 = .2, Y1 = 1.1 // naqsh qoplaydigan yarim kenglik va balandliklar
 const QORA = '#121416', TUN = '#1d2023', XR = '#b9bfc3', XR2 = '#8d9498'
-const RAQAM = { neksiya: '01 A 274 BA', neksiya2: '01 U 361 CB', lasetti: '01 K 508 DA', jentra: '01 M 777 EA', malibu: '01 S 001 AA', tiko: '10 B 432 AB', matiz: '01 H 619 BB', damas: '10 D 185 CA', kobalt: '01 O 940 FA', volga: '01 V 115 AA', jiguli: '10 J 276 BA', desyatka: '01 T 530 CA' }
+const RAQAM = { neksiya: '01 A 274 BA', neksiya2: '01 U 361 CB', lasetti: '01 K 508 DA', jentra: '01 M 777 EA', malibu: '01 S 001 AA', tiko: '10 B 432 AB', matiz: '01 H 619 BB', damas: '10 D 185 CA', kobalt: '01 O 940 FA', volga: '01 V 115 AA', jiguli: '10 J 276 BA', desyatka: '01 T 530 CA', shestyorka: '10 S 206 AA', moskvich: '10 M 140 AB', devyatka: '01 D 109 CA', niva: '01 N 121 BA', aleko: '01 M 214 DA' }
 
 function qurol(g) { // chizish yordamchilari
   const yol = (P, r) => { g.beginPath(); if (!r) { P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); return } const n = P.length, o = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; g.moveTo(...o(P[n - 1], P[0])); for (let i = 0; i < n; i++) { const m = o(P[i], P[(i + 1) % n]); r > 1 ? g.quadraticCurveTo(...P[i], ...m) : g.arcTo(...P[i], ...P[(i + 1) % n], r) } g.closePath() }
@@ -83,6 +83,7 @@ const ORQA = {
   tiko(q) { q.ikki(() => { q.qizil([[.52, .59], [.52, .85], [.74, .85], [.77, .59]], .02, () => { q.qut(.5, .755, .8, .8, '#e08a34'); q.qut(.5, .67, .8, .72, '#e2dad6') }) }); q.qut(-.86, .25, .86, .54, '#26292b', .03); q.chiz([[-.84, .49], [.84, .49]], '#4a4f52', .008); q.ikki(() => q.qut(.42, .38, .54, .42, '#a3161a', .006)); q.tirqish([[-.5, .57], [.5, .57]]); q.raqam('tiko', .68) },
   damas(q) { q.ikki(() => { q.qizil([[.55, .6], [.55, .92], [.68, .92], [.7, .6]], .015, () => { q.qut(.5, .84, .8, .95, '#e08a34'); q.qut(.5, .68, .8, .74, '#e2dad6') }) }); q.qut(-.92, .28, .92, .54, '#202325', .04); q.tirqish([[-.52, .57], [.52, .57]]); q.tirqish([[-.52, .57], [-.52, 1.08]]); q.tirqish([[.52, .57], [.52, 1.08]]); q.qut(-.32, .82, .32, .84, '#1d2022', .006); q.raqam('damas', .72) }
 }
+for (const Q of [OLD, ORQA]) { Q.shestyorka = Q.moskvich = Q.niva = Q.jiguli; Q.devyatka = Q.aleko = Q.desyatka } // tayyor modeli kelguncha
 const kesh = {}
 export const yuzMat = (tur, tel) => kesh[tur] ||= (() => {
   const W = tel ? 1024 : 2048, h = Math.round(W * (Y1 - Y0) / (2 * YA)), [c, g] = canvas(W, h * 2), s = W / (2 * YA), q = qurol(g)
