@@ -16,7 +16,7 @@ const BELGI = { // -1..1 oralig'ida chiziladi
   diqqat(g) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 - TAU / 4, r = i % 2 ? .26 : .62; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill() }
 }
 export class Xarita {
-  constructor(sh, joylar, suv, X) { this.suv = suv; this.X = X;
+  constructor(sh, joylar, suv, X, metrolar) { this.B = metrolar; this.suv = suv; this.X = X;
     this.sh = sh; this.J = joylar; this.k = 0; this.cx = 0; this.cz = 0; const i = this.im = new Image(); i.onload = () => { const c = this.mk = document.createElement('canvas'); c.width = i.width / 2; c.height = i.height / 2; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); if (!$('katta').hidden) this.chiz() }; i.src = './xarita.webp'
     const c = $('kKart'), B = new Map(); let yur = 0, oldin = null
     const orta = () => { const P = [...B.values()], n = P.length; return { x: P.reduce((s, p) => s + p[0], 0) / n, y: P.reduce((s, p) => s + p[1], 0) / n, d: n > 1 ? Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) : 0 } }
@@ -57,7 +57,7 @@ export class Xarita {
     const sh = this.sh, c = $('kKart'), g = c.getContext('2d'), w = c.width, h = c.height, q = this.q; { const a = this.W / 2 / this.k, b = this.H / 2 / this.k, o = (v, l, r, u) => r - l < u * 2 ? (l + r) / 2 : clamp(v, l + u, r - u); this.cx = o(this.cx, X0, X0 + XW, a); this.cz = o(this.cz, Z0, Z0 + ZW, b) }
     const k = this.k * q, p = this.joy(), m = sh.men, s = clamp(this.k / .8, .72, 1.25) * q; sh.kb = { w, h, p, kx: k, kz: k }; this.fon(g, p, k, w, h); sh.nv.chiz(g, p, 5 * q, 0); this.ulov(g, p, 6 * s)
     const T_ = sh.D.save.joylar || [], band = [{ x0: w - 64 * q, x1: w, y0: h - 178 * q, y1: h }, { x0: 0, x1: 130 * q, y0: h - 36 * q, y1: h }], ich = r => r.x0 > 2 && r.x1 < w - 2 && r.y0 > 2 && r.y1 < h - 2, kes = r => band.some(b => r.x0 < b.x1 && r.x1 > b.x0 && r.y0 < b.y1 && r.y1 > b.y0), R = 12 * s, kv = (x, y, r) => band.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r })
-    for (const J of this.J) if (J.metro) { const [x, y] = p(J.mx, J.mz); this.metro(g, x, y, 8 * s); kv(x, y, 9 * s) } for (const J of this.J) { const [x, y] = p(J.cx, J.cz); this.belgi(g, x, y, R, J, T_.includes(J.id)); kv(x, y, R * 1.25) }
+    for (const B of this.B) { const [x, y] = p(B.mx, B.mz); this.metro(g, x, y, 8 * s); kv(x, y, 9 * s) } for (const J of this.J) { const [x, y] = p(J.cx, J.cz); this.belgi(g, x, y, R, J, T_.includes(J.id)); kv(x, y, R * 1.25) }
     if (!sh.vz.f) for (const J of this.J) if (sh.vz.ishi(J.id)) { const o = sh.vz.nuqta(J.id, 26), [x, y] = p(o.x, o.z); this.yordam(g, x, y - 13 * s, 8 * s); band.push({ x0: x - 9 * s, x1: x + 9 * s, y0: y - 23 * s, y1: y }) }
     // nomlar: bir-birini yopmaydigan joyga qo'yiladi
     const F = Math.round(clamp(this.k * 17, 11.5, 15.5) * q), lh = F * 1.12; g.font = `700 ${F}px "PT Sans",sans-serif`; g.textBaseline = 'middle'; g.lineJoin = 'round'; this.N = []
@@ -72,7 +72,7 @@ export class Xarita {
   men(g, x, y, r) { const sh = this.sh, a = sh.tepada ? sh.yaw + Math.PI : sh.men.a; g.save(); g.translate(x, y); g.shadowColor = '#000a'; g.shadowBlur = r * .5; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.shadowBlur = 0; g.rotate(-a + Math.PI); g.fillStyle = '#1a73e8'; g.beginPath(); g.moveTo(0, -r * .78); g.lineTo(r * .56, r * .58); g.lineTo(0, r * .28); g.lineTo(-r * .56, r * .58); g.closePath(); g.fill(); g.restore() }
   mini() { // burchakdagi kichik xarita
     const sh = this.sh, c = $('mini'), g = c.getContext('2d'), w = c.width, q = sh.mq, m = sh.men, k = w / (m.tr ? 300 : 210), p = (x, z) => [(x - m.x) * k + w / 2, (z - m.z) * k + w / 2]; this.fon(g, p, k, w, w); sh.nv.chiz(g, p, 4 * q, 0); this.ulov(g, p, 4 * q); const T_ = sh.D.save.joylar || [], ich = ([x, y]) => x > -20 && y > -20 && x < w + 20 && y < w + 20
-    for (const J of this.J) { let o; if (J.metro && ich(o = p(J.mx, J.mz))) this.metro(g, ...o, 5 * q); if (ich(o = p(J.cx, J.cz))) this.belgi(g, ...o, 7 * q, J, T_.includes(J.id)); if (!sh.vz.f && sh.vz.ishi(J.id)) { const n = sh.vz.nuqta(J.id, 26); if (ich(o = p(n.x, n.z))) this.yordam(g, o[0], o[1] - 6 * q, 5 * q) } }
+    { let o; for (const B of this.B) if (ich(o = p(B.mx, B.mz))) this.metro(g, ...o, 5 * q) } for (const J of this.J) { let o; if (ich(o = p(J.cx, J.cz))) this.belgi(g, ...o, 7 * q, J, T_.includes(J.id)); if (!sh.vz.f && sh.vz.ishi(J.id)) { const n = sh.vz.nuqta(J.id, 26); if (ich(o = p(n.x, n.z))) this.yordam(g, o[0], o[1] - 6 * q, 5 * q) } }
     const O = sh.nv.yol && sh.nv.oxir, N = O ? { cx: O[0], cz: O[1] } : sh.vz.manzil(); if (N) { const dx = N.cx - m.x, dz = N.cz - m.z, d = Math.hypot(dx, dz) * k, R = w * .42, f = d > R ? R / d : 1; g.fillStyle = '#e53935'; g.strokeStyle = '#fff'; g.lineWidth = 1.5 * q; g.beginPath(); g.arc(w / 2 + dx * k * f, w / 2 + dz * k * f, 5.5 * q, 0, TAU); g.fill(); g.stroke() } this.men(g, w / 2, w / 2, 9 * q)
   }
 }

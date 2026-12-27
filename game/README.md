@@ -12,6 +12,8 @@ Yetti tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 ku
 - `tramvay.js`: 71-619, Vario LF va Tatra T6B5 tramvaylari, rang va shakli gazeta.uz, podrobno.uz, mytashkent.uz va sputniknews.uz suratlariga qarab. 9, 13 va 26-yo‘nalishlar 2013-yilgi sxemadan (mytashkent.uz)
 - `metro-logo.png`: Toshkent metrosining rasmiy belgisi (poyezd va bekat ustunlarida). Ommaviy yoki tijoriy chiqarishdan oldin ruxsat kerak
 
+Metrodan istalgan bekatda “Tushish” tugmasi (yoki E) bilan chiqsa bo‘ladi: eskalator, turniket, keyin shahardagi o‘sha bekatning eshigi. Shaharda 14 ta metro eshigi bor (`shahar.js` dagi `METROLAR`), har biri haqiqiy joyiga yaqin yo‘lakda; shahar xaritasidan tashqaridagi bekatlarda qaytish poyezdi taklif qilinadi. Poyezd kirilgan bekatdan boshlanadi va ikki tomonga ham yuradi (`yashil~` — `yashil` ning teskarisi).
+
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
 
 To‘rt xil poyezd: yangi oq-ko‘k, eski moviy 81-717, oq-to‘q ko‘k va Chilonzor yo‘lidagi qora yuzli 8755 (`CARS`, `buildCar`). Kamera uch holatda: tashqari, kabina, salon.
