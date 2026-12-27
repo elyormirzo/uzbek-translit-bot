@@ -1,0 +1,50 @@
+// Turmush: quvvat va sog'liq, mehmonxonada dam olish, TashMI da davolanish
+import * as T from './vendor/three.module.min.js'
+import { XONA, BAL } from './xona.js'
+import { forma_ } from './kiyim.js'
+import { tezYordam, milt } from './patrul.js'
+const PI = Math.PI, HP = PI / 2, $ = i => document.getElementById(i), som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m'
+export const XONAPUL = 60000, DAVOPUL = 40000
+export class Turmush {
+  constructor(sh) { this.sh = sh; const s = sh.D.save; this.h = s.hol ||= { k: 85, s: 100 }; this.x = null; this.geo = {} }
+  get past() { return this.h.k < 12 || this.h.s < 30 }
+  qosh(k, s = 0) { const h = this.h; h.k = Math.max(0, Math.min(100, h.k + k)); h.s = Math.max(10, Math.min(100, h.s + s)) }
+  yop() { if (this.x) this.chiq(true); this.tz?.removeFromParent(); this.tz = null }
+  // shahardagi har kadr
+  kadr(dt) {
+    const sh = this.sh, m = sh.men, h = this.h; this.qosh(-dt * (m.tr ? .03 : m.v > 3 ? .3 : m.v > .4 ? .07 : .02)); if (h.k <= 0) this.qosh(0, -dt * .15)
+    if (h.k < 20 && !this.ak) { this.ak = 1; sh.D.note('Charchadingiz. Chorsudan tamaddi qiling yoki mehmonxonada dam oling', 6) } else if (h.k > 30) this.ak = 0; if (h.s < 45 && !this.as) { this.as = 1; sh.D.note('Mazangiz yo‘q. TashMI ga borib shifokorga ko‘rining', 6) } else if (h.s > 60) this.as = 0
+    if (sh.sek % 15 === 0) { $('hK').style.width = h.k + '%'; $('hS').style.width = h.s + '%'; $('hK').className = h.k < 20 ? 'oz' : ''; $('hS').className = h.s < 45 ? 'oz' : ''
+      const t = this.tt ||= sh.L.find(q => q.J?.id === 'tashmi'); if (t?.m && !this.tz) { this.tz = tezYordam(); this.tz.position.set(t.J.X + TEZ[0], .15, t.J.Z + TEZ[1]); this.tz.rotation.y = TEZ[2]; sh.D.scene.add(this.tz) } else if (!t?.m && this.tz) { this.tz.removeFromParent(); this.tz = null } } if (this.tz) milt(this.tz, sh.now, .7)
+  }
+  imkon() { const m = this.sh.men, J = this.sh.vz.J; if (m.tr) return null; const yaq = (j, x, z, r) => j && Math.hypot(m.x - j.X - x, m.z - j.Z - z) < r; if (yaq(J.xiyobon, 90.5, -44, 5.5)) return { t: 'Mehmonxonaga kirish', f: () => this.qabul('mehmon') }; if (yaq(J.tashmi, 51.5, -20, 4.6)) return { t: 'Klinikaga kirish', f: () => this.qabul('shifokor') }; return null }
+  // ---------------- karta
+  karta(nom, gap, pul, T_, yon) { const sh = this.sh; sh.K = {}; sh.jx = sh.jy = 0; $('say').hidden = true; $('dNom').textContent = nom; $('dGap').textContent = gap; $('dPul').textContent = pul; const L = $('dMol'); L.textContent = ''; for (const [t, n, f, asosiy] of T_) { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('b'); b.type = 'button'; if (asosiy) b.className = 'ol'; x.textContent = t; y.textContent = n || ''; b.append(x, y); b.disabled = !f; b.onclick = f; L.append(b) } $('dokon').classList.toggle('yon', !!yon); sh.vz.karT = null; $('dYop').hidden = !!yon; $('dokon').hidden = false; (L.querySelector('.ol:not(:disabled)') || L.querySelector('button:not(:disabled)') || $('dYop')).focus() }
+  yopK() { $('dokon').hidden = true; $('dYop').hidden = false; document.activeElement?.blur() }
+  qabul(n) { const s = this.sh.D.save, h = this.h; if (n === 'mehmon') return this.karta('“O‘zbekiston” mehmonxonasi', 'Xush kelibsiz! Derazasi Amir Temur xiyoboniga qaragan xona bo‘sh. Yaxshilab uxlasangiz, quvvatingiz to‘ladi.', `Quvvat: ${Math.round(h.k)}%. Hamyonda: ${som(s.pul)}`, [['Xona olish', som(XONAPUL), s.pul < XONAPUL ? null : () => { s.pul -= XONAPUL; this.sh.D.store(); this.kir('mehmon') }, 1]]); this.karta('TashMI klinikasi', 'Assalomu alaykum! Shifokor qabuli bepul, davolanish narxini shifokor aytadi.', `Sog‘liq: ${Math.round(h.s)}%. Hamyonda: ${som(s.pul)}`, [['Shifokorga kirish', '', () => this.kir('shifokor'), 1]]) }
+  // ---------------- xonaga kirish va chiqish
+  kir(n) {
+    const sh = this.sh, D = sh.D; this.yopK(); D.snd.fx('door'); sh.qora(() => { const X = XONA[n], G = this.geo[n] ||= X.qur(n === 'mehmon' ? this.manzara() : null).make(false); G.position.set(sh.men.x, BAL, sh.men.z); D.scene.add(G); this.x = { n, X, G, t: 0, hol: 'keldi', sun: D.sun.intensity }; sh.P.kk0 = 1
+      if (n === 'shifokor') { this.x.D = D.person([8, 2, 6].find(w => w !== sh.kim)); this.x.D.st = 0 } this.menyu(); $('shud').classList.add('ichki') })
+  }
+  // derazadan ko'rinadigan manzara: shaharning o'zi suratga olinadi
+  manzara() { const [c] = [document.createElement('canvas')]; c.width = 640; c.height = 448; const g = c.getContext('2d'), sh = this.sh, J = sh.vz.J.xiyobon; const u = this.sh.D.surat?.([J.X + 78, 36, J.Z - 44], [J.X + 20, 14, J.Z - 26], 640, 448); if (u) g.drawImage(u, 0, 0); else { g.fillStyle = '#bcd6e2'; g.fillRect(0, 0, 640, 448) } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.MeshBasicMaterial({ map: t }) }
+  menyu() {
+    const h = this.h, s = this.sh.D.save, x = this.x; if (x.n === 'mehmon') return this.karta('Xona 1204', x.uxladi ? 'Xayrli tong! Yaxshi dam oldingiz. Yangi kun, yangi yo‘llar.' : 'Choy damlangan, to‘shak yozilgan. Derazadan xiyobon ko‘rinadi.', `Quvvat: ${Math.round(h.k)}%. Sog‘liq: ${Math.round(h.s)}%`, [...x.uxladi ? [] : [['Uxlab dam olish', '', () => this.uxla(), 1]], ['Ko‘chaga chiqish', '', () => this.chiq(), x.uxladi]], 1)
+    const soz = h.s > 92, G = x.boldi ? 'Tayyor! Ukolni ham, dorini ham oldingiz. Endi bemalol yuravering.' : soz ? 'Ko‘rik yaxshi: yurak ham, bosim ham joyida. Davolanishga hojat yo‘q.' : sh_avariya(this) ? 'Avariyadan keyin boshingiz biroz lat yebdi. Ukol qilib, bir oz yotqizamiz, o‘tib ketadi.' : h.k < 25 ? 'Rosa charchabsiz, bosimingiz tushibdi. Vitamin va tomchi dori buyuraman.' : 'Biroz shamollabsiz. Dori beraman, ertagayoq oyoqqa turasiz.', t = Math.min(DAVOPUL, s.pul)
+    this.karta('Shifokor', G, `Sog‘liq: ${Math.round(h.s)}%. Hamyonda: ${som(s.pul)}`, [...x.boldi || soz ? [] : [['Davolanish', t ? som(t) : 'bepul', () => this.davola(t), 1]], ['Rahmat, xayr', '', () => this.chiq(), x.boldi || soz]], 1)
+  }
+  uxla() { const x = this.x; this.yopK(); x.hol = 'uyqu'; x.t = 0 }
+  davola(t) { const x = this.x, s = this.sh.D.save; s.pul -= t; this.sh.D.store(); this.yopK(); x.hol = 'davo'; x.t = 0 }
+  chiq(tez) { const sh = this.sh, D = sh.D, f = () => { const x = this.x; if (!x) return; x.G.removeFromParent(); if (x.D) sh.qoyib(x.D); D.sun.intensity = x.sun; this.x = null; sh.cp = null; sh.P?.g.rotation.set(0, sh.men.a, 0); $('shud').classList.remove('ichki'); D.store() }; this.yopK(); if (tez) f(); else { D.snd.fx('door', 'yop'); sh.men.a += PI; sh.yaw = sh.men.a + PI; sh.qora(f) } }
+  // xonadagi har kadr
+  xonaKadr(dt) {
+    const sh = this.sh, D = sh.D, x = this.x, P = sh.P, c = D.cam, t = sh.now, gx = x.G.position.x, gz = x.G.position.z, tik = innerHeight > innerWidth, [k, q] = tik ? x.X.tik : x.X.cam; x.t += dt; c.position.set(gx + k[0], BAL + k[1], gz + k[2]); c.lookAt(gx + q[0] + (tik ? 0 : .75), BAL + q[1], gz + q[2]); sh.atrof(c); P.g.visible = true; P.lod(false)
+    const [ox, oz, oa] = x.X.orin; if (x.n === 'mehmon' && x.hol === 'uyqu') { const u = Math.min(1, x.t / 1.2); D.sun.intensity = x.sun * (1 - .85 * u); P.g.position.set(gx - 1.9, BAL + .74, gz - .62); P.g.rotation.set(-HP, 0, 0); P.pose(t, 0, 0); if (x.t > 4.2 && !x.ket) { x.ket = 1; sh.qora(() => { D.sun.intensity = x.sun; x.hol = 'keldi'; x.uxladi = 1; this.h.k = 100; this.qosh(0, 15); D.store(); D.snd.fx('good'); this.menyu(); $('hK').style.width = '100%' }) } }
+    else if (x.n === 'mehmon') { P.g.position.set(gx + ox - .5, BAL, gz + oz); P.g.rotation.set(0, oa + .25, 0); P.jon(t, { otir: .6 }) } else { P.g.position.set(gx + ox, BAL, gz + oz); P.g.rotation.set(0, oa, 0); P.jon(t, { otir: .47 }) }
+    if (x.D) { const S = x.D, [dx, dz, da] = x.X.dok; S.g.visible = true; S.lod(false); forma_(S, 'shifokor'); let X = dx, Z = dz, a = da, yur = 0; if (x.hol === 'davo') { const u = Math.min(1, x.t / .9), w = Math.max(0, Math.min(1, (x.t - 4) / .9)), e = u - w; X = dx + (ox - .62 - dx) * e; Z = dz + (oz - .1 - dz) * e; yur = u < 1 || w > 0 && w < 1 ? 1 : 0; a = Math.atan2(ox - X, oz - Z) } S.g.position.set(gx + X, BAL, gz + Z); S.g.rotation.set(0, a, 0); if (yur) S.pose(t, 1, x.t * 7); else S.jon(t, { tur: x.hol === 'davo' ? 'tanla' : 'gap' })
+      if (x.hol === 'davo' && x.t > 5) { x.hol = 'keldi'; x.boldi = 1; this.h.s = 100; this.qosh(15); this.lat = 0; D.store(); D.snd.fx('good'); this.menyu() } }
+  }
+}
+const sh_avariya = q => q.lat > 0
+export const TEZ = [44, -31, 0] // tez yordam mashinasi o'rni
