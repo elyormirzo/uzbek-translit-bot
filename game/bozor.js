@@ -50,7 +50,7 @@ export function buildBozor(tur, tun) {
 }
 // ------------------------------------------------ qo'ldagi buyumlar
 const km = {}, bir = (n, f) => (km[n] ||= (() => { const k = new Build(); f(k); return k })()).make()
-const Q = {
+export const Q = {
   piyola: () => bir('piyola', k => { k.cyl('white', 0, 0, 0, .045, .026, .045, '#2f7fa8', { seg: 12 }); k.cyl('white', 0, .018, 0, .046, .046, .012, '#f1efe8', { seg: 12 }) }),
   yelpigich: () => bir('yelp', k => { k.cyl('bark', 0, .02, .1, .012, .012, .22, '#8a5a34', { rx: HP, seg: 5 }); k.box('bark', 0, .02, .33, .3, .012, .28, '#d8bd84'); k.box('cloth', 0, .02, .47, .3, .016, .02, '#a8242c') }),
   kapgir: () => bir('kapgir', k => { k.cyl('metal', 0, 0, 0, .012, .012, 1.05, '#c9cdd0', { seg: 6 }); k.add('metal', new T.CircleGeometry(.1, 12), 0, -.55, .02, '#c9cdd0', { rx: -.5 }); k.add('metal', new T.CircleGeometry(.1, 12), 0, -.55, .018, '#c9cdd0', { rx: Math.PI - .5 }) }),
@@ -105,8 +105,8 @@ export function bozorYur(B, t, dt, Sd, bal) {
   B.tut.position.z = Z; B.tut.material.uniforms.t.value = t; B.tut.material.uniforms.h.value = bal; if (B.qush) B.qush.yur(t, dt, Z, B.L)
 }
 // tutun: bitta nuqtalar to'plami, harakati shaderda
-function tutun(M, tun) {
-  const n = 16, p = [], s = []; for (const [x, y, z, k] of M) for (let i = 0; i < n; i++) { p.push(x, y, z); s.push(i / n + Math.random() * .04, k) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('s', new T.Float32BufferAttribute(s, 2))
+export function tutun(M, tun, n = 16) {
+  const p = [], s = []; for (const [x, y, z, k] of M) for (let i = 0; i < n; i++) { p.push(x, y, z); s.push(i / n + Math.random() * .04, k) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('s', new T.Float32BufferAttribute(s, 2))
   const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, h: { value: 700 }, c: { value: new T.Color(tun ? '#4a4038' : '#cfd0ce') } }, vertexShader: 'attribute vec2 s;uniform float t,h;varying float a;void main(){float u=fract(s.x+t*.17),q=s.x*40.;vec3 p=position+vec3(sin(q+t*.7)*.14*(1.+u*2.)+u*u*.9,u*3.1*(.6+.4*s.y),cos(q*1.7+t*.6)*.16*(1.+u*2.)+u*u*.5);vec4 v=modelViewMatrix*vec4(p,1.);a=s.y*.34*smoothstep(0.,.12,u)*(1.-u)*(1.-u);gl_PointSize=(.35+u*1.5)*h*.5*projectionMatrix[1][1]/-v.z;gl_Position=projectionMatrix*v;}', fragmentShader: 'uniform vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c,a*smoothstep(1.,0.,d));}' })); m.frustumCulled = false; m.renderOrder = 4; return m
 }
 // kaptarlar: yerda don cho'qiydi, kimdir yaqin kelsa yoki vaqti-vaqti bilan gur etib uchib, aylanib qaytadi

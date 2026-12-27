@@ -77,6 +77,7 @@ const FORMA = { // sotilmaydigan: YPX formasi, shifokor xalati
   shifokor: P => [tanasi(P, xalat(), 'tana', .024), yengi(P, M('#f2f5f5', .8), 1, 1, .022), etak(P, M('#f2f5f5', .8), .5, 0, .012)]
 }
 const olish = m => { m.removeFromParent(); m.traverse?.(o => { if (o.geometry && !Object.values(esda).includes(o.geometry)) o.geometry.dispose() }) }
+FORMA.oshpaz = P => [tanasi(P, M('#1f2126', .85), 1, .02), yengi(P, M('#1f2126', .85), 1, 1, .02), etak(P, M('#eeece6', .85), .42, 0, .016), ...KIYIM.doppi[3](P)] // Besh Qozon oshpazlari: qora kurtka, oq etak, do'ppi
 export function forma_(P, n) { if (P.b && !P.kiy) P.kiy = FORMA[n](P) }
 // L - kiyimlar ro'yxati; oldingisi yechiladi
 export function kiydir(P, L) { if (!P?.b) return false; const k = L.join(); if (P.kk === k) return true; yech(P); P.kiy = L.flatMap(id => KIYIM[id] ? KIYIM[id][3](P) : []); P.kk = k; return true }

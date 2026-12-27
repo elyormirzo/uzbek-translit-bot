@@ -1,14 +1,15 @@
 // Xarita: shaharning tepadan olingan surati (xarita.jpg, 2.5 piksel/m, x -85..885, z -685..85), ustida belgilar va nomlar.
 // Surat o'yindagi shaharning o'zidan olingan; binolar o'zgarsa, qayta olinadi.
 const TAU = Math.PI * 2, X0 = -85, Z0 = -685, XW = 970, ZW = 770, PM = 2.5, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = i => document.getElementById(i)
-const RANG = { bozor: '#e8710a', bog: '#1e8e3e', masjid: '#0b8f8a', shifo: '#d93025', poyezd: '#5f6368', diqqat: '#8430ce' }
-const TUR = { eskijova: 'bozor', chorsu: 'bozor', sergeli: 'bozor', ippodrom: 'bozor', anhor: 'bog', xiyobon: 'bog', sayil: 'bog', imom: 'masjid', minor: 'masjid', tashmi: 'shifo', vokzal: 'poyezd' }
+const RANG = { bozor: '#e8710a', bog: '#1e8e3e', masjid: '#0b8f8a', shifo: '#d93025', poyezd: '#5f6368', diqqat: '#8430ce', osh: '#c0392b' }
+const TUR = { eskijova: 'bozor', chorsu: 'bozor', sergeli: 'bozor', ippodrom: 'bozor', anhor: 'bog', xiyobon: 'bog', sayil: 'bog', imom: 'masjid', minor: 'masjid', tashmi: 'shifo', vokzal: 'poyezd', beshqozon: 'osh' }
 const BELGI = { // -1..1 oralig'ida chiziladi
   bozor(g) { g.fillRect(-.5, -.18, 1, .72); g.lineWidth = .16; g.beginPath(); g.arc(0, -.18, .27, Math.PI, 0); g.stroke() },
   bog(g) { g.beginPath(); g.arc(0, -.2, .42, 0, TAU); g.fill(); g.fillRect(-.09, .1, .18, .5) },
   masjid(g) { g.fillRect(-.5, .22, 1, .32); g.beginPath(); g.moveTo(-.4, .2); g.quadraticCurveTo(-.46, -.25, 0, -.6); g.quadraticCurveTo(.46, -.25, .4, .2); g.fill() },
   shifo(g) { g.fillRect(-.16, -.52, .32, 1.04); g.fillRect(-.52, -.16, 1.04, .32) },
   poyezd(g) { g.beginPath(); g.roundRect(-.38, -.56, .76, .86, .16); g.fill(); g.fillRect(-.42, .4, .84, .13) },
+  osh(g) { g.beginPath(); g.arc(0, .02, .52, 0, Math.PI); g.fill(); g.fillRect(-.62, -.1, 1.24, .14); g.lineWidth = .1; for (const x of [-.24, .04, .32]) { g.beginPath(); g.moveTo(x, -.2); g.quadraticCurveTo(x - .16, -.34, x, -.46); g.quadraticCurveTo(x + .1, -.54, x, -.62); g.stroke() } },
   diqqat(g) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 - TAU / 4, r = i % 2 ? .26 : .62; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill() }
 }
 export class Xarita {

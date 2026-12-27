@@ -1,11 +1,13 @@
 // Ichki xonalar: "O'zbekiston" mehmonxonasi va TashMI shifokori qabuli. Shahar ustida, alohida balandlikda turadi
 import * as T from './vendor/three.module.min.js'
+import { zal } from './oshmarkazi.js'
 import { Build, canvas, tex, patch, textMat } from './real.js'
 const PI = Math.PI, HP = PI / 2, TAU = PI * 2; export const BAL = 600
 const rasm = (w, h, f) => { const [c, g] = canvas(w, h); f(g, w, h); return patch(new T.MeshStandardMaterial({ map: tex(c), roughness: .85 })) }
 const suzana = () => rasm(512, 512, g => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, 512, 512); const gul = (x, y, R) => { for (const [f, q] of [['#2a2430', 1], ['#a8242c', .93], ['#efe6d2', .6], ['#c23a34', .52], ['#2a2430', .2]]) { g.fillStyle = f; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * TAU, q2 = R * q * (1 + .07 * Math.cos(a * 12)); g.lineTo(x + Math.cos(a) * q2, y + Math.sin(a) * q2) } g.fill() } }; gul(256, 256, 120); for (const [x, y] of [[92, 92], [420, 92], [92, 420], [420, 420]]) gul(x, y, 62); g.strokeStyle = '#a8242c'; g.lineWidth = 16; g.strokeRect(14, 14, 484, 484); g.strokeStyle = '#3f6a4a'; g.lineWidth = 7; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(256, 256, 190, 90, i * PI / 4, 0, TAU); g.stroke() } })
 const asos = (k, W, D, H, dev, pol) => { k.box('bark', 0, -.05, D / 2 - 2.6, W, .1, D, pol); k.box('plaster', 0, H / 2, -2.65, W, H, .1, dev); for (const e of [-1, 1]) k.box('plaster', e * W / 2, H / 2, D / 2 - 2.6, .1, H, D, dev); k.box('plaster', 0, H + .05, D / 2 - 2.6, W, .1, D, '#f4f1ea'); k.box('bark', 0, .07, -2.58, W, .14, .04, '#8a6a4a') }
 export const XONA = {
+  osh: { cam: [[1.75, 1.75, 3], [-.45, .95, -1.1]], tik: [[.9, 1.85, 3.9], [0, .45, -1]], orin: [0, -.62, 0], qur: zal },
   mehmon: { cam: [[1.9, 1.75, 4.9], [-.35, .75, -.9]], tik: [[1.4, 1.9, 6.6], [-.5, .2, -.9]], orin: [-.62, .13, PI * .28], qur(manzara) {
     const k = new Build(); asos(k, 6.4, 10, 2.9, '#e9dcc3', '#a87a4f'); k.add(suzana(), new T.PlaneGeometry(1.5, 1.5), -1.9, 1.95, -2.58, '#fff')
     // karavot: boshi orqa devorda
