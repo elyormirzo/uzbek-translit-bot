@@ -45,7 +45,7 @@ let HAY; const haydovchi = () => HAY ||= (() => { const k = new Build(); k.ball(
 // yur: g'ildiraklari aylanadi va ichida haydovchisi bor (1 - qahramonniki), 2 - ko'cha oqimidagi: faqat haydovchi
 export function mashina(tur, c = '#ecebe7', yur = 0) {
   if (!bormi(tur)) return chizma(tur, c, yur); if (keldimi(tur)) return tayyor(tur, c, yur)
-  const G = chizma(tur, c, yur); yukla(tur).then(bor => { if (!bor) return; const Y = tayyor(tur, c, yur), hay = G.userData.hay?.visible; G.remove(...G.children); G.add(...Y.children); Object.assign(G.userData, Y.userData); if (hay != null) G.userData.hay.visible = hay; if (G.matrixAutoUpdate === false || G.parent) G.updateMatrixWorld(true) }); return G
+  const G = chizma(tur, c, yur); yukla(tur).then(bor => { if (!bor) return; const Y = tayyor(tur, c, yur), hay = G.userData.hay?.visible; G.remove(...G.children); G.add(...Y.children); Object.assign(G.userData, Y.userData); if (hay != null) G.userData.hay.visible = hay; G.userData.keyin?.(); if (G.parent) G.updateMatrixWorld(true) }); return G
 }
 const tayyor = (tur, c, yur) => { const G = model(tur, xira(c), yur === 1 ? 0 : 1, oynaMat()); if (yur) { const h = haydovchi().make(false); h.position.set(...haydovchiJoy(tur)); G.add(h); G.userData.hay = h } return G }
 const xira = c => { const q = new T.Color(c), l = Math.max(q.r, q.g, q.b); if (l > .55) q.multiplyScalar((.55 + (l - .55) * .15) / l); return '#' + q.getHexString() } // och bo'yoq quyoshda oqarib ketmasin

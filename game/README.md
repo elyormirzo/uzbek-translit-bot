@@ -104,10 +104,11 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 ## Tayyor 3D modellar
 
-`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, keyin `yig.mjs`).
+`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py` yoki `damas.py`, keyin `yig.mjs`).
 
 | Fayl | Asli | Muallif | Litsenziya | O‘zgartirildi |
 |---|---|---|---|---|
 | `neksiya.js` | [Daewoo - Nexia\Cielo](https://sketchfab.com/3d-models/daewoo-nexiacielo-90006f59fd594d2b95f1469f651491f1) | [sMoKi](https://sketchfab.com/SevKa) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zang olib tashlandi, rangi almashadigan qilindi, chiroqlar tozalandi, davlat raqami qo‘shildi, soddalashtirildi |
+| `damas.js` | [Chevrolet Damas](https://sketchfab.com/3d-models/chevrolet-damas-70f8556e4b3840e7b975f0e000b54757) | [own.guest](https://sketchfab.com/own.guest) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | ranglari bitta atlasga yig‘ildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
 
 Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mualliflar”).

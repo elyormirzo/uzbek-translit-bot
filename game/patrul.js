@@ -8,7 +8,7 @@ const yol = (t, w = 2048, h = 128, f = KOK) => once('y' + t + f, () => { const [
 const nishon = () => once('nishon', () => { const [c, g] = canvas(128, 128); g.translate(64, 64); for (const [r, f] of [[62, '#4a3a22'], [58, '#b9924a'], [52, '#4a3a22'], [38, '#e6dcc0'], [32, '#6f8fa8'], [18, '#b9924a']]) { g.fillStyle = f; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill() } g.fillStyle = '#f3f1e4'; for (let i = 0; i < 24; i++) { g.rotate(TAU / 24); g.fillRect(-2, 47, 4, 8) } const m = patch(new T.MeshStandardMaterial({ map: tex(c), roughness: .4 })); return m })
 // yon sirtga yopishgan tasma: har nuqta kuzovga nur otib topiladi. y(z) - o'rta balandligi
 function yopish(G, s, z0, z1, y, h, m, nz = 28, d = .006) {
-  G.updateMatrixWorld(true); const R = new T.Raycaster(), O = []; G.traverse(o => { if (o.isMesh && o.material === M.paint) O.push(o) }); const p = [], u = [], ix = [], V = 3; let old = .8
+  G.updateMatrixWorld(true); const R = new T.Raycaster(), O = []; G.traverse(o => { if (o.isMesh && (o.material === M.paint || o.userData.kuzov)) O.push(o) }); const p = [], u = [], ix = [], V = 3; let old = .8
   for (let i = 0; i <= nz; i++) for (let j = 0; j <= V; j++) { const t = i / nz, z = z0 + (z1 - z0) * t, Y = y(z) + h * (j / V - .5); R.set(new T.Vector3(s * 3, Y, z), new T.Vector3(-s, 0, 0)); const q = R.intersectObjects(O, false)[0], x = q ? Math.abs(q.point.x) : old; if (q) old = x; p.push(s * (x + d), Y, z); u.push(s > 0 ? 1 - t : t, j / V); if (i < nz && j < V) { const a = i * (V + 1) + j, b = a + V + 1; s > 0 ? ix.push(a, a + 1, b, b, a + 1, b + 1) : ix.push(a, b, a + 1, b, b + 1, a + 1) } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); const e = new T.Mesh(g, m); e.receiveShadow = true; G.add(e); return e
 }
@@ -22,7 +22,7 @@ export function ypxMashina() {
   uzunMigalka(G, 1.505, .1); return G
 }
 // tez yordam: oq Damas, qizil yo'lak, tomida ko'k chiroq
-export function tezYordam() { const G = mashina('damas', '#ecebe7'); for (const s of [-1, 1]) yopish(G, s, -1.35, 1.6, () => .78, .2, yol(s > 0 ? [['TEZ YORDAM', .3], ['103', .8]] : [['TEZ YORDAM', .3], ['103', .8]], 2048, 128, '#c4242c')); uzunMigalka(G, 1.88, -.6); for (const q of G.ch) q.qizil = false; return G }
+export function tezYordam() { const G = mashina('damas', '#ecebe7'), bezak = () => { const r = G.rotation.clone(), p = G.position.clone(); G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); for (const s of [-1, 1]) yopish(G, s, -1.35, 1.6, () => .78, .2, yol([['TEZ YORDAM', .3], ['103', .8]], 2048, 128, '#c4242c')); uzunMigalka(G, 1.88, -.6); for (const q of G.ch) q.qizil = false; G.position.copy(p); G.rotation.copy(r) }; bezak(); G.userData.keyin = bezak; return G } // tayyor model kelganda yozuvlar yangi kuzovga qayta yopishadi
 
 // ---------------- UAZ: L 4.05, W 1.76, H 2.0; oldi -z
 export const UAZ = [4.05, 1.76, 2.02]
