@@ -1,15 +1,48 @@
 // Toshkent obidalari (shahar rejimi uchun): Hazrati Imom, Alisher Navoiy teatri, Mustaqillik maydoni
 // Koordinata atrof.js dagidek: yo'l chapda, bino yo'lga (-x) qaraydi, joy x 20..112, z -98..58
 import * as T from './vendor/three.module.min.js'
-import { Build, rng, tex, canvas } from './real.js'
+import { Build, rng, tex, canvas, textMat } from './real.js'
 import { mat, devor, qosh, koshinMat, ravoq } from './chorsu.js'
 import { yordam } from './atrof.js'
+import { MODEL, olcham, oynasi } from './mashina.js'
 const HP = Math.PI / 2, TAU = HP * 4, { yozuv, oyna, naqsh, pl, old, daraxt, buta, archa, fonar, skam, zina, bayroq, gumbaz } = yordam
 let suvM; const suv = () => suvM ||= (() => { const [c, g] = canvas(256); g.fillStyle = '#3d9bb0'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { g.strokeStyle = i % 2 ? '#8fd3dc66' : '#1f6f8a66'; g.lineWidth = 2 + i % 3; const x = i * 71 % 256, y = i * 37 % 256; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 18, y - 6, x + 40, y); g.stroke() } return mat(c, { roughness: .08 }) })()
 const hovuz = (k, x, z, w, d) => { k.box('granite', x, .32, z, w + .8, .5, d + .8, '#b9a596'); k.add(suv(), pl(w, d, w / 5, d / 5), x, .585, z, '#fff', { rx: -HP }) }
 const otil = (k, x, z, h, R = .5, n = 7) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; k.tube('lamp', [[x, .5, z], [x + Math.cos(a) * R * .5, h, z + Math.sin(a) * R * .5], [x + Math.cos(a) * R * 1.3, .6, z + Math.sin(a) * R * 1.3]], .035, '#dfeef2', { n: 8, seg: 4, glow: .9 }) } k.cyl('lamp', x, h * .55, z, .03, .08, h * 1.05, '#eef6f8', { seg: 6, glow: .95 }) }
 
+// Sergeli mashina bozori joylashuvi: qatorda 14 ta joy, x = JX(n). Ko'rgazma [tur, x, z, burilish], to'ldiruvchi mashinalar [x, z, burilish]
+const JX = n => 32.1 + 3.3 * n, SHIM = -30, JAN = -10
+export const KORGAZMA = [...[['tiko', 1], ['matiz', 4], ['damas', 6], ['neksiya', 9], ['neksiya2', 11]].map(([t, n]) => [t, JX(n), SHIM, Math.PI]), ...[['kobalt', 2], ['lasetti', 5], ['jentra', 8], ['malibu', 11]].map(([t, n]) => [t, JX(n), JAN, 0])]
+export const QATOR = [[JX(12), JAN, 0], [JX(13), SHIM, Math.PI], ...Array.from({ length: 28 }, (_, n) => [JX(n >> 1), n & 1 ? JAN : SHIM, n & 1 ? 0 : Math.PI]).filter(([x, z]) => !(x === JX(12) && z === JAN) && !(x === JX(13) && z === SHIM) && !KORGAZMA.some(q => q[1] === x && q[2] === z)), ...[0, 2, 3, 5, 8, 9, 12].flatMap(n => [[JX(n), -44, 0], [JX(13 - n), 4, Math.PI]])]
+export const SONI = tel => tel ? 13 : QATOR.length
+export function bozorTosiq(tel) { const k = new Build(); for (const [t, x, z] of KORGAZMA) { const [L, W, H] = olcham(t); k.box('matte', x, H / 2, z, W, H, L, '#fff') } for (const [x, z] of QATOR.slice(0, SONI(tel))) k.box('matte', x, .7, z, 1.7, 1.4, 4.4, '#fff'); return k }
+export const narx = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ')
 const O = {
+  // -------------------------------------------------- Sergeli mashina bozori: och yashil ustunli soyabonlar, sariq chiziqli asfalt, oynadagi narx qog'ozlari
+  sergeli(k, r) {
+    const YA = '#4cc07f', Y2 = '#3da46b', fl = (m, x, y, z, w, d, c) => k.add(m, new T.PlaneGeometry(w, d, 1, 1), x, y, z, c, { rx: -HP }); k.add('asphalt', pl(76, 78, 12, 12), 63, .158, -20, '#c4c6c8', { rx: -HP })
+    // soyabonlar: qator ustidagi ravoqsimon tom
+    for (const [z0, z1] of [[-48, -25.5], [-14.5, 8]]) { const zc = (z0 + z1) / 2, w = z1 - z0, x0 = 30, x1 = 77, arc = (R, y) => { const P = []; for (let i = 0; i <= 12; i++) { const t = i / 6 - 1; P.push([zc + t * w / 2, y + (1 - t * t) * R]) } return P }
+      const P = arc(2.6, 5.9), v = [], u = [], ix = []; P.forEach(([z, y], i) => { v.push(x0, y, z, x1, y, z); u.push(0, i, 8, i); if (i) { const a = i * 2 - 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3) } }); for (const s of [0, 1]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(s ? ix : ix.map((q, i, a) => a[i - i % 3 + [0, 2, 1][i % 3]])); g.computeVertexNormals(); k.add(s ? 'white' : 'paint', g, 0, s ? .05 : 0, 0, s ? '#e9efee' : '#a9b8b4') }
+      for (let i = 0; i <= 7; i++) { const x = 30.45 + i * 6.6, q = arc(2.5, 5.81).filter((_, j) => j % 2 === 0); k.tube('paint', q.map(([z, y]) => [x, y, z]), .06, YA, { n: 12, seg: 5 }); k.box('paint', x, 5.77, zc, .09, .1, w, YA); for (const [z, y] of q.slice(1, -1)) k.box('paint', x, (5.77 + y) / 2, z, .05, y - 5.77, .05, Y2); for (const z of [z0 + .3, zc, z1 - .3]) { k.cyl('paint', x, 3.4, z, .12, .12, 4.8, YA, { seg: 10 }); for (let e = 0; e < 4; e++) k.cyl('paint', x, .3 + e * .24, z, .15, .15, .24, e % 2 ? '#f2c21c' : '#1b1c1e', { seg: 10 }) } }
+      for (const z of [z0, z1]) k.box('paint', (x0 + x1) / 2, 5.85, z, x1 - x0, .22, .12, YA) }
+    // sariq to'xtash chiziqlari
+    fl('plaster', 52, .166, -22.7, 52, 5.4, '#b5aea0'); for (const z of [-25.4, -14.6]) fl('plaster', 53.5, .174, z, 47, .13, '#f0c02a'); for (const z of [-30, -44, -10, 4]) for (let x = 30.45; x < 78; x += 3.3) fl('plaster', x, .172, z, .12, 5, '#f0c02a')
+    // narx qog'ozlari va model nomi
+    for (const [t, x, z, ry] of KORGAZMA) { const [y, zo, q] = oynasi(t), D = Math.cos(ry), N = MODEL[t]; const yop = (mt, w, h, dx, dy) => { const g = new T.PlaneGeometry(w, h).rotateY(Math.PI).rotateX(q).translate(-dx, y + dy * Math.cos(q) + .158, zo + dy * Math.sin(q)).rotateY(ry); k.add(mt, g, x, 0, z, '#fff') }; yop(textMat('SOTILADI', '#fbfbf7', '#c4161c', false, 256, 128), .36, .2, -.24, .02); yop(textMat(narx(N[1]), '#fbfbf7', '#1b2a4a', false, 256, 128), .4, .2, .2, .02)
+      k.add(textMat(N[0].toUpperCase(), '#174f9e', '#ffffff', false, 512, 128), new T.PlaneGeometry(2.3, .56), x, 4.6, z + D * -4.7, '#fff', { ry: D < 0 ? 0 : Math.PI }); for (const e of [-.9, .9]) k.box('metal', x + e, 5.3, z - D * 4.7, .02, .9, .02, '#8a9296') }
+    for (const [t, a, x, z, s] of [['TEXNIK KO‘RIK', '#3f9a35', 40.35, -25.6, 1], ['OLAMAN · SOTAMAN', '#c4161c', 53.55, -14.4, -1], ['AVTOKREDIT', '#1554a8', 73.35, -14.4, -1]]) for (const e of [s, -s]) k.add(textMat(t, a, '#ffffff', false, 1024, 224), new T.PlaneGeometry(6.2, 1.36), x, 4.75, z + e * .03, '#fff', { ry: e > 0 ? 0 : Math.PI })
+    // kapoti ochiq mashinalar: xaridor motorini ko'ryapti
+    for (const [[x, z, ry], c] of [[QATOR[0], '#ecebe7'], [QATOR[1], '#a9afb3']]) { const D = Math.cos(ry), f = z - D * 2; k.box('matte', x, 1.06, z - D * 1.66, 1.24, .05, .74, '#17191b'); k.box('metal', x + .16, 1.1, z - D * 1.66, .5, .07, .36, '#8d9396'); k.box('matte', x - .4, 1.1, z - D * 1.6, .24, .08, .3, '#2a4a86'); for (const [m, e, q] of [['paint', 0, c], ['matte', .025, '#303336']]) k.box(m, x, 1.6 + e * .5, z - D * (1.6 + e), 1.34, 1.05, .03, q, { rx: D * -.62 }); k.tube('metal', [[x + .55, 1.1, f + D * .2], [x + .5, 1.72, z - D * 1.72]], .012, '#5a5f63', { n: 2, seg: 4 }) }
+    // darvoza
+    for (const e of [-1, 1]) { k.box('paint', 24, 3.4, -20 + e * 8.6, .7, 6.8, .7, YA); for (let i = 0; i < 4; i++) k.box('paint', 24, .32 + i * .34, -20 + e * 8.6, .76, .34, .76, i % 2 ? '#f2c21c' : '#1b1c1e') } k.box('paint', 24, 6.3, -20, .5, 1.9, 18, '#174f9e'); k.box('paint', 24, 7.35, -20, .7, .2, 18.6, YA); k.box('paint', 24, 5.25, -20, .7, .2, 18.6, YA); for (const s of [-1, 1]) k.add(textMat('SERGELI MASHINA BOZORI', '#174f9e', '#ffffff', false, 1024, 96), new T.PlaneGeometry(16.6, 1.5), 24 + s * .27, 6.3, -20, '#fff', { ry: s * HP })
+    // panjara, reklama devori
+    for (const [a, b] of [[-57, -29], [-11, 17]]) { for (let z = a; z <= b; z += 3.5) k.box('paint', 23.6, .9, z, .1, 1.6, .1, Y2); for (const y of [.6, 1.1, 1.6]) k.box('paint', 23.6, y, (a + b) / 2, .05, .06, b - a, YA) }
+    const RE = [['MOTOR MOYI', '#1554a8', '#ffffff'], ['SHINA VA DISK', '#1b2a4a', '#ffd23a'], ['AKKUMULYATOR', '#c4161c', '#ffffff'], ['AVTOSUG‘URTA', '#12805a', '#ffffff'], ['EHTIYOT QISMLAR', '#1554a8', '#ffd23a']]; k.box('devor', 90, 1.7, -20, .3, 3.2, 74, '#cfd6da'); for (let i = 0; i < 10; i++) { const [t, a, b] = RE[i % 5]; k.add(textMat(t, a, b, false, 512, 160), new T.PlaneGeometry(6.8, 2.2), 89.8, 1.9, -53.5 + i * 7.45, '#fff', { ry: -HP }) }
+    // xizmat do'konchalari
+    for (const [i, [t, c]] of [['NOTARIUS', '#1f6f8a'], ['SUG‘URTA', '#12805a'], ['CHOYXONA', '#b5532a']].entries()) { const x = 34 + i * 13, z = 15; k.box('devor', x, 1.65, z, 9, 3, 4.6, '#ece6d8'); k.box('paint', x, 3.25, z, 9.6, .3, 5.4, '#e8efec'); { const g = new T.CylinderGeometry(1, 1, 5.6, 14, 1, false, -HP, Math.PI).rotateX(-HP).scale(3.1, .75, 1); k.add('paint', g, x, 3.4, z, '#2fa394'); for (const s of [-1, 1]) k.box('paint', x + s * 3.95, 3.5, z, 1.9, .22, 5.5, '#2fa394') } k.add(textMat(t, c, '#ffffff', false, 512, 96), new T.PlaneGeometry(5.4, .8), x, 2.75, z - 2.34, '#fff', { ry: Math.PI }); k.add(oyna('#3b4f5a', '#f1ede2', 4, 2), pl(4.4, 1.5), x + 1.2, 1.45, z - 2.33, '#fff', { ry: Math.PI }); k.box('bark', x - 2.6, 1.2, z - 2.33, 1.1, 2.1, .08, '#6d4a30'); skam(k, x + 1.4, z - 3.6) }
+    for (const z of [-52, -20, 12]) fonar(k, 81, z, '#4a5054'); for (const z of [-50, 24]) fonar(k, 20, z, '#4a5054'); daraxt(k, r, [[30, 30], [44, 36, 9], [58, 32], [28, 46], [40, 50], [54, 46], [30, -70], [46, -76, 9], [58, -68], [36, -88], [52, -92]])
+  },
   // -------------------------------------------------- Hazrati Imom majmuasi: Tillashayx uslubidagi jome masjid, ikki baland g'isht minora, Baroqxon madrasasi
   imom(k, r) {
     const KSH = koshinMat(), GI = '#f0d3a0', GO = '#dcb884', Z = -32, X = 66; k.add('paving', new T.PlaneGeometry(44, 120), 42, .152, Z + 8, '#d8cbb6', { rx: -HP })

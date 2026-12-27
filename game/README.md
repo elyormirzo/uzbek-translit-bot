@@ -40,14 +40,15 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `uylar.js`: yo‘l chetidagi uylar. 9 qavatli ravoqli, 5 qavatli panjarali (torsida koshin mozaika), 4 qavatli g‘ishtin uy va mahalla uylari; naqshlar shu yerda chiziladi, namunalar gazeta.uz va mytashkent.uz suratlari.
 
-`mashina.js`: ko‘chadagi mashinalar. Neksiya, Kobalt, Matiz va Damasga o‘xshash to‘rt shakl, zavod belgisiz; ko‘pi oq.
+`mashina.js`: ko‘chadagi mashinalar. Neksiya 1 va 2, Lasetti, Jentra, Malibu, Kobalt, Matiz, Tiko va Damasga o‘xshash to‘qqiz shakl, zavod belgisiz; ko‘pi oq. Narx va tezliklar ham shu yerda (`MODEL`).
+- `yuz.js`: shu mashinalarning old va orqa yuzi (chiroq, panjara, bamper, davlat raqami). Haqiqiy suratlarga qarab kodda chizilgan, tashqi model yoki rasm ishlatilmagan.
 
 `mozaika.js`: uylar torsidagi 9 ta koshin panno (kosmonavt, samolyotlar, dirijabl, “Suv”, karnaychi, dutorchi va raqqosa, Shirin, Chilonzordagi birinchi mozaika, aeroport naqshi). Namuna: gazeta.uz, “Гид по знаковым мозаикам Ташкента”; suratlar olinmagan, hammasi kodda chizilgan, bitta atlasda.
 - `bozor.js`: bozor hayoti (Chorsu, Farg‘ona yo‘li, Farhod): mangal, osh qozoni, tandir, choyxona, sopol laganlar, ziravor, do‘ppi, tarvuz; sotuvchi va xaridorlar, aravakash, non ko‘targan yigit, kaptarlar, tutun, kechki chiroqlar
 - `bozor-ovoz.js`: bozor ovozi. Yozuv emas, brauzerda hisoblanadi (litsenziya masalasi yo‘q): olomon g‘ovuri, mangal jizillashi, kapgir, piyola, kaptarlar; masofa va eshikka qarab o‘zgaradi
-- `shahar.js`: “Shahar bo‘ylab” erkin sayr. 4 × 3 kvartalli kichik Toshkent, 10 qahramon, 12 joy, piyoda yurish va yugurish, Neksiya, Tiko, Damas, Matiz, avtobus, tramvay va trolleybus haydash, metroga tushib qaytish, Teleminoraga chiqish, xarita. To‘siqlar geometriyaning o‘zidan 0,4 m katakli xaritaga olinadi, bo‘laklar yaqinlashganda bittalab yuklanadi. Kvartallar joylashuvi o‘yin uchun ixchamlashtirilgan, haqiqiy xaritaga teng emas
-- `vazifa.js`: sayrdagi yordam vazifalari (20 ta): paket ko‘tarishish, bolalar va ko‘zi ojiz kishini yo‘ldan o‘tkazish, kuzatib qo‘yish, yetkazish, bolani topish, sochilganni terish, tramvay va trolleybus haydab berish. Mashinada kira: yo‘l chetidagi yo‘lovchini manziliga eltish. Hamyon, bozor do‘koni, mashina savdosi. Pul va hisob `localStorage`da saqlanadi
-- `obida.js`: faqat sayrda bor obidalar: Hazrati Imom majmuasi, Alisher Navoiy teatri, Mustaqillik maydoni
+- `shahar.js`: “Shahar bo‘ylab” erkin sayr. 4 × 3 kvartalli kichik Toshkent, 10 qahramon, 13 joy, piyoda yurish va yugurish, Neksiya, Tiko, Damas, Matiz, avtobus, tramvay va trolleybus haydash, metroga tushib qaytish, Teleminoraga chiqish, xarita. To‘siqlar geometriyaning o‘zidan 0,4 m katakli xaritaga olinadi, bo‘laklar yaqinlashganda bittalab yuklanadi. Kvartallar joylashuvi o‘yin uchun ixchamlashtirilgan, haqiqiy xaritaga teng emas
+- `vazifa.js`: sayrdagi yordam vazifalari (21 ta): paket ko‘tarishish, bolalar va ko‘zi ojiz kishini yo‘ldan o‘tkazish, kuzatib qo‘yish, yetkazish, bolani topish, sochilganni terish, tramvay va trolleybus haydab berish. Mashinada kira: yo‘l chetidagi yo‘lovchini manziliga eltish. Hamyon, bozor do‘koni, mashina savdosi. Pul va hisob `localStorage`da saqlanadi
+- `obida.js`: faqat sayrda bor joylar: Hazrati Imom majmuasi, Alisher Navoiy teatri, Mustaqillik maydoni va Sergeli mashina bozori (mashina sotib olish shu yerda)
 
 `dokon.js`: do‘konlar. 9 xil vitrina (non, dorixona, choyxona, kitob, oshxona, gul, market, sartarosh, meva), 5 xil peshlavha (lotin va kirill) va eshik oldidagi mollar.
 
