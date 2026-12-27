@@ -106,7 +106,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 ## Tayyor 3D modellar
 
-`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, `damas.py`, `matiz.py` yoki `tiko.py`, keyin `yig.mjs`).
+`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, `damas.py`, `matiz.py`, `tiko.py` yoki `malibu.py`, keyin `yig.mjs`).
 
 | Fayl | Asli | Muallif | Litsenziya | O‘zgartirildi |
 |---|---|---|---|---|
@@ -115,5 +115,6 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 | `matiz.js` | [Daewoo-matiz](https://sketchfab.com/3d-models/daewoo-matiz-61be0476f0d64a9d8b37e4cdbc430fff) | [Serial Designation N-0X0010010](https://sketchfab.com/elijahforonda631) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | tomi kuzov rangida, tyuning qismlari, zavod belgisi va motor olib tashlandi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
 | `tarmoq.js`, `binolar.js`, `xarita.webp` | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Toshkent markazi: ko‘chalar to‘g‘ri bo‘laklarga soddalashtirilib, 2,5 baravar qisqartirildi, qolgani xarita foni qilib chizildi |
 | `tiko.js` | [Tico car](https://sketchfab.com/3d-models/tico-car-d9c29cddd29847b49682be539fa79cfc) | [Jamshidbek](https://sketchfab.com/Jamshidbek) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zangli bo‘yoq o‘rniga toza bo‘yoq, o‘rindiqlar, panel va rul qo‘shildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
+| `malibu.js` | [Chevrolet Malibu 2022](https://sketchfab.com/3d-models/chevrolet-malibu-2022-a155e069dbf84db0b3454ba313d0e79f) | [slavanik24250794](https://sketchfab.com/slavanik24250794) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zavod belgisi va yozuvi olib tashlandi, eshik ustunlari qora qilindi, davlat raqami qo‘shildi, soddalashtirildi |
 
 Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mualliflar”).
