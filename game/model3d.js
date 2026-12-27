@@ -2,7 +2,7 @@
 import * as T from './vendor/three.module.min.js'
 import { patch, sifat } from './real.js'
 const bin = (s, C) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new C(a.buffer) }
-const FAYL = { neksiya: () => import('./neksiya.js'), damas: () => import('./damas.js'), matiz: () => import('./matiz.js'), tiko: () => import('./tiko.js'), malibu: () => import('./malibu.js') }, JOY = { neksiya: [-.37, .42, .01], damas: [-.36, .8, -.7], matiz: [-.34, .5, -.08], tiko: [-.3, .47, .08], malibu: [-.38, .42, .05] } // JOY: haydovchi o'rni
+const FAYL = { neksiya: () => import('./neksiya.js'), damas: () => import('./damas.js'), matiz: () => import('./matiz.js'), tiko: () => import('./tiko.js'), malibu: () => import('./malibu.js'), volga: () => import('./volga.js'), jiguli: () => import('./jiguli.js') }, JOY = { neksiya: [-.37, .42, .01], damas: [-.36, .8, -.7], matiz: [-.34, .5, -.08], tiko: [-.3, .47, .08], malibu: [-.38, .42, .05], volga: [-.36, .53, 0], jiguli: [-.33, .53, .04] } // JOY: haydovchi o'rni
 const tayyor = {}, yuk = {}, qism = {}, mat = {}, rangli = {}
 export const bormi = t => !!FAYL[t], keldimi = t => !!tayyor[t], haydovchiJoy = t => JOY[t]
 // rasmlari ham ochilgach tayyor bo'ladi: aks holda mashina bir lahza qora ko'rinardi

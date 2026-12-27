@@ -9,7 +9,7 @@ import { buildAtrof, buildMinora } from './atrof.js'
 import { buildObida, bozorTosiq } from './obida.js'
 import { buildBozor, bozorOch, bozorYop, bozorYur, bozorEshit, tutun, Q as BQ } from './bozor.js'
 import { mashina, MODEL, olcham } from './mashina.js'
-import { avtobus, AVTOBUS, AVTOLAR } from './avtobus.js'
+import { avtobus, AVTOBUS, AVTOLAR, bohdanYukla } from './avtobus.js'
 import { jonla, yurgiz } from './jon.js'
 import { Vazifalar, som } from './vazifa.js'
 import { Yhx, Ppx, TEZ } from './yhx.js'
@@ -299,7 +299,7 @@ export class Shahar {
   // ---------------- oqimdagi mashinalar
   // ko'cha bo'ylab: e - ko'cha, d - yo'nalish, u - joyi, l - bo'lak; burilishda P bo'ylab s
   mashinalar(dt) {
-    const m = this.men, TL = this.D.TEL, n = TL ? 9 : 20, X = XIYOBON, qosh = (c, px, av) => { const mm = av ? avtobus(av) : px ? uaz() : this.D.sedan(); if (px) milt(mm, 0, 0); this.D.scene.add(mm); this.oqim.push({ m: mm, px, avto: av, L: av ? AVTOBUS[av].L : 4.4, W: av ? AVTOBUS[av].W : px ? UAZ[1] : 1.65, v: 8, max: px || av ? 7.5 : 8.5 + Math.random() * 4, ...c }) }
+    bohdanYukla(); const m = this.men, TL = this.D.TEL, n = TL ? 9 : 20, X = XIYOBON, qosh = (c, px, av) => { const mm = av ? avtobus(av) : px ? uaz() : this.D.sedan(); if (px) milt(mm, 0, 0); this.D.scene.add(mm); this.oqim.push({ m: mm, px, avto: av, L: av ? AVTOBUS[av].L : 4.4, W: av ? AVTOBUS[av].W : px ? UAZ[1] : 1.65, v: 8, max: px || av ? 7.5 : 8.5 + Math.random() * 4, ...c }) }
     for (let uri = this.oqim.length < n && this.sek % 5 === 0 ? this.sek < 200 ? 6 : 2 : 0; uri-- > 0;) { const b = Math.random() * TAU, r = 60 + Math.random() * 70, k = ko_(m.x + Math.cos(b) * r, m.z + Math.sin(b) * r); if (k && k.d < 70) { const e = k.e, d = Math.random() < .5 ? 1 : -1, l = bol(e)[Math.random() * bol(e).length | 0], u = k.u, [x, z] = nuqta(e, d, u, l), jz = e === X.e ? X.l(x, z)[1] : 99, D = Math.hypot(x - m.x, z - m.z)
       if (u > e.ra + 2 && u < e.L - e.rb - 2 && D > 55 && D < 150 && !(e === X.e && d === X.d && jz < 38 && jz > -70) && !this.O.some(q => Math.hypot(q.x - x, q.z - z) < 11)) { const A = this.oqim.filter(c => c.avto), av = A.length < (TL ? 2 : 4) && D > 65 && u > e.ra + 9 && u < e.L - e.rb - 9 && Math.random() < (A.length ? .25 : .7) ? AVTOLAR.filter(t => !A.some(c => c.avto === t))[Math.random() * Math.max(1, AVTOLAR.length - A.length) | 0] || 'man' : null
         const L = bol(e), lv = av ? L.at(-1) : l, [xv, zv] = av ? nuqta(e, d, u, lv) : [x, z]; if (!av || !this.O.some(q => Math.hypot(q.x - xv, q.z - zv) < 15)) qosh({ e, d, l: lv, u, x: xv, z: zv, a: yonal(e, d) }, !av && !this.oqim.some(c => c.px) && Math.random() < .12, av) } } }

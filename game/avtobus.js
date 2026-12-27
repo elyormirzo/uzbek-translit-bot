@@ -6,9 +6,16 @@ const HP = Math.PI / 2, TUN = '#14181b', REZ = '#0c0e10'
 export const AVTOBUS = {
   man: { L: 11.9, W: 2.5, H: 2.98, r: .34, R: .48, oq: [-3.25, 2.62], esh: [[-5.32, -4.2], [-.95, .35], [3.62, 4.8]], bel: 1.42, tepa: 2.62, rang: '#62b52a', tom: '#6cc030', gaz: 1, yoz: 'CHORSU', no: '01 740 TBA' },
   saz: { L: 10.3, W: 2.42, H: 2.92, r: .3, R: .46, oq: [-2.72, 2.35], esh: [[-4.66, -3.6], [-.55, .7]], bel: 1.4, tepa: 2.6, rang: '#e9e9e4', tom: '#e6e6e0', yoz: '190', yoz2: 'MASHINASOZLAR METROSI', no: '01 814 YHA' },
-  kichik: { L: 7.3, W: 2.24, H: 2.82, r: .36, R: .41, oq: [-1.98, 1.72], esh: [[-3.2, -2.52], [.18, 1.02]], bel: 1.4, tepa: 2.42, rang: '#e4e6e5', tom: '#dfe1e0', yoz: 'VOKZAL', no: '01 312 SBA' }
+  kichik: { L: 7.3, W: 2.24, H: 2.82, r: .36, R: .41, oq: [-1.98, 1.72], esh: [[-3.2, -2.52], [.18, 1.02]], bel: 1.4, tepa: 2.42, rang: '#e4e6e5', tom: '#dfe1e0', yoz: 'VOKZAL', no: '01 312 SBA' },
+  bohdan: { L: 7.2, W: 2.36, H: 2.6 } // tayyor model (bohdan.js), fayli kelgach oqimga qo'shiladi
 }
-export const AVTOLAR = Object.keys(AVTOBUS)
+export const AVTOLAR = ['man', 'saz', 'kichik']
+let boh = null, yuk
+export const bohdanYukla = () => yuk ||= import('./bohdan.js').then(async ({ M }) => {
+  const o = (s, C) => { const b = atob(s), a = Uint8Array.from(b, c => c.charCodeAt(0)); return new C(a.buffer) }, rasm = async (s, rang) => { const im = new Image(); im.src = s; await im.decode(); const x = new T.Texture(im); x.flipY = false; x.anisotropy = 8; if (rang) x.colorSpace = T.SRGBColorSpace; x.needsUpdate = true; return x }, [map, r] = await Promise.all([rasm(M.rang, 1), rasm(M.orm)])
+  const g = new T.BufferGeometry(), p = Float32Array.from(o(M.p, Int16Array), v => v * M.q / 32767); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(o(M.n, Int8Array), 3, true)); g.setAttribute('uv', new T.BufferAttribute(o(M.u, Uint16Array), 2, true)); g.setIndex(new T.BufferAttribute(o(M.i, Uint16Array), 1))
+  boh = [g, patch(new T.MeshStandardMaterial({ map, roughnessMap: r, roughness: 1, metalness: 0, side: T.DoubleSide, envMapIntensity: 1.5 }))]; AVTOLAR.push('bohdan')
+}).catch(() => { yuk = null })
 const PAST = .3, kesh = {}
 // sirtga chizish: x - metr, y - yerdan balandlik
 function sirt(g, w, x0, k, H1, fn) { g.save(); g.setTransform(k, 0, 0, -k, -x0 * k, H1 * k); fn(); g.restore() }
@@ -62,6 +69,7 @@ function orqaChiz(q, t, C) {
 const mat = (w, h, k, x0, H1, fn) => { const [c, g] = canvas(Math.round(w * k), Math.round(h * k)), [d, s] = canvas(c.width, c.height); s.setTransform(k, 0, 0, -k, -x0 * k, H1 * k); sirt(g, w, x0, k, H1, () => fn(qurol(g, s))); const m = tex(c), r = new T.CanvasTexture(d); for (const e of [m, r]) { e.wrapS = e.wrapT = T.ClampToEdgeWrapping } m.anisotropy = 8; return patch(new T.MeshStandardMaterial({ map: m, roughnessMap: r, roughness: 1, metalness: 0, alphaTest: .5, envMapIntensity: 1.5 })) }
 function gildirak(k, R, x, z, s) { k.cyl('matte', x, R, z, R, R, .28, '#17181a', { rz: HP, seg: 22 }); k.cyl('metal', x + s * .125, R, z, R * .62, R * .62, .04, '#a9aeb0', { rz: HP, seg: 20 }); k.cyl('matte', x + s * .135, R, z, R * .5, R * .5, .03, '#5d6467', { rz: HP, seg: 20 }); k.cyl('metal', x + s * .16, R, z, R * .2, R * .24, .07, '#c3c7c9', { rz: HP, seg: 12 }); for (let i = 0; i < 8; i++) { const a = i * HP / 2; k.cyl('metal', x + s * .155, R + Math.cos(a) * R * .37, z + Math.sin(a) * R * .37, .022, .022, .03, '#d3d6d7', { rz: HP, seg: 6 }) } }
 export function avtobus(t) {
+  if (t === 'bohdan') { const G = new T.Group(), m = new T.Mesh(...boh); m.castShadow = m.receiveShadow = true; G.add(m); return G }
   const key = t + sifat.q; if (kesh[key]) return kesh[key].make()
   const C = AVTOBUS[t], { L, W, H, r } = C, k = kesh[key] = new Build(), past = sifat.q < 1, px = past ? 80 : 150, w2 = W / 2, l2 = L / 2, YB = H - .3, yoy = r * HP, ol = W - 2 * r + 2 * yoy
   const ich = y => y < YB ? .035 * Math.max(0, (y - 1.4) / (YB - 1.4)) ** 2 : .035 + .24 * (1 - Math.sqrt(Math.max(0, 1 - ((y - YB) / (H - YB)) ** 2))), Y = [PAST, .8, 1.4, 1.9, 2.3, YB, ...[.3, .55, .75, .9, 1].map(q => YB + (H - YB) * q)]

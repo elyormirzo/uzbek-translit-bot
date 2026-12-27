@@ -110,7 +110,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 ## Tayyor 3D modellar
 
-`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, `damas.py`, `matiz.py`, `tiko.py` yoki `malibu.py`, keyin `yig.mjs`).
+`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, `damas.py`, `matiz.py`, `tiko.py`, `malibu.py`, `volga.py` yoki `jiguli.py`, keyin `yig.mjs`; sariq avtobusni `bohdan.py` bir o‘zi yozadi va uni `avtobus.js` ochadi).
 
 | Fayl | Asli | Muallif | Litsenziya | O‘zgartirildi |
 |---|---|---|---|---|
@@ -120,5 +120,8 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 | `tarmoq.js`, `binolar.js`, `xarita.webp` | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | Toshkent markazi: ko‘chalar to‘g‘ri bo‘laklarga soddalashtirilib, 2,5 baravar qisqartirildi, qolgani xarita foni qilib chizildi |
 | `tiko.js` | [Tico car](https://sketchfab.com/3d-models/tico-car-d9c29cddd29847b49682be539fa79cfc) | [Jamshidbek](https://sketchfab.com/Jamshidbek) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zangli bo‘yoq o‘rniga toza bo‘yoq, o‘rindiqlar, panel va rul qo‘shildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
 | `malibu.js` | [Chevrolet Malibu 2022](https://sketchfab.com/3d-models/chevrolet-malibu-2022-a155e069dbf84db0b3454ba313d0e79f) | [slavanik24250794](https://sketchfab.com/slavanik24250794) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zavod belgisi va yozuvi olib tashlandi, eshik ustunlari qora qilindi, davlat raqami qo‘shildi, soddalashtirildi |
+| `volga.js` | [Volga Gaz 3110 LOW POLY](https://sketchfab.com/3d-models/volga-gaz-3110-low-poly-5e7e4da8b86c4ab5a1ea833f8b93d1fe) | [Royd45](https://sketchfab.com/Royd45) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zavod belgisi olib tashlandi, o‘rindiqlar va panel qo‘shildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi |
+| `jiguli.js` | [Lada 2107](https://sketchfab.com/3d-models/lada-2107-dbe677c06c72447b93a053348f46c4da) | [davidmarton1987](https://sketchfab.com/davidmarton1987) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zavod belgisi va ko‘rinmaydigan osti olib tashlandi, o‘rindiqlar va panel qo‘shildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
+| `bohdan.js` | [Bohdan bus](https://sketchfab.com/3d-models/bohdan-bus-bb09481350b647219288ca7cfe4f5b1e) | [Vishchun](https://sketchfab.com/vishchun) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zavod yozuvi, belgisi va xorijiy yo‘nalish taxtasi olib tashlandi, davlat raqami va “Vokzal” yozuvi qo‘yildi, yaltiroqlik xaritasi yasaldi |
 
 Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mualliflar”).
