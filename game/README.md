@@ -92,6 +92,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 - `patrul.js`: YPX Lasettisi, PPX UAZi, tez yordam mashinasi. `yopish()` yozuvli tasmani kuzov sirtiga yopishtiradi.
 - `avariya.js`: to‘qnashuv, pachoqlar, haydovchi, usta chaqirish.
 - `kiyim.js`: tana ustiga kiyiladigan kiyimlar va xizmat formalari.
+- `sayilgoh.js`: Sayilgoh (Brodvey) — kuzgi chinorlar, rassomlar, yerga terilgan suratlar va noyob buyumlar; Yuridik universitet, Hyatt Regency, Yoshlar ijod saroyi. Xiyobon atrofidagi aylana yo‘l (krug): shakli `atrof.js` dagi `xiyobonBogi`, harakati `shahar.js` dagi `krugYol`.
 - `yangi.js`: Ippodrom bozori va TashMI klinikasi. `xona.js`: mehmonxona xonasi va shifokor qabuli.
 - `turmush.js`: quvvat va sog‘liq. Quvvat yurganda kamayadi, ovqat va uyqu bilan to‘ladi; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
 - `localStorage` dagi `save`: `yhx {n, qarz}`, `kiyim {bor, kiy}`, `hol {k, s}`.
