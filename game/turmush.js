@@ -5,6 +5,7 @@ import { forma_ } from './kiyim.js'
 import { metr } from './navi.js'
 import { tezYordam, milt } from './patrul.js'
 const PI = Math.PI, HP = PI / 2, $ = i => document.getElementById(i), som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m'
+const DAM = 50 // bir joyda turib dam olganda shu foizgacha tiklanadi
 export const XONAPUL = 60000, DAVOPUL = 40000
 export class Turmush {
   constructor(sh) { this.sh = sh; const s = sh.D.save; this.h = s.hol ||= { k: 85, s: 100 }; this.x = null; this.geo = {}; $('quvOl').onclick = () => this.toldir() }
@@ -13,7 +14,7 @@ export class Turmush {
   yop() { if (this.x) this.chiq(true); this.tz?.removeFromParent(); this.tz = null }
   // shahardagi har kadr
   kadr(dt) {
-    const sh = this.sh, m = sh.men, h = this.h; this.qosh(-dt * (m.tr ? .03 : m.v > 3 ? .3 : m.v > .4 ? .07 : .02)); if (h.k <= 0) this.qosh(0, -dt * .15)
+    const sh = this.sh, m = sh.men, h = this.h; const tin = !m.tr && !sh.tepada && m.v < .2; this.tin = tin ? (this.tin || 0) + dt : 0; if (this.tin > 3 && h.k < DAM) { this.qosh(dt * .7); if (!this.aytdi) { this.aytdi = 1; sh.D.note(`Nafas rostlayapsiz: bir joyda tursangiz, quvvat ${DAM}% gacha tiklanadi`, 5) } } else this.qosh(-dt * (tin ? 0 : m.tr ? .012 : m.v > 3 ? .14 : .03)); if (h.k <= 0) this.qosh(0, -dt * .15)
     if (h.k < 20 && !this.ak) { this.ak = 1; this.sora = 1 } else if (h.k > 30) this.ak = 0; if (h.s < 45 && !this.as) { this.as = 1; sh.D.note('Mazangiz yo‘q. TashMI ga borib shifokorga ko‘rining', 6) } else if (h.s > 60) this.as = 0
     // quvvat tugay deganda ro'yxat o'zi ochiladi (haydayotganda - to'xtaganda)
     if (this.sora && $('dokon').hidden && !sh.tepada && sh.yh.hol !== 'quv' && sh.yh.hol !== 'karta' && (!m.tr || Math.abs(m.tr.v) < .3)) { this.sora = 0; this.toldir() }
@@ -23,7 +24,7 @@ export class Turmush {
   imkon() { const m = this.sh.men, J = this.sh.vz.J; if (m.tr) return null; const yaq = (j, x, z, r) => j && Math.hypot(m.x - j.X - x, m.z - j.Z - z) < r; if (yaq(J.xiyobon, 117.5, -16, 5.5)) return { t: 'Mehmonxonaga kirish', f: () => this.qabul('mehmon') }; if (yaq(J.tashmi, 51.5, -20, 4.6)) return { t: 'Klinikaga kirish', f: () => this.qabul('shifokor') }; return null }
   // quvvat to'ldirsa bo'ladigan eng yaqin joylar; tanlanganiga navigator olib boradi
   toldir() { const sh = this.sh, h = this.h, nv = sh.nv, s = sh.D.save, X = sh.vz.J.xiyobon, v = sh.men.tr, L = [...sh.vz.yegulik().map(q => { const p = sh.vz.nuqta(q.id, q.dz); return { ...q, cx: p.x, cz: p.z } }), { cx: X.X + 116.5, cz: X.Z - 16, nom: '“O‘zbekiston” mehmonxonasi', dam: 1 }].map(q => ({ ...q, quv: 1, d: nv.uzoq(q.cx, q.cz) })).sort((a, b) => a.d - b.d), T_ = L.slice(0, 4), H = L.find(q => q.dam); if (!T_.includes(H)) T_[3] = H; this.sora = 0
-    this.karta(h.k < 20 ? 'Quvvatingiz tugayapti' : 'Quvvatni to‘ldirish', 'Yaqin joylardan birini tanlang, navigator yo‘l ko‘rsatadi. Bir piyola choy hamma joyda bepul.', `Quvvat: ${Math.round(h.k)}%. Hamyonda: ${som(s.pul)}`, T_.map((q, i) => [q.dam ? `Mehmonxonada uyqu, ${som(XONAPUL)}` : q.nom, metr(q.d), () => { this.yopK(); sh.nishon = q; nv.tozala(); $('quvOl').hidden = true; sh.D.note(`Yo‘l ko‘rsatilyapti: ${q.nom}`, 4) }, !i])); this.tanlov = 1 }
+    this.karta(h.k < 20 ? 'Quvvatingiz tugayapti' : 'Quvvatni to‘ldirish', 'Yaqin joylardan birini tanlang, navigator yo‘l ko‘rsatadi. Bir piyola choy hamma rastada bepul. Bir joyda turib nafas rostlasangiz ham, quvvat asta tiklanadi.', `Quvvat: ${Math.round(h.k)}%. Hamyonda: ${som(s.pul)}`, [...s.somsa ? [[`Xaltadagi somsani yeyish, +40%`, `${s.somsa} ta`, () => { s.somsa--; this.qosh(40, 2); sh.vz.quv = 120; sh.D.store(); sh.D.snd.fx('good'); this.yopK(); sh.D.note('Somsa: quvvat +40%', 4) }, 1]] : [], ...T_.map((q, i) => [q.dam ? `Mehmonxonada uyqu, ${som(XONAPUL)}` : q.nom, metr(q.d), () => { this.yopK(); sh.nishon = q; nv.tozala(); $('quvOl').hidden = true; sh.D.note(`Yo‘l ko‘rsatilyapti: ${q.nom}`, 4) }, !i && !s.somsa])]); this.tanlov = 1 }
   // ---------------- karta
   karta(nom, gap, pul, T_, yon) { const sh = this.sh; this.tanlov = 0; sh.K = {}; sh.jx = sh.jy = 0; $('say').hidden = true; $('dNom').textContent = nom; $('dGap').textContent = gap; $('dPul').textContent = pul; const L = $('dMol'); L.textContent = ''; for (const [t, n, f, asosiy] of T_) { const b = document.createElement('button'), x = document.createElement('span'), y = document.createElement('b'); b.type = 'button'; if (asosiy) b.className = 'ol'; x.textContent = t; y.textContent = n || ''; b.append(x, y); b.disabled = !f; b.onclick = f; L.append(b) } $('dokon').classList.toggle('yon', !!yon); sh.vz.karT = null; $('dYop').hidden = !!yon; $('dokon').hidden = false; (L.querySelector('.ol:not(:disabled)') || L.querySelector('button:not(:disabled)') || $('dYop')).focus() }
   yopK() { $('dokon').hidden = true; $('dYop').hidden = false; document.activeElement?.blur() }

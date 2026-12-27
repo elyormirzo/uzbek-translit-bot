@@ -98,5 +98,5 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 - `navi.js`: navigator (piyoda va haydaganda) — xaritada belgilangan joygacha yo‘lak va zebralar bo‘ylab yo‘l, yerdagi ko‘k o‘qlar, manzil ustidagi lokatsiya belgisi, burilish ko‘rsatmasi
 - `sayilgoh.js`: Sayilgoh (Brodvey) — kuzgi chinorlar, rassomlar, yerga terilgan suratlar va noyob buyumlar; Yuridik universitet, Hyatt Regency, Yoshlar ijod saroyi. Xiyobon atrofidagi aylana yo‘l (krug): shakli `atrof.js` dagi `xiyobonBogi`, harakati `shahar.js` dagi `krugYol`.
 - `yangi.js`: Ippodrom bozori va TashMI klinikasi. `xona.js`: mehmonxona xonasi va shifokor qabuli.
-- `turmush.js`: quvvat va sog‘liq. Quvvat yurganda kamayadi, ovqat va uyqu bilan to‘ladi; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
+- `turmush.js`: quvvat va sog‘liq. Quvvat yurganda sekin, yugurganda tezroq kamayadi; ovqat, xaltadagi somsa va uyqu bilan to‘ladi, bir joyda tursa 50% gacha tiklanadi. Yegulik rastasi hamma 16 joyda bor; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
 - `localStorage` dagi `save`: `yhx {n, qarz}`, `kiyim {bor, kiy}`, `hol {k, s}`.

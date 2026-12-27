@@ -40,11 +40,11 @@ export const JOYLAR = [
   { id: 'chorsu', nom: 'Chorsu va Ko‘kaldosh', i: 0, j: 1, t: 'chorsu', bz: 'chorsu', metro: ['metro', 'Chorsu'], gap: 'Ko‘k gumbaz tagida bozor, ro‘parasida XVI asrda qurilgan Ko‘kaldosh madrasasi.' },
   { id: 'anhor', nom: 'Anhor bo‘yi', i: 1, j: 1, t: 'anhor', gap: 'Shahar o‘rtasidan oqadigan salqin anhor. Bu yerda shoshilmasdan yurishadi.' },
   { id: 'mustaqil', nom: 'Mustaqillik maydoni', i: 2, j: 1, t: 'bog', metro: ['qizil', 'Mustaqillik maydoni'], gap: 'Ezgulik arkasi ustida laylaklar uchadi, atrofida favvoralar.' },
-  { id: 'xiyobon', nom: 'Amir Temur xiyoboni', i: 3, j: 1, t: 'bog', metro: ['qizil', 'Amir Temur xiyoboni'], joy: { 26: [13, 12], '-8': [13, -14], '-14': [13, -24] }, gap: 'Sohibqiron haykali va ochiq kitobga o‘xshagan “O‘zbekiston” mehmonxonasi.' },
+  { id: 'xiyobon', nom: 'Amir Temur xiyoboni', i: 3, j: 1, t: 'bog', metro: ['qizil', 'Amir Temur xiyoboni'], joy: { 26: [13, 12], '-8': [13, -14], '-14': [13, -24], '-34': [13, -36] }, gap: 'Sohibqiron haykali va ochiq kitobga o‘xshagan “O‘zbekiston” mehmonxonasi.' },
   { id: 'imom', nom: 'Hazrati Imom majmuasi', i: 0, j: 2, t: 'bog', gap: 'Shaharning ma’naviy yuragi. Mashhur Usmon Mushafi shu yerda saqlanadi.' },
   { id: 'qodiriy', nom: 'Planetariy', i: 1, j: 2, t: 'bog', metro: ['yashil', 'Abdulla Qodiriy'], gap: 'Bu yerda yulduzlarni kunduzi ham ko‘rsa bo‘ladi.' },
   { id: 'minor', nom: 'Minor masjidi', i: 2, j: 2, t: 'bog', metro: ['yashil', 'Minor'], gap: 'Oq marmar masjid. Quyoshda qordek yaltiraydi.' },
-  { id: 'sayil', nom: 'Sayilgoh (Brodvey)', i: 3, j: 1, dx: -100, t: 'bog', joy: { 26: [55, -14.4], '-8': [41, -14.6], '-14': [87, -13] }, gap: 'Chinorlar tagida rassomlar surat chizadi, yerga yozilgan matolarda noyob buyumlar.' },
+  { id: 'sayil', nom: 'Sayilgoh (Brodvey)', i: 3, j: 1, dx: -100, t: 'bog', joy: { 26: [55, -14.4], '-8': [41, -14.6], '-14': [87, -13], '-34': [72, -18.6] }, gap: 'Chinorlar tagida rassomlar surat chizadi, yerga yozilgan matolarda noyob buyumlar.' },
   { id: 'ippodrom', nom: 'Ippodrom bozori', i: 4, j: 1, t: 'maydon', gap: 'Shaharning eng katta kiyim bozori. Bu yerdan yangi kiyim olsa bo‘ladi.' },
   { id: 'tashmi', nom: 'TashMI klinikasi', i: 4, j: 2, t: 'bog', gap: 'Necha avlod shifokorlar shu yerda o‘qigan. Mazangiz bo‘lmasa, kirib ko‘rining.' },
   { id: 'minora', nom: 'Toshkent teleminorasi', i: 3, j: 2, t: 'bog', metro: ['yashil', 'Bodomzor'], gap: 'Balandligi 375 metr. Tepasiga chiqib, shaharga qarang!' }
