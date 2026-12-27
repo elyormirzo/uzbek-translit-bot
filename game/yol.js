@@ -1,25 +1,23 @@
-// Mashina navigatori: bo'laklar (o'ng tomonlama harakat), chorraha burilishlari va xiyobon krugi bo'ylab yo'l.
+// Mashina navigatori: bo'laklar (o'ng tomonlama harakat), chorraha burilishlari va xiyobon krugi bo'ylab yo'l. Ko'chalar tarmog'i tarmoq.js da.
 // Yo'l nuqtasi: [x, z, belgi]; belgi - shu yerda bajariladigan burilish ('chap', 'ong', 'orqa', 'krug', 'chiq', 'tush')
-const PI = Math.PI, HP = PI / 2, B = 200, NI = 5, NJ = 4, chet = i => i === 0 || i === 2 ? 13.2 : 7, REL = i => i === 0 || i === 2
+import { KOCHA, TUGUN, bol, bosh, oxir, nuqta, yonal, burilish, egri } from './tarmoq.js'
 const farq = a => Math.atan2(Math.sin(a), Math.cos(a)), oraliq = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), uz = P => { let d = 0; for (let i = 1; i < P.length; i++) d += oraliq(P[i - 1], P[i]); return d }
-const Y = [[0, -1], [1, 0], [0, 1], [-1, 0]] // shimol, sharq, janub, g'arb (x, z)
-const egri = (a, c, b, t) => { const P = []; for (let i = 0; i <= 8; i++) { const u = i / 8, v = 1 - u, p = [v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1]]; if (i === 3) p[2] = t; P.push(p) } return P }
 let G
 function tor(krugYol) {
-  const E = [], K = new Map(), kn = k => { if (!K.has(k)) K.set(k, K.size); return K.get(k) }, qir = (a, b, P, kop = 0) => E.push({ a: kn(a), b: kn(b), P, w: uz(P) + kop })
-  const bol = (i, d) => d % 2 ? [1.75] : REL(i) ? [8.45, 11.6] : [1.75], nuq = (i, j, d, l, s) => { const [x, z] = Y[d], m = d % 2 ? chet(i) + 4 : 11; return [i * B + x * s * m - z * l, -j * B + z * s * m + x * l] } // s: -1 chorrahagacha, 1 - chorrahadan keyin
-  const kr = [krugYol(0, 0)]; for (let s = 1.5, p; p = krugYol(s, 0); s += 1.5) kr.push(p)
-  for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) for (let d = 0; d < 4; d++) {
-    const [x, z] = Y[d], I = i + x, J = j - z, bor = I >= 0 && I < NI && J >= 0 && J < NJ, L = bol(i, d), k = (t, d, l) => [i, j, d, l, t].join()
-    // shu chorrahadan chiqqan ko'cha bo'lagi (shahar chetida - burilib qaytiladi)
-    if (!bor) for (const l of L) { const a = nuq(i, j, d, l, 1), b = [a[0] + x * 28, a[1] + z * 28], q = (d + 2) % 4, c = nuq(i, j, q, l, -1), e = [c[0] + x * 28, c[1] + z * 28]; qir(k('ch', d, l), k('oxir', d, l), [a, b]); qir(k('oxir', d, l), k('qayt', q, l), [b, [(b[0] + e[0]) / 2 + x * 5, (b[1] + e[1]) / 2 + z * 5, 'orqa'], e], 40); qir(k('qayt', q, l), k('kir', q, l), [e, c]) }
-    else for (const l of L) for (const o of L) { const a = nuq(i, j, d, l, 1), b = nuq(I, J, d, o, -1), A = k('ch', d, l), C = [I, J, d, o, 'kir'].join(), r = (u, v) => [a[0] + x * u - z * v, a[1] + z * u + x * v]
-      if (i === 3 && j === 1 && d === 0) { qir(A, 'k0', [a, [601.75, -246]]); const P = kr.map(p => [p[0], p[1]]), n = P.length, n0 = P.findIndex(p => p[0] > 608); P[4][2] = 'krug'; const n1 = P.findLastIndex(p => p[0] > 608.7); P[n - 4][2] = 'chiq'; qir('k0', 'h0', P.slice(0, n0 + 1)); qir('h0', 'h1', P.slice(n0, n1 + 1)); qir('h1', 'k1', P.slice(n1)); qir('k1', C, [[601.75, -346], b]); qir('k0', 'k1', [[601.75, -246], [601.75, -346]], 200); // to'g'risi faqat bekatdagi manzil uchun
-        qir('h1', 's1', egri(P[n1], [598.25, P[n1][1]], [598.25, -331], 'chap'), 12); qir('s0', 'h0', egri([598.25, -262], [598.25, P[n0][1]], P[n0], 'krug'), 12) }
-      else if (i === 3 && j === 2 && d === 2) { qir(A, 's1', [a, [598.25, -331]]); qir('s1', 's0', [[598.25, -331], [598.25, -262]]); qir('s0', C, [[598.25, -262], b]) }
-      else if (l === o) qir(A, C, [a, b]); else qir(A, C, [a, r(60, 0), r(95, o - l), b], 3) }
-    // chorraha: d yo'nalishida kirib, q yo'nalishida chiqish
-    for (const l of bol(i, d)) for (let t = 0; t < 4; t++) { const q = (d + t) % 4, a = nuq(i, j, d, l, -1), M = bol(i, q); if (t === 1 && l === 8.45 || t > 1 && l === 11.6) continue; const o = t === 0 ? l : t === 1 ? M.at(-1) : M[0], b = nuq(i, j, q, o, 1), P = t === 0 ? [a, b] : t === 2 ? [a, [i * B - z * l, -j * B + x * l], [i * B + x * 4, -j * B + z * 4, 'orqa'], [i * B + z * o, -j * B - x * o], b] : egri(a, d % 2 ? [b[0], a[1]] : [a[0], b[1]], b, t === 1 ? 'ong' : 'chap'); qir(k('kir', d, l), k('ch', q, o), P, [2, 8, 60, 20][t]) }
+  const E = [], K = new Map(), kn = k => { if (!K.has(k)) K.set(k, K.size); return K.get(k) }, qir = (a, b, P, kop = 0) => E.push({ a: kn(a), b: kn(b), P, w: uz(P) + kop }), k = (t, e, d, l) => [t, e.id, d, l].join(), X = krugYol.J
+  const kr = []; for (let s = 0, p; p = krugYol(s, 0); s += 1.5) kr.push(p)
+  for (const e of KOCHA) for (const d of [1, -1]) for (const l of bol(e)) for (const o of bol(e)) {
+    const a = nuqta(e, d, bosh(e, d), l), b = nuqta(e, d, oxir(e, d), o), A = k('ch', e, d, l), C = k('kir', e, d, o)
+    if (e === X.e && d === X.d) { const q = z => X.k(1.75, z), w = z => X.k(-1.75, z); qir(A, 'k0', [a, q(34)]); const P = kr.map(p => [p[0], p[1]]), n = P.length, x = p => X.lat(p[0], p[1]), n0 = P.findIndex(p => x(p) > 8), n1 = P.findLastIndex(p => x(p) > 8.7); P[4][2] = 'krug'; P[n - 4][2] = 'chiq'; qir('k0', 'h0', P.slice(0, n0 + 1)); qir('h0', 'h1', P.slice(n0, n1 + 1)); qir('h1', 'k1', P.slice(n1)); qir('k1', C, [q(-66), b]); qir('k0', 'k1', [q(34), q(-66)], 200) // to'g'risi faqat bekatdagi manzil uchun
+      qir('h1', 's1', egri(P[n1], w(-59), w(-51), 'chap'), 12); qir('s0', 'h0', egri(w(18), w(27), P[n0], 'krug'), 12) }
+    else if (e === X.e) { const w = z => X.k(-1.75, z); qir(A, 's1', [a, w(-51)]); qir('s1', 's0', [w(-51), w(18)]); qir('s0', C, [w(18), b]) }
+    else if (l === o) qir(A, C, [a, b]); else { const L = Math.abs(oxir(e, d) - bosh(e, d)), u = t => bosh(e, d) + d * L * t; qir(A, C, [a, nuqta(e, d, u(.35), l), nuqta(e, d, u(.6), o), b], 3) }
+  }
+  // chorraha: p ko'chasidan kirib, q ko'chasiga chiqish
+  for (const n of Object.values(TUGUN)) for (const p of n.E) for (const l of bol(p.e)) for (const q of n.E) {
+    const L = bol(p.e), M = bol(q.e), d = -p.d; if (p === q) { if (l !== L[0]) continue; const a = nuqta(p.e, d, oxir(p.e, d), l), b = nuqta(q.e, q.d, bosh(q.e, q.d), M[0]), f = n.E.length === 1 ? 3 : p.s + 1, x = -p.x * f, z = -p.z * f; qir(k('kir', p.e, d, l), k('ch', q.e, q.d, M[0]), [a, [a[0] + x * .8, a[1] + z * .8], [(a[0] + b[0]) / 2 + x, (a[1] + b[1]) / 2 + z, 'orqa'], [b[0] + x * .8, b[1] + z * .8], b], n.E.length === 1 ? 10 : 60); continue }
+    const g = farq(yonal(q.e, q.d) - yonal(p.e, d)), t = Math.abs(g) < .5 ? 0 : g < 0 ? 1 : 3; if (t === 1 && l !== L.at(-1) || t === 3 && l !== L[0]) continue
+    for (const o of t === 0 ? M.includes(l) ? [l] : M : t === 1 ? [M.at(-1)] : [M[0]]) { const { P } = burilish(p.e, d, l, q.e, q.d, o); if (t && n.E.length > 2) P[Math.min(3, P.length - 2)][2] = t === 1 ? 'ong' : 'chap'; qir(k('kir', p.e, d, l), k('ch', q.e, q.d, o), P, n.E.length < 3 ? 0 : [2, 8, 60, 20][t]) }
   }
   const N = [...Array(K.size)].map(() => []); E.forEach((e, i) => N[e.a].push(i)); return { E, N }
 }

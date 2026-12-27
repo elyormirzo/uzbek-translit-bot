@@ -2,34 +2,36 @@
 // Ikki bosqich: butun shahar uchun yo'laklar to'ri (Deykstra), yaqin atrofda esa to'siqlarni aylanib o'tuvchi A*.
 import * as T from './vendor/three.module.min.js'
 import { mashinaYoli } from './yol.js'
-const PI = Math.PI, HP = PI / 2, TAU = PI * 2, B = 200, NI = 5, NJ = 4, chet = i => i === 0 || i === 2 ? 13.2 : 7, $ = i => document.getElementById(i)
+import { KOCHA, TUGUN, joyla, uch, burchak, yolkaL, qatnov, ustida } from './tarmoq.js'
+const PI = Math.PI, HP = PI / 2, TAU = PI * 2, $ = i => document.getElementById(i)
 const burch = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a }, oraliq = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), uzunlik = P => { let d = 0; for (let i = 1; i < P.length; i++) d += oraliq(P[i - 1], P[i]); return d }
 // yo'l bo'ylab l metr oldindagi nuqta
 const oldi = (P, l) => { let i = 0; for (let d = 0; i < P.length - 1 && d < l;) d += oraliq(P[i], P[++i]); return P[i] }
 export const metr = d => d < 100 ? Math.max(5, Math.round(d / 5) * 5) + ' m' : d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'
 // ---------------- yo'laklar to'ri
-const TOR = (() => {
-  const N = [], E = [], tug = (x, z) => N.push([x, z]) - 1, q = (a, b, k = 0) => E.push([a, b, oraliq(N[a], N[b]) + k]), K = {}
-  for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) { for (const s of [-1, 1]) for (const e of [-1, 1]) K[[i, j, s, e]] = tug(i * B + s * (chet(i) + 2.4), -j * B + e * 9.6); for (const e of [-1, 1]) q(K[[i, j, -1, e]], K[[i, j, 1, e]], 8); for (const s of [-1, 1]) q(K[[i, j, s, -1]], K[[i, j, s, 1]], 8) }
-  const Y = {}; for (let i = 0; i < NI; i++) for (let j = 0; j < NJ - 1; j++) for (const s of [-1, 1]) { const x = i * B + s * (s > 0 && i < 4 ? chet(i) === 7 ? 11.6 : 15.6 : chet(i) + 8.55), a = tug(x, -j * B - 26), b = tug(x, -(j + 1) * B + 26); q(K[[i, j, s, -1]], a); q(b, K[[i, j + 1, s, 1]]); Y[[i, j, s]] = [a, b, x] }
-  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI - 1; i++) for (const e of [-1, 1]) { const z = -j * B + e * 15.5, a = tug(i * B + 27, z), b = tug((i + 1) * B - 27, z); q(K[[i, j, 1, e]], a); q(a, b); q(b, K[[i + 1, j, -1, e]]) }
-  const bol = (k, L) => { const [a, b] = Y[k]; let o = a; for (const n of L) { q(o, n); o = n } q(o, b); delete Y[k] } // yo'lakni oraliq tugunlarga bo'lish
-  // Brodvey: xiyobon - zebra - Sayilgoh - Senat yonidan - Mustaqillik maydoni; xiyobon ichidagi halqa yo'lak
-  const g = tug(584.45, -296), o = tug(611.6, -296), m = tug(415.6, -335), br = [tug(556, -296), tug(518, -297), tug(517.4, -331), tug(495, -336), tug(440, -335.5)]; bol([3, 1, -1], [g]); bol([3, 1, 1], [o]); bol([2, 1, 1], [m]); q(g, o, 6); let p = g; for (const n of br) { q(p, n); p = n } q(p, m)
-  const h = [[643.5, -296], [649, -282], [663, -276.4], [677, -282], [682.5, -296], [677, -310], [663, -315.6], [649, -310]].map(([x, z]) => tug(x, z)); q(o, h[0], 4); for (let i = 0; i < 8; i++) q(h[i], h[(i + 1) % 8]); q(h[4], tug(716.5, -296), 4)
-  for (const [a, b] of Object.values(Y)) q(a, b); return { N, E }
-})()
+let TOR, X_
+function torQur(X) { // yo'lkalar (har ko'chaning ikki tomoni), burchaklar, zebralar; X - xiyobon
+  X_ = X; const N = [], E = [], tug = p => N.push([p[0], p[1]]) - 1, q = (a, b, k = 0) => E.push([a, b, oraliq(N[a], N[b]) + k]), U = {}
+  for (const n of Object.values(TUGUN)) { for (const p of n.E) { const g = p.n1 = {}; for (const s of [-1, 1]) { const u = n.E.length < 2 ? 1 : p.s + 2.6, l = s * (p.e.c + 2.4); g[s] = tug([n.x + p.x * u - p.z * l, n.z + p.z * u + p.x * l]) } if (n.svet) q(g[-1], g[1], 8); U[p.e.id + '/' + p.d] = g }
+    for (const b of n.B) { const K = burchak(n, b), t = (K[0] - n.x) * b.p.x + (K[1] - n.z) * b.p.z, w = (K[0] - n.x) * b.q.x + (K[1] - n.z) * b.q.z, a = b.p.n1[1], c = b.q.n1[-1]; if (t < b.p.s + 2.6 && w < b.q.s + 2.6) { const k = tug(K); q(a, k); q(k, c) } else q(a, c) } }
+  for (const e of KOCHA) for (const s of [-1, 1]) { const J = e.J[0], L = [e.ra + 6, e.L - e.rb - 6]; if (J && J.d === s) { const a = J.u - J.d * 60, b = J.u + J.d * 100; for (const u of [Math.min(a, b), Math.max(a, b)]) L.push(u - 1, u + 1) } let o = U[e.id + '/1'][s]; for (const u of L.filter(u => u >= e.ra + 6 && u <= e.L - e.rb - 6).sort((a, b) => a - b)) { const k = tug(joyla(e, u, s * (e.c + yolkaL(e, s, u)))); q(o, k); o = k } q(o, U[e.id + '/-1'][-s]) } // ikkinchi uchidan qaralganda tomonlar teskari
+  // yo'lkani eng yaqin joyidan bo'lib, yangi tugun ulash
+  const ula = p => { let b, d = 1e9, R; E.forEach((e, i) => { const [x, z] = N[e[0]], X = N[e[1]][0] - x, Z = N[e[1]][1] - z, t = Math.max(0, Math.min(1, ((p[0] - x) * X + (p[1] - z) * Z) / (X * X + Z * Z || 1))), r = [x + X * t, z + Z * t], l = oraliq(p, r); if (l < d) { d = l; b = i; R = r } }); const [a, c] = E[b], k = tug(R); E.splice(b, 1); q(a, k); q(k, c); return k }
+  // Brodvey: xiyobon - zebra - Sayilgoh; xiyobon ichidagi halqa yo'lak
+  const g = ula(X.k(-15.55, -16)), o = ula(X.w(11.6, -16)), h = [[43.5, -16], [49, -2], [63, 3.6], [77, -2], [82.5, -16], [77, -30], [63, -35.6], [49, -30]].map(p => tug(X.w(...p))); q(g, o, 6); let p = g; for (const r of [[-44, -16], [-82, -17]]) { const n = tug(X.w(...r)); q(p, n); p = n }
+  q(o, h[0], 4); for (let i = 0; i < 8; i++) q(h[i], h[(i + 1) % 8]); q(h[4], tug(X.w(116.5, -16)), 4); return { N, E }
+}
 function katta(A, C) { // butun shahar bo'yicha yo'l: A dan C gacha nuqtalar
   if (oraliq(A, C) < 30) return [A, C]
   const N = [...TOR.N, A, C], n = TOR.N.length, G = N.map(() => []), q = (a, b, w) => { G[a].push([b, w]); G[b].push([a, w]) }; for (const [a, b, w] of TOR.E) q(a, b, w)
   for (const [u, P] of [[n, A], [n + 1, C]]) { const L = TOR.E.map(([a, b, w]) => { const [x, z] = TOR.N[a], dx = TOR.N[b][0] - x, dz = TOR.N[b][1] - z, l = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((P[0] - x) * dx + (P[1] - z) * dz) / l)), R = [x + dx * t, z + dz * t]; return { a, b, R, d: oraliq(P, R) } }).sort((p, q) => p.d - q.d).slice(0, 4); for (const { a, b, R, d } of L) { if (d > L[0].d + 25) continue; N.push(R); G.push([]); const c = N.length - 1; q(u, c, d * 1.4); q(c, a, oraliq(R, N[a])); q(c, b, oraliq(R, N[b])); } }
   // ikkala uch bitta yo'lakda bo'lsa, tutash nuqtalarni to'g'ridan bog'laymiz
-  const X = []; for (let i = n + 2; i < N.length; i++) X.push(i); for (const a of X) for (const b of X) if (a < b && (Math.abs(N[a][0] - N[b][0]) < .1 || Math.abs(N[a][1] - N[b][1]) < .1) && oraliq(N[a], N[b]) < 150 && TOR.E.some(([u, v]) => { const f = k => Math.abs(oraliq(N[u], N[k]) + oraliq(N[k], N[v]) - oraliq(N[u], N[v])) < .05; return f(a) && f(b) })) q(a, b, oraliq(N[a], N[b]))
+  const X = []; for (let i = n + 2; i < N.length; i++) X.push(i); for (const a of X) for (const b of X) if (a < b && TOR.E.some(([u, v]) => { const f = k => Math.abs(oraliq(N[u], N[k]) + oraliq(N[k], N[v]) - oraliq(N[u], N[v])) < .05; return f(a) && f(b) })) q(a, b, oraliq(N[a], N[b]))
   const D = N.map(() => 1e9), O = [], T_ = new Uint8Array(N.length); D[n] = 0; for (;;) { let u = -1; for (let i = 0; i < N.length; i++) if (!T_[i] && D[i] < 1e9 && (u < 0 || D[i] < D[u])) u = i; if (u < 0 || u === n + 1) break; T_[u] = 1; for (const [v, w] of G[u]) if (D[u] + w < D[v]) { D[v] = D[u] + w; O[v] = u } }
   const P = []; for (let u = n + 1; u != null; u = O[u]) P.unshift(N[u]); return P.filter((p, i) => !i || oraliq(p, P[i - 1]) > .3)
 }
 // piyoda uchun noqulay joy: zebradan tashqari mashina yo'li
-function yolda(x, z) { const i = Math.round(x / B), j = Math.round(-z / B), dx = Math.abs(x - i * B), dz = Math.abs(z + j * B), c = chet(i); if (i >= 0 && i < NI && dx < c && z < 60 && z > -660) return !(Math.abs(dz - 9.6) < 1.7 || i === 3 && Math.abs(z + 296) < 3); if (j >= 0 && j < NJ && dz < 7) return !(Math.abs(dx - c - 2.4) < 1.6); const R = Math.hypot(x - 663, z + 296); if (R > 38 && R < 48) return Math.abs(z + 296) > 3.6 && Math.abs(x - 663) > 3.6; return false }
+const yolda = (x, z) => qatnov(x, z, X_)
 const Q = 1 // katak o'lchami
 function yaqin(sh, A, C, chek, eng) { // to'siqlarni aylanib o'tish: A* (x, z)
   const kalit = (a, b) => (a + 512) * 1024 + b + 512, holat = new Map(), ochiq = (a, b) => { const k = kalit(a, b); let v = holat.get(k); if (v == null) { const x = A[0] + a * Q, z = A[1] + b * Q; v = sh.odamBand(x, z, sh.asos(x, z)) ? 0 : yolda(x, z) ? 5 : 1; holat.set(k, v) } return v }
@@ -45,7 +47,7 @@ function yaqin(sh, A, C, chek, eng) { // to'siqlarni aylanib o'tish: A* (x, z)
 // ---------------- ko'rinishi: yerdagi o'qlar va manzil ustidagi lokatsiya belgisi
 const rasm = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t }
 export class Navi {
-  constructor(sh, krugYol) { this.sh = sh; this.krugYol = krugYol; this.n = 0; this.yol = null; $('kNish').onclick = () => { sh.nishon = null; this.tozala(); sh.kattaChiz() } }
+  constructor(sh, krugYol) { TOR ||= torQur(krugYol.J); this.sh = sh; this.krugYol = krugYol; this.n = 0; this.yol = null; $('kNish').onclick = () => { sh.nishon = null; this.tozala(); sh.kattaChiz() } }
   qur() { const M = o => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, ...o }), q = rasm(128, 128, g => { g.lineCap = g.lineJoin = 'round'; for (const [w, c] of [[40, '#ffffff'], [25, '#1a73e8']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(28, 88); g.lineTo(64, 42); g.lineTo(100, 88); g.stroke() } })
     this.oq = new T.InstancedMesh(new T.PlaneGeometry(.95, 1.25).rotateX(-HP), M({ map: q, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 20); this.oq.frustumCulled = false; this.oq.renderOrder = 3; this.oq.count = 0
     const b = rasm(192, 256, g => { g.fillStyle = 'rgba(40,10,14,.28)'; g.beginPath(); g.ellipse(96, 244, 26, 8, 0, 0, TAU); g.fill(); g.fillStyle = '#e53935'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.moveTo(96, 240); g.bezierCurveTo(78, 186, 20, 150, 20, 88); g.arc(96, 88, 76, PI, 0); g.bezierCurveTo(172, 150, 114, 186, 96, 240); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(96, 88, 29, 0, TAU); g.fill() })
@@ -59,7 +61,9 @@ export class Navi {
   // haydaganda: mashina - ko'chalar bo'ylab; tramvay va trolleybus - o'z izida, keyin piyoda
   hisobTr(N) { const v = this.sh.men.tr, C = this.oxir = [N.x, N.z]; this.qk = ''; this.kal = N.x.toFixed(0) + N.z.toFixed(0); this.vaqt = 0
     if (v.iz == null) { this.yol = mashinaYoli(this.krugYol, v, C) || [[v.x, v.z], C]; this.E = this.yol.at(-1); return }
-    let eng = 1e9; const x = v.iz * B, s = Math.sign(C[0] - v.x) || 1; for (const z of [C[1], ...[0, 1, 2, 3].flatMap(j => [-j * B + 26, -j * B - 26])]) { if (z > 40 || z < -640) continue; const d = (v.z - z) * v.dir, W = katta([x + s * (chet(v.iz) + 2.5), z], C), w = uzunlik(W) + Math.abs(d) * .3 + (d < -6 ? 900 : 0); if (w < eng) { eng = w; this.orqada = d < -6; this.E = [v.x, z]; this.yol = [[v.x, v.z], [v.x, z, 'tush'], ...W] } } }
+    // izdan chiqmaydi: qaysi bekatda tushib, qancha yurish kerakligi
+    const Y = v.iz[v.dir > 0 ? 0 : 1]; let eng = 1e9; const S = [...Y.B]; { let b = 0, m = 1e9; for (let s = 10; s < Y.L - 10; s += 20) { const p = ustida(Y.P, s), d = Math.hypot(p[0] - C[0], p[1] - C[1]); if (d < m) { m = d; b = s } } S.push(b) }
+    for (const s of S) { const p = ustida(Y.P, s), d = s - v.s, W = katta([p[0], p[1]], C), w = uzunlik(W) + Math.abs(d) * .3 + (d < -6 ? 900 : 0); if (w < eng) { eng = w; this.orqada = d < -6; this.E = [p[0], p[1]]; const O = [[v.x, v.z]]; let l = 0; for (let i = 0; i < Y.P.length; i++) { if (i) l += oraliq(Y.P[i - 1], Y.P[i]); if (d < 0 ? l < v.s && l > s : l > v.s && l < s) d < 0 ? O.splice(1, 0, Y.P[i]) : O.push(Y.P[i]) } this.yol = [...O.map(q => [q[0], q[1]]), [p[0], p[1], 'tush'], ...W] } } }
   hisob(N) { if (this.sh.men.tr) return this.hisobTr(N); const m = this.sh.men, A = [m.x, m.z], d = Math.hypot(N.x - m.x, N.z - m.z); let C = [N.x, N.z]; const kal = N.x.toFixed(0) + N.z.toFixed(0); if (this.qk !== kal) { this.qk = kal; this.qot = null }
     // belgi bino ichida yoki yopiq joyda bo'lsa: yetib borsa bo'ladigan eng yaqin nuqta bir marta topiladi va o'zgarmaydi
     if (this.qot) C = this.qot; else if (d < 75 && !N.J && !N.vaz) { C = this.ochiq(...C); if (d < 42 && !m.tr) { const Y = yaqin(this.sh, A, C, 5000, 1); if (Y.eng) C = Y.eng; this.qot = C } }

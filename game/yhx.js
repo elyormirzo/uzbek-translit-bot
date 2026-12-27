@@ -4,8 +4,9 @@ import { patch } from './real.js'
 import { forma_ } from './kiyim.js'
 import { ypxMashina, uaz, UAZ, milt } from './patrul.js'
 import { olcham } from './mashina.js'
-const PI = Math.PI, HP = PI / 2, B = 200, NI = 5, NJ = 4, $ = i => document.getElementById(i), burch = a => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a }
-const chet = i => i === 0 || i === 2 ? 13.2 : 7, som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m', W = 11
+import { TUGUN, kocha, ich, uch, oldi, oxir, yonal, joyla, burchak } from './tarmoq.js'
+const PI = Math.PI, HP = PI / 2, $ = i => document.getElementById(i), burch = a => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a }
+const POST = Object.values(TUGUN).filter(n => n.svet).filter((n, i) => i % 2 === 0 || n.n === 'amir4').map(n => { const b = [...n.B].sort((a, b) => (a.p.e.rel * 4 + a.p.e.sim * 2 + (a.f < .9) * 3) - (b.p.e.rel * 4 + b.p.e.sim * 2 + (b.f < .9) * 3))[0]; return { n, b } }), som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m', W = 11
 const TOLOV = 40000 // aybdor haydovchi to'laydigan zarar
 export const TEZ = 60 // shahar ichida, km/soat
 export const QOIDA = {
@@ -22,24 +23,25 @@ export class Yhx {
   constructor(sh) { this.sh = sh; this.s = sh.D.save.yhx ||= { n: 0, qarz: 0 }; this.hol = 'post'; this.L = {} }
   yop() { this.P?.g.removeFromParent(); this.car?.m.removeFromParent(); this.o = null; this.post = null; this.hol = 'post'; this.L = {}; this.qoch = 0; this.iz = []; this.v = null }
   // eng yaqin post: har ikkinchi chorrahada
-  qidir() { const m = this.sh.men; let b = null, d = 105; for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) if ((i + j) % 2 === 0) { const x = i * B, z = -j * B, l = Math.hypot(x - m.x, z - m.z); if (l < d) { d = l; b = { i, j, x: x - chet(i) - 1.9, z: z + 11.9, k: i + '/' + j } } } return b }
-  joyla(p) { const D = this.sh.D; this.post = p; const P = this.P ||= D.person(W); P.st = 0; if (!P.g.parent) D.scene.add(P.g); P.g.visible = true; this.o = { P, x: p.x, z: p.z, y: .15, a: 0, f: 0, ish: 1 }; const c = this.car ||= { m: ypxMashina(), L: olcham('lasetti')[0], W: 1.76 }; c.x = p.i * B - 38; c.z = -p.j * B + 5.85; c.a = -HP; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; D.scene.add(c.m) }
+  qidir() { const m = this.sh.men; let b = null, d = 105; for (const { n, b: q } of POST) { const l = Math.hypot(n.x - m.x, n.z - m.z); if (l < d) { d = l; const [x, z] = burchak(n, q, 1.9); b = { q: q.p, x, z, a: Math.atan2(n.x - x, n.z - z), k: n.n } } } return b }
+  joyla(p) { const D = this.sh.D; this.post = p; const P = this.P ||= D.person(W); P.st = 0; if (!P.g.parent) D.scene.add(P.g); P.g.visible = true; this.o = { P, x: p.x, z: p.z, y: .15, a: 0, f: 0, ish: 1 }; const c = this.car ||= { m: ypxMashina(), L: olcham('lasetti')[0], W: 1.76 }, q = p.q; if (q) { const u = q.s + 27; [c.x, c.z] = joyla(q.e, q.d > 0 ? u : q.e.L - u, q.d * (q.e.c - 1.15)); c.a = yonal(q.e, q.d) } else { c.x = p.x; c.z = p.z; c.a = 0 } c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; D.scene.add(c.m) }
   // ---------------- qoida buzilishini sezish
   tekshir(v, dt) {
-    const sh = this.sh, L = this.L, V = Math.abs(v.v), ns = Math.abs(Math.cos(v.a)) > .8, ew = Math.abs(Math.sin(v.a)) > .8, i = Math.max(0, Math.min(NI - 1, Math.round(v.x / B))), j = Math.max(0, Math.min(NJ - 1, Math.round(-v.z / B))), dx = v.x - i * B, dz = v.z + j * B, c = chet(i), box = Math.abs(dx) < c + 9 && Math.abs(dz) < 15, bozor = v.x > 806 && v.z < -57 && v.z > -143; let r = null
-    if ((ns || ew) && v.v > 0) { // to'xtash chizig'i
-      const o = ew ? 1 : 0, d = o ? Math.sign(-Math.sin(v.a)) : Math.sign(-Math.cos(v.a)), q = -(o ? dx : dz) * d - (o ? c + 4.6 : 12) - v.L / 2, yol = o ? Math.abs(dz) < 8 : Math.abs(dx) < c + .5, k = o + '/' + i + '/' + j + '/' + d, yon = !sh.yashil(o)
+    const sh = this.sh, L = this.L, V = Math.abs(v.v), K = kocha(v.x, v.z); let r = null; if (!K) return r
+    const e = K.e, [u, l] = ich(e, v.x, v.z), y = Math.cos(v.a - e.h), togri = Math.abs(y) > .8, d = y > 0 ? 1 : -1, box = u < e.sa + 11 || u > e.L - e.sb - 11, bozor = sh.joyi(v.x, v.z)?.id === 'sergeli' || sh.krugda(v.x, v.z)
+    if (togri && v.v > 0) { // to'xtash chizig'i
+      const N = d > 0 ? e.b : e.a, o = oldi(e, d).f, q = (oxir(e, d) - u) * d - v.L / 2, yol = N.svet && Math.abs(l) < e.c + .5, k = e.id + '/' + d, yon = !sh.yashil(o)
       if (yol && L.k === k && L.q > 0 && q <= 0 && V > 1.4 && yon && !sh.yashil(o, 1.4)) r = 'qizil'; if (yol && yon && q > 6 && q < 30 && V > 6 && this.ogoh !== k) { this.ogoh = k; if (!this.v) sh.D.note('Oldinda qizil chiroq', 2.5) } if (q > 45 || q < 0) this.ogoh = null; L.k = k; L.q = q } else L.k = null
     const vaqt = (n, ha, s) => { L[n] = ha ? (L[n] || 0) + dt : 0; if (L[n] > s) { L[n] = -6; return true } }
     if (vaqt('tz', V * 3.6 > TEZ + 4, .8)) r ||= 'tez'
-    const yo = !box && Math.abs(dx) > c + 1 && Math.abs(dz) > 8 && !bozor && V > 2; if (vaqt('yl', yo, 1.2)) r ||= 'yolka'
-    const qar = !box && v.v > 3 && (Math.abs(dx) < c + .5 && Math.abs(dz) > 15 ? ns && dx * Math.cos(v.a) < -1 : Math.abs(dz) < 7.5 && ew && dz * -Math.sin(v.a) < -1); if (vaqt('qr', qar, 2)) r ||= 'qarshi'
+    const yo = !box && K.d > e.c + 1 && !bozor && V > 2; if (vaqt('yl', yo, 1.2)) r ||= 'yolka'
+    const qar = !box && v.v > 3 && togri && Math.abs(l) < e.c + .5 && l * d < -1; if (vaqt('qr', qar, 2)) r ||= 'qarshi'
     return r
   }
   // to'qnashuv: xodim qayerda bo'lsa ham yetib keladi; ayb narigi haydovchida bo'lsa, u zararni to'laydi
   avariya(v, aybdor, c) { if (this.hol !== 'post' || !aybdor && c?.av !== 1) return; this.toxtat(aybdor ? 'urish' : 'begunoh', v); this.t = 1e-3 }
   // patrul mashinasi yetib keladi: o'yinchining orqasida, kadrdan tashqarida paydo bo'ladi
-  keltir(w) { const sh = this.sh, s = Math.sin(w.a), c = Math.cos(w.a); for (const [d, l] of [[15, 0], [19, 0], [24, 0], [15, 3], [15, -3], [-16, 0], [-21, 0], [12, 0]]) { const x = w.x + s * d + c * l, z = w.z + c * d - s * l; let ok = sh.asos(x, z) < .1; for (const e of [-2, 0, 2]) if (sh.band(x + s * e, z + c * e, .4, 1.5) || sh.O.some(o => o.o !== this.car && Math.hypot(o.x - x - s * e, o.z - z - c * e) < o.r + 1)) ok = false; if (!ok) continue; if (!this.post) this.joyla({ i: 0, j: 0, x, z }); const C = this.car, o = this.o; C.x = x; C.z = z; C.a = w.a; C.m.position.set(x, sh.asos(x, z), z); C.m.rotation.y = w.a; o.x = x - c * 1.5 - s * .6; o.z = z + s * 1.5 - c * .6; o.y = sh.asos(o.x, o.z); o.a = w.a + PI; this.post = { k: 'av', x: o.x, z: o.z }; return true } return false }
+  keltir(w) { const sh = this.sh, s = Math.sin(w.a), c = Math.cos(w.a); for (const [d, l] of [[15, 0], [19, 0], [24, 0], [15, 3], [15, -3], [-16, 0], [-21, 0], [12, 0]]) { const x = w.x + s * d + c * l, z = w.z + c * d - s * l; let ok = sh.asos(x, z) < .1; for (const e of [-2, 0, 2]) if (sh.band(x + s * e, z + c * e, .4, 1.5) || sh.O.some(o => o.o !== this.car && Math.hypot(o.x - x - s * e, o.z - z - c * e) < o.r + 1)) ok = false; if (!ok) continue; if (!this.post) this.joyla({ x, z }); const C = this.car, o = this.o; C.x = x; C.z = z; C.a = w.a; C.m.position.set(x, sh.asos(x, z), z); C.m.rotation.y = w.a; o.x = x - c * 1.5 - s * .6; o.z = z + s * 1.5 - c * .6; o.y = sh.asos(o.x, o.z); o.a = w.a + PI; this.post = { k: 'av', x: o.x, z: o.z }; return true } return false }
   // ---------------- har kadr
   kadr(dt) {
     const sh = this.sh, D = sh.D, m = sh.men, v = m.tr; if (sh.tepada) return; this.tin = Math.max(0, (this.tin || 0) - dt)
@@ -55,7 +57,7 @@ export class Yhx {
   imo(P, u) { this.qol(P, 5, u, [[-2.75, .04, .11 + Math.sin(this.sh.now * 7) * .22 * u], [-.17, -.06, 0], [-.3, 0, 0]]) } // tayoqchani ko'tarish
   chest(P, u) { this.qol(P, 8, u, [[-1.99, -.44, -.42], [-1.64, .79, 0], [0, 0, 0]]) }
   // postda turish: chorrahaga, yaqinlashgan mashinaga qaraydi
-  h_post(o, v, dt) { const sh = this.sh, m = sh.men, d = Math.hypot(m.x - o.x, m.z - o.z), p = this.post; if (Math.hypot(p.x - o.x, p.z - o.z) > .3) { this.yur(o, p.x, p.z, 1.4, dt); return } this.bur(o, d < (v ? 45 : 5) ? Math.atan2(m.x - o.x, m.z - o.z) : HP + .6 + Math.sin(sh.now * .25) * .8, dt); o.P.jon(sh.now, { tur: 'gap' }) }
+  h_post(o, v, dt) { const sh = this.sh, m = sh.men, d = Math.hypot(m.x - o.x, m.z - o.z), p = this.post; if (Math.hypot(p.x - o.x, p.z - o.z) > .3) { this.yur(o, p.x, p.z, 1.4, dt); return } this.bur(o, d < (v ? 45 : 5) ? Math.atan2(m.x - o.x, m.z - o.z) : (p.a || 0) + Math.sin(sh.now * .25) * .8, dt); o.P.jon(sh.now, { tur: 'gap' }) }
   toxtat(r, v) { const sh = this.sh, D = sh.D; if (!this.o && !this.keltir(v)) return; const av = r === 'urish' || r === 'begunoh'; this.qoida = r; if (av) { this.v = v; this.hol = 'chaqir'; this.t = this.tx = 0; return } this.v = v; this.hol = 'chaqir'; this.t = 0; this.tx = 0; D.snd.fx('hushtak'); D.say('YPX xodimi', `To‘xtang! ${QOIDA[r][0]}.`); sh.gapT = 6; D.note('Yo‘l chetiga olib, to‘xtang', 5) }
   // tayoqcha ko'tarib chaqirish: haydovchi to'xtasa yoniga keladi, ketib qolsa raqamini yozadi
   h_chaqir(o, v, dt) { const sh = this.sh, w = this.v, d = Math.hypot(w.x - o.x, w.z - o.z); this.t += dt; this.bur(o, Math.atan2(w.x - o.x, w.z - o.z), dt); o.P.jon(sh.now, { tur: 'turish' }); if (!this.av()) this.imo(o.P, Math.min(1, this.t * 4)); if (this.t > 3.2 && !this.tx && Math.abs(w.v) > 2) { this.tx = 1; sh.D.snd.fx('hushtak'); sh.D.note('Xodim chaqiryapti, to‘xtang', 4) }
@@ -94,10 +96,10 @@ export class Ppx {
   constructor(sh) { this.sh = sh; this.L = [] }
   yop() { this.car?.m.removeFromParent(); this.J = null; this.L = [] }
   kadr() {
-    const sh = this.sh, m = sh.men; if (sh.sek % 20 === 0) { let b = null, d = 120; for (const id of PPXJOY) { const J = sh.vz.J[id]; if (!J) continue; const l = Math.hypot(J.X + 42 - m.x, -J.j * B - m.z); if (l < d) { d = l; b = J } }
-      if (b !== this.J) { this.yop(); this.J = b; if (b) { const c = this.car ||= { m: uaz(), L: UAZ[0], W: UAZ[1] }; c.x = b.X + 30; c.z = -b.j * B + 5.8; c.a = -HP; c.v = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; sh.D.scene.add(c.m); milt(c.m, 0, 0) } }
-      if (b && !sh.yur.some(c => c.ppx)) { const z0 = -b.j * B + 15.5, x = b.X + 34, y = Math.random() < .5 ? 1 : -1; if (Math.hypot(x - m.x, z0 - m.z) < 80) this.L = [18, 9, 15].filter(w => w !== sh.kim && !sh.yur.some(c => c.P.i === w)).slice(0, 2).map((w, i) => { const P = sh.D.person(w), z = z0 + i * .95, c = { P, k: 1, ppx: 1, o: true, x, z, bosh: z, y, v: .95, f: 0, ry: 0, sal: 0 }; sh.yur.push(c); return c }) } }
-    const [a, c] = this.L; for (const q of this.L) if (q.P.b && !q.P.kiy && sh.yur.includes(q)) forma_(q.P, 'ppx'); if (a && c) { if (c.y !== a.y) c.y = a.y; if (Math.abs(a.x - this.J?.X - 40) > 26 && (a.x - this.J.X - 40) * a.y > 0) a.y *= -1; if (a.sal > 0 || c.sal > 0) a.sal = c.sal = Math.max(a.sal, c.sal); c.v = .95 + Math.max(-.3, Math.min(.3, (a.x - c.x) * a.y)) }
+    const sh = this.sh, m = sh.men; if (sh.sek % 20 === 0) { let b = null, d = 120; for (const id of PPXJOY) { const J = sh.vz.J[id]; if (!J) continue; const l = Math.hypot(J.X - m.x, J.Z - m.z); if (l < d) { d = l; b = J } }
+      if (b !== this.J) { this.yop(); this.J = b; if (b) { const c = this.car ||= { m: uaz(), L: UAZ[0], W: UAZ[1] }; [c.x, c.z] = b.k(b.e.c - 1.15, -86); c.a = b.a; c.v = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; sh.D.scene.add(c.m); milt(c.m, 0, 0) } }
+      if (b && !sh.yur.some(c => c.ppx)) { const e = b.e, u = b.u + b.d * 20, l0 = e.c + (b.c > 13 ? 2.4 : 4.6), y = Math.random() < .5 ? 1 : -1, [x0, z0] = joyla(e, u, b.d * l0); if (Math.hypot(x0 - m.x, z0 - m.z) < 80) this.L = [18, 9, 15].filter(w => w !== sh.kim && !sh.yur.some(c => c.P.i === w)).slice(0, 2).map((w, i) => { const P = sh.D.person(w), l = b.d * (l0 + i * .95), [x, z] = joyla(e, u, l), c = { P, k: 1, ppx: 1, o: true, e, s: b.d, u, l, l0: l, x, z, y, v: .95, f: 0, ry: 0, sal: 0 }; sh.yur.push(c); return c }) } }
+    const [a, c] = this.L; for (const q of this.L) if (q.P.b && !q.P.kiy && sh.yur.includes(q)) forma_(q.P, 'ppx'); if (a && c) { if (c.y !== a.y) c.y = a.y; { const g = this.J ? a.u - this.J.u - this.J.d * 20 : 0; if (Math.abs(g) > 45 && g * a.y > 0) a.y *= -1 } if (a.sal > 0 || c.sal > 0) a.sal = c.sal = Math.max(a.sal, c.sal); c.v = .95 + Math.max(-.3, Math.min(.3, (a.u - c.u) * a.y)) }
   }
   gap() { this.n = ((this.n ?? -1) + 1) % PPXGAP.length; return ['PPX xodimi', PPXGAP[this.n]] }
 }
