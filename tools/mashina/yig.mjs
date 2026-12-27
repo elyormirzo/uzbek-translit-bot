@@ -4,9 +4,11 @@ const { MeshoptSimplifier: Q } = createRequire(process.cwd() + '/')('meshoptimiz
 const [, , D, out, izoh] = process.argv, rd = (f, C) => { const b = fs.readFileSync(`${D}/${f}`); return new C(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)) }, b64 = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64'), rasm = f => 'data:image/webp;base64,' + fs.readFileSync(`${D}/${f}.webp`).toString('base64')
 const m = JSON.parse(fs.readFileSync(`${D}/m.json`)), QUTI = 2.4
 const qism = (t, soni, xato, buda = ['Prune']) => {
+  // .q bor bo'lsa: to'liq nusxada tashqi yuza nuqtalari qulflanadi, telefonnikida faqat chok va chetlar
+  const bq = fs.existsSync(`${D}/${t}.q`) && t === 'kuzov', qulf = bq && soni >= 15000 ? rd(t + '.q', Uint8Array) : null; if (bq && !qulf) buda = ['LockBorder', ...buda]
   const P = rd(t + '.P', Float32Array), N = rd(t + '.N', Float32Array), U = rd(t + '.U', Float32Array), I = rd(t + '.I', Uint32Array), b = rd(t + '.b', Uint8Array), n = P.length / 3, A = new Float32Array(n * 6)
   for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) A[i * 6 + k] = N[i * 3 + k]; A[i * 6 + 3] = U[i * 2]; A[i * 6 + 4] = U[i * 2 + 1]; A[i * 6 + 5] = b[i] }
-  let ix = I, e = 0; if (I.length > soni * 3) [ix, e] = Q.simplifyWithAttributes(I, P, 3, A, 6, [.35, .35, .35, 1.5, 1.5, 1], null, soni * 3, xato, buda)
+  let ix = I, e = 0; if (I.length > soni * 3) [ix, e] = Q.simplifyWithAttributes(I, P, 3, A, 6, [.35, .35, .35, 1.5, 1.5, 1], qulf, soni * 3, xato, buda)
   const yangi = new Map(), r = [], J = new Uint16Array(ix.length); ix.forEach((v, i) => { if (!yangi.has(v)) { yangi.set(v, r.length); r.push(v) } J[i] = yangi.get(v) }); if (r.length > 65535) throw 'katta'
   console.log(t, soni, '->', ix.length / 3, 'nuqta', r.length, 'xato', e.toFixed(4)); const p = new Int16Array(r.length * 3), o = new Int8Array(r.length * 3), u = new Uint16Array(r.length * 2), f = new Uint8Array(r.length)
   r.forEach((v, i) => { for (let k = 0; k < 3; k++) { p[i * 3 + k] = Math.round(P[v * 3 + k] / QUTI * 32767); o[i * 3 + k] = Math.round(N[v * 3 + k] * 127) } for (let k = 0; k < 2; k++) u[i * 2 + k] = Math.round(Math.min(1, Math.max(0, U[v * 2 + k])) * 65535); f[i] = b[v] })
