@@ -1,8 +1,11 @@
-// Piyoda navigator: xaritada belgilangan joygacha yo'lak va zebralar bo'ylab yo'l topadi.
+// Navigator. Mashina yo'li yol.js da. Piyoda: xaritada belgilangan joygacha yo'lak va zebralar bo'ylab yo'l topadi.
 // Ikki bosqich: butun shahar uchun yo'laklar to'ri (Deykstra), yaqin atrofda esa to'siqlarni aylanib o'tuvchi A*.
 import * as T from './vendor/three.module.min.js'
+import { mashinaYoli } from './yol.js'
 const PI = Math.PI, HP = PI / 2, TAU = PI * 2, B = 200, NI = 5, NJ = 4, chet = i => i === 0 || i === 2 ? 13.2 : 7, $ = i => document.getElementById(i)
 const burch = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a }, oraliq = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), uzunlik = P => { let d = 0; for (let i = 1; i < P.length; i++) d += oraliq(P[i - 1], P[i]); return d }
+// yo'l bo'ylab l metr oldindagi nuqta
+const oldi = (P, l) => { let i = 0; for (let d = 0; i < P.length - 1 && d < l;) d += oraliq(P[i], P[++i]); return P[i] }
 export const metr = d => d < 100 ? Math.max(5, Math.round(d / 5) * 5) + ' m' : d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'
 // ---------------- yo'laklar to'ri
 const TOR = (() => {
@@ -42,16 +45,22 @@ function yaqin(sh, A, C, chek, eng) { // to'siqlarni aylanib o'tish: A* (x, z)
 // ---------------- ko'rinishi: yerdagi o'qlar va manzil ustidagi lokatsiya belgisi
 const rasm = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t }
 export class Navi {
-  constructor(sh) { this.sh = sh; this.n = 0; this.yol = null; $('kNish').onclick = () => { sh.nishon = null; this.tozala(); sh.kattaChiz() } }
+  constructor(sh, krugYol) { this.sh = sh; this.krugYol = krugYol; this.n = 0; this.yol = null; $('kNish').onclick = () => { sh.nishon = null; this.tozala(); sh.kattaChiz() } }
   qur() { const M = o => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, ...o }), q = rasm(128, 128, g => { g.lineCap = g.lineJoin = 'round'; for (const [w, c] of [[40, '#ffffff'], [25, '#1a73e8']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(28, 88); g.lineTo(64, 42); g.lineTo(100, 88); g.stroke() } })
     this.oq = new T.InstancedMesh(new T.PlaneGeometry(.95, 1.25).rotateX(-HP), M({ map: q, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), 20); this.oq.frustumCulled = false; this.oq.renderOrder = 3; this.oq.count = 0
     const b = rasm(192, 256, g => { g.fillStyle = 'rgba(40,10,14,.28)'; g.beginPath(); g.ellipse(96, 244, 26, 8, 0, 0, TAU); g.fill(); g.fillStyle = '#e53935'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.moveTo(96, 240); g.bezierCurveTo(78, 186, 20, 150, 20, 88); g.arc(96, 88, 76, PI, 0); g.bezierCurveTo(172, 150, 114, 186, 96, 240); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(96, 88, 29, 0, TAU); g.fill() })
     this.bel = new T.Sprite(new T.SpriteMaterial({ map: b, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); this.bel.center.set(.5, .05); this.bel.renderOrder = 9 }
+  // joygacha yo'l uzunligi (ro'yxat uchun)
+  uzoq(x, z) { const m = this.sh.men, v = m.tr; return v && v.iz == null ? uzunlik(mashinaYoli(this.krugYol, v, [x, z]) || [[v.x, v.z], [x, z]]) : uzunlik(katta([m.x, m.z], [x, z])) }
   // qayerga: xaritada qo'yilgan belgi ustun, bo'lmasa topshiriq manzili
-  manzil() { const sh = this.sh, f = sh.vz.f; if (f !== this.f0) { this.f0 = f; if (f) sh.nishon = null } const n = sh.nishon; if (n) { if (n.id) { const p = sh.vz.nuqta(n.id, -8); return { x: p.x, z: p.z, nom: n.nom, J: n } } return { x: n.cx, z: n.cz, nom: n.nom } } const N = f && sh.vz.manzil(); return N && !N.tr && !N.son && N.cx != null ? { x: N.cx, z: N.cz, nom: N.nom, vaz: 1 } : null }
+  manzil() { const sh = this.sh, f = sh.vz.f; if (f !== this.f0) { this.f0 = f; if (f) sh.nishon = null } const n = sh.nishon; if (n) { if (n.id) { const p = sh.vz.nuqta(n.id, n.dz || -8); return { x: p.x, z: p.z, nom: n.nom, J: n } } return { x: n.cx, z: n.cz, nom: n.nom } } const N = f && sh.vz.manzil(); return N && !N.tr && !N.son && N.cx != null ? { x: N.cx, z: N.cz, nom: N.nom, vaz: 1 } : null }
   // belgi bino ichiga tushsa, yaqinidagi ochiq joyga suriladi
   ochiq(x, z) { const sh = this.sh; if (!sh.odamBand(x, z, sh.asos(x, z))) return [x, z]; for (let r = 1; r < 45; r += 1.2) for (let i = 0; i < 16; i++) { const a = i * TAU / 16, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (!sh.odamBand(X, Z, sh.asos(X, Z)) && !yolda(X, Z)) return [X, Z] } return [x, z] }
-  hisob(N) { const m = this.sh.men, A = [m.x, m.z], d = Math.hypot(N.x - m.x, N.z - m.z); let C = [N.x, N.z]; const kal = N.x.toFixed(0) + N.z.toFixed(0); if (this.qk !== kal) { this.qk = kal; this.qot = null }
+  // haydaganda: mashina - ko'chalar bo'ylab; tramvay va trolleybus - o'z izida, keyin piyoda
+  hisobTr(N) { const v = this.sh.men.tr, C = this.oxir = [N.x, N.z]; this.qk = ''; this.kal = N.x.toFixed(0) + N.z.toFixed(0); this.vaqt = 0
+    if (v.iz == null) { this.yol = mashinaYoli(this.krugYol, v, C) || [[v.x, v.z], C]; this.E = this.yol.at(-1); return }
+    let eng = 1e9; const x = v.iz * B, s = Math.sign(C[0] - v.x) || 1; for (const z of [C[1], ...[0, 1, 2, 3].flatMap(j => [-j * B + 26, -j * B - 26])]) { if (z > 40 || z < -640) continue; const d = (v.z - z) * v.dir, W = katta([x + s * (chet(v.iz) + 2.5), z], C), w = uzunlik(W) + Math.abs(d) * .3 + (d < -6 ? 900 : 0); if (w < eng) { eng = w; this.orqada = d < -6; this.E = [v.x, z]; this.yol = [[v.x, v.z], [v.x, z, 'tush'], ...W] } } }
+  hisob(N) { if (this.sh.men.tr) return this.hisobTr(N); const m = this.sh.men, A = [m.x, m.z], d = Math.hypot(N.x - m.x, N.z - m.z); let C = [N.x, N.z]; const kal = N.x.toFixed(0) + N.z.toFixed(0); if (this.qk !== kal) { this.qk = kal; this.qot = null }
     // belgi bino ichida yoki yopiq joyda bo'lsa: yetib borsa bo'ladigan eng yaqin nuqta bir marta topiladi va o'zgarmaydi
     if (this.qot) C = this.qot; else if (d < 75 && !N.J && !N.vaz) { C = this.ochiq(...C); if (d < 42 && !m.tr) { const Y = yaqin(this.sh, A, C, 5000, 1); if (Y.eng) C = Y.eng; this.qot = C } }
     this.oxir = C; let P = Math.hypot(C[0] - m.x, C[1] - m.z) < 42 && this.qot ? [A, C] : katta(A, C)
@@ -64,18 +73,23 @@ export class Navi {
   kadr(dt) {
     const sh = this.sh, m = sh.men, N = sh.tepada ? null : this.manzil(); if (!N) { if (this.yol) this.tozala(); return }
     if (!this.oq) this.qur(); this.vaqt = (this.vaqt || 0) + dt; const kal = N.x.toFixed(0) + N.z.toFixed(0)
-    if (!this.yol || kal !== this.kal || m.tr !== this.tr0) { this.tr0 = m.tr; this.hisob(N) } else { this.qirq(); if (this.vaqt > .5 && (this.chet > 2.2 || this.vaqt > (m.tr ? 2 : 3) || !this.topildi && !m.tr && this.vaqt > 1.2)) this.hisob(N) }
-    const C = this.oxir, d = Math.hypot(C[0] - m.x, C[1] - m.z); this.uz = uzunlik(this.yol) + (this.chet > 3 ? this.chet : 0)
-    if (sh.nishon && d < (m.tr ? 14 : 3.2)) { sh.nishon = null; this.tozala(); sh.D.snd.fx('good'); sh.D.note(`Yetib keldingiz: ${N.nom}`, 4); return }
+    const chek = m.tr ? m.tr.iz != null ? 2 : 1e9 : 3
+    if (!this.yol || kal !== this.kal || m.tr !== this.tr0) { this.tr0 = m.tr; this.hisob(N) } else { this.qirq(); if (this.vaqt > .5 && (this.chet > (m.tr ? 7 : 2.2) || this.vaqt > chek || !this.topildi && !m.tr && this.vaqt > 1.2)) this.hisob(N) }
+    const C = this.oxir, d = Math.hypot(C[0] - m.x, C[1] - m.z), eshik = m.tr && Math.hypot(this.E[0] - m.x, this.E[1] - m.z) < 9 && oraliq(this.E, C) < 18; this.uz = uzunlik(this.yol) + (this.chet > 3 ? this.chet : 0)
+    if (sh.nishon && (eshik || d < (m.tr ? 12 : 3.2))) { sh.nishon = null; this.tozala(); sh.D.snd.fx('good'); sh.D.note(`Yetib keldingiz: ${N.nom}`, 4); return }
     // lokatsiya belgisi
     if (!this.bel.parent) { sh.D.scene.add(this.bel); sh.D.scene.add(this.oq) } const u = Math.max(1, Math.hypot(C[0] - sh.D.cam.position.x, C[1] - sh.D.cam.position.z) / 15); this.bel.position.set(C[0], (d < 25 ? 2.1 : 2.6) + Math.sin(sh.now * 2.6) * .12 * u, C[1]); this.bel.scale.set(.95 * u, 1.27 * u, 1)
-    // yerdagi o'qlar: faqat piyoda yurganda
-    let n = 0; if (!m.tr) { const P = this.yol, M = this.M ||= new T.Matrix4(), V = this.V ||= new T.Vector3(), W = this.W ||= new T.Quaternion(), K = this.K ||= new T.Vector3(), Y = new T.Vector3(0, 1, 0); let s = 1.5 - (sh.now * 1.6 % 1.9), l = 0; for (let i = 1; i < P.length && n < 20; i++) { const e = oraliq(P[i - 1], P[i]), a = Math.atan2(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) + PI; while (s <= l + e && n < 20) { if (s > .9) { const t = (s - l) / e, x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, z = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t, o = Math.min(1, (s - .8) / .8, (38 - s) / 8); if (o > .05) this.oq.setMatrixAt(n++, M.compose(V.set(x, sh.asos(x, z) + .07, z), W.setFromAxisAngle(Y, a), K.setScalar(o))) } s += 1.9 } l += e } } this.oq.count = n; this.oq.instanceMatrix.needsUpdate = true
+    // yerdagi o'qlar: mashinada yirikroq va siyrakroq
+    let n = 0; { const O = m.tr ? 5.5 : 1.9, o1 = m.tr ? m.tr.L / 2 + 1.5 : .8, o2 = m.tr ? 95 : 38, kt = m.tr ? 2.1 : 1, tz = m.tr ? 0 : 1.6; const P = this.yol, M = this.M ||= new T.Matrix4(), V = this.V ||= new T.Vector3(), W = this.W ||= new T.Quaternion(), K = this.K ||= new T.Vector3(), Y = new T.Vector3(0, 1, 0); this.yurdi = m.tr ? (this.yurdi || 0) + m.tr.v * dt : 0; let s = m.tr ? O - ((this.yurdi % O) + O) % O : 1.5 - (sh.now * tz % O), l = 0; for (let i = 1; i < P.length && n < 20; i++) { const e = oraliq(P[i - 1], P[i]), a = Math.atan2(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) + PI; while (s <= l + e && n < 20) { if (s > o1) { const t = (s - l) / e, x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, z = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t, o = Math.min(1, (s - o1) / .8, (o2 - s) / 8) * kt; if (o > .05) this.oq.setMatrixAt(n++, M.compose(V.set(x, sh.asos(x, z) + .07, z), W.setFromAxisAngle(Y, a), K.setScalar(o))) } s += O } l += e } } this.oq.count = n; this.oq.instanceMatrix.needsUpdate = true
     if (sh.sek % 5 === 0) this.yozuv(N) }
-  yozuv(N) { const m = this.sh.men, e = $('navi'), P = this.yol; e.hidden = !!m.tr; if (m.tr) return; let t, q = 0; const old = P.length > 1 ? burch(Math.atan2(P[1][0] - m.x, P[1][1] - m.z) - m.a) : 0, b = this.burilish()
+  yozuv(N) { const m = this.sh.men, e = $('navi'), P = this.yol; e.hidden = false; if (m.tr) return this.yozuvTr(); let t, q = 0; const [ox, oz] = oldi(P, 2), old = P.length > 1 ? burch(Math.atan2(ox - m.x, oz - m.z) - m.a) : 0, b = this.burilish()
     if (this.uz > 8 && Math.abs(old) > 2.2) { t = 'Orqaga qayting'; q = PI } else if (b && b[0] < 6) { t = b[1] > 0 ? 'Chapga buriling' : 'O‘ngga buriling'; q = b[1] > 0 ? HP : -HP } else if (b && b[0] < 90) { t = `${metr(b[0])} dan keyin ${b[1] > 0 ? 'chapga' : 'o‘ngga'}`; q = b[1] > 0 ? HP : -HP } else t = this.uz < 25 ? 'Manzil yaqin' : 'To‘g‘ri yuring'
     $('nOq').style.transform = `rotate(${-q}rad)`; if ($('nYoz').textContent !== t) $('nYoz').textContent = t; $('nUz').textContent = this.masofa() }
-  masofa() { return `${metr(this.uz)}, ${Math.max(1, Math.round(this.uz / 2 / 60))} daqiqa` }
+  yozuvTr() { const m = this.sh.men, v = m.tr, P = this.yol; let t = 'To‘g‘ri yuring', q = 0, l = 0, b = null; for (let i = 1; i < P.length && !b; i++) { l += oraliq(P[i - 1], P[i]); if (P[i][2]) b = P[i][2] }
+    const [ox, oz] = oldi(P, 5), a = P.length > 1 ? burch(Math.atan2(P[0][0] - ox, P[0][1] - oz) - v.a) : 0, yaqin = 14 + Math.abs(v.v) * 1.2, eM = Math.hypot(this.E[0] - m.x, this.E[1] - m.z), D = { chap: ['Chapga buriling', 'chapga', HP], ong: ['O‘ngga buriling', 'o‘ngga', -HP], orqa: ['Orqaga buriling', 'orqaga buriling', PI], krug: ['Krugga kiring', 'krugga kiring', -HP], chiq: ['Krugdan chiqing', 'krugdan chiqing', -HP], tush: ['Shu yerda tushing', 'tushing', PI] }
+    if (v.iz != null && this.orqada) { t = 'Manzil orqada, halqadan qaytamiz'; q = PI } else if (eM < 14 && (v.iz != null || oraliq(this.E, this.oxir) > 18)) { t = v.iz != null ? 'Shu yerda tushing' : 'To‘xtab, piyoda davom eting'; q = PI } else if (v.iz == null && this.chet > 12) { t = 'Yo‘lga chiqing' } else if (v.iz == null && Math.abs(a) > 2.1 && this.uz > 12) { t = 'Orqaga buriling'; q = PI } else if (b && l < 400) { t = l < yaqin ? D[b][0] : `${metr(l)} dan keyin ${D[b][1]}`; q = D[b][2] } else if (this.uz < 40) t = 'Manzil yaqin'
+    $('nOq').style.transform = `rotate(${-q}rad)`; if ($('nYoz').textContent !== t) $('nYoz').textContent = t; $('nUz').textContent = this.masofa() }
+  masofa() { const v = this.sh.men.tr; return `${metr(this.uz)}, ${Math.max(1, Math.round(this.uz / (v ? 8 : 2) / 60))} daqiqa` }
   // xaritadagi yo'l chizig'i va belgi
   chiz(g, p, w, r) { const N = this.sh.tepada ? null : this.manzil(); if (!N) return; if (!this.yol || N.x.toFixed(0) + N.z.toFixed(0) !== this.kal) this.hisob(N); this.uz = uzunlik(this.yol); g.lineCap = g.lineJoin = 'round'; if (w) for (const [l, c] of [[w * 1.8, '#ffffff'], [w, '#1a73e8']]) { g.lineWidth = l; g.strokeStyle = c; g.beginPath(); this.yol.forEach((q, i) => i ? g.lineTo(...p(...q)) : g.moveTo(...p(...q))); g.stroke() } const [x, y] = p(...this.oxir); if (!r) return; g.fillStyle = '#e53935'; g.strokeStyle = '#fff'; g.lineWidth = r * .16; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - r * .3, y - r * .8, x - r, y - r * 1.1, x - r, y - r * 1.9); g.arc(x, y - r * 1.9, r, PI, 0); g.bezierCurveTo(x + r, y - r * 1.1, x + r * .3, y - r * .8, x, y); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - r * 1.9, r * .38, 0, TAU); g.fill() }
   tozala() { this.yol = null; this.kal = ''; this.qk = ''; this.bel?.removeFromParent(); this.oq?.removeFromParent(); $('navi').hidden = true }
