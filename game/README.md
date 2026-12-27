@@ -40,7 +40,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `uylar.js`: yo‘l chetidagi uylar. 9 qavatli ravoqli, 5 qavatli panjarali (torsida koshin mozaika), 4 qavatli g‘ishtin uy va mahalla uylari; naqshlar shu yerda chiziladi, namunalar gazeta.uz va mytashkent.uz suratlari.
 
-`mashina.js`: ko‘chadagi mashinalar. Neksiya 1 va 2, Lasetti, Jentra, Malibu, Kobalt, Matiz, Tiko va Damasga o‘xshash to‘qqiz shakl, zavod belgisiz; ko‘pi oq. Narx va tezliklar ham shu yerda (`MODEL`).
+`mashina.js`: ko‘chadagi mashinalar. Neksiya 1 va 2, Lasetti, Jentra, Malibu, Kobalt, Matiz, Tiko va Damasga o‘xshash to‘qqiz shakl, zavod belgisiz; ko‘pi oq. Narx va tezliklar ham shu yerda (`MODEL`). Kuzov silliq kesimlardan yasaladi, deraza va g‘ildirak o‘yiqlari unda chinakam kesiladi; ichida salon, `mashina(tur, rang, 1)` da aylanadigan g‘ildirak va haydovchi ham bor (2: faqat haydovchi, ko‘cha oqimi uchun). Yo‘l va devorlardagi kir, dog‘ va oqma izlar `real.js` dagi `kir()` dan.
 - `yuz.js`: shu mashinalarning old va orqa yuzi (chiroq, panjara, bamper, davlat raqami). Haqiqiy suratlarga qarab kodda chizilgan, tashqi model yoki rasm ishlatilmagan.
 
 `mozaika.js`: uylar torsidagi 9 ta koshin panno (kosmonavt, samolyotlar, dirijabl, “Suv”, karnaychi, dutorchi va raqqosa, Shirin, Chilonzordagi birinchi mozaika, aeroport naqshi). Namuna: gazeta.uz, “Гид по знаковым мозаикам Ташкента”; suratlar olinmagan, hammasi kodda chizilgan, bitta atlasda.
