@@ -101,3 +101,13 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 - `oshmarkazi.js`: “Besh Qozon” osh markazi (teleminora yonida): katta qozon va yana beshta qozon, likopchali devor, favvora, ayvon, ichki zal va taomlar. Ko‘rinishi [afisha.uz suratlariga](https://www.afisha.uz/ru/gorod/2024/11/21/plove) qarab chizilgan. Taomnoma va narxlar `turmush.js` dagi `OSHLAR` da.
 - `turmush.js`: quvvat va sog‘liq. Quvvat yurganda sekin, yugurganda tezroq kamayadi; ovqat, xaltadagi somsa va uyqu bilan to‘ladi, bir joyda tursa 50% gacha tiklanadi. Yegulik rastasi hamma 16 joyda bor; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
 - `localStorage` dagi `save`: `yhx {n, qarz}`, `kiyim {bor, kiy}`, `hol {k, s}`.
+
+## Tayyor 3D modellar
+
+`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, keyin `yig.mjs`).
+
+| Fayl | Asli | Muallif | Litsenziya | O‘zgartirildi |
+|---|---|---|---|---|
+| `neksiya.js` | [Daewoo - Nexia\Cielo](https://sketchfab.com/3d-models/daewoo-nexiacielo-90006f59fd594d2b95f1469f651491f1) | [sMoKi](https://sketchfab.com/SevKa) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zang olib tashlandi, rangi almashadigan qilindi, chiroqlar tozalandi, davlat raqami qo‘shildi, soddalashtirildi |
+
+Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mualliflar”).

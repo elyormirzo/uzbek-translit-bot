@@ -1,5 +1,6 @@
 // Toshkent ko'chasidagi mashinalar: Neksiya 1 va 2, Lasetti, Jentra, Malibu, Matiz, Tiko, Damas, Kobalt shakliga o'xshash (belgisiz)
 import * as T from './vendor/three.module.min.js'
+import { model, bormi, keldimi, yukla, haydovchiJoy } from './model3d.js'
 import { Build, sifat, grid, patch } from './real.js'
 import { yuzMat, YA, Y0, Y1 } from './yuz.js'
 const HP = Math.PI / 2, lin = (P, z) => { let i = 0; while (i < P.length - 2 && P[i + 1][0] < z) i++; const [a, b] = [P[i], P[i + 1]], t = Math.min(1, Math.max(0, (z - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * t }
@@ -43,6 +44,12 @@ function gildirak(k, R, tit, x0, y0, z0, s) {
 let HAY; const haydovchi = () => HAY ||= (() => { const k = new Build(); k.ball('matte', 0, .62, 0, .1, '#c99a78', { seg: 12, s: [.86, 1.16, 1] }); k.ball('matte', 0, .665, .018, .105, '#1d1814', { seg: 12, s: [.92, 1.02, 1] }); k.cyl('matte', 0, .5, .01, .05, .06, .12, '#b98a68', { seg: 8 }); k.ball('matte', 0, .27, .03, .2, '#39434f', { seg: 12, s: [1.08, 1.12, .62] }); for (const e of [-1, 1]) { k.tube('matte', [[e * .19, .38, 0], [e * .23, .2, -.14], [e * .13, .24, -.36]], .042, '#39434f', { n: 5, seg: 6 }); k.ball('matte', e * .12, .25, -.38, .04, '#c99a78', { seg: 7 }) } return k })()
 // yur: g'ildiraklari aylanadi va ichida haydovchisi bor (1 - qahramonniki), 2 - ko'cha oqimidagi: faqat haydovchi
 export function mashina(tur, c = '#ecebe7', yur = 0) {
+  if (!bormi(tur)) return chizma(tur, c, yur); if (keldimi(tur)) return tayyor(tur, c, yur)
+  const G = chizma(tur, c, yur); yukla(tur).then(bor => { if (!bor) return; const Y = tayyor(tur, c, yur), hay = G.userData.hay?.visible; G.remove(...G.children); G.add(...Y.children); Object.assign(G.userData, Y.userData); if (hay != null) G.userData.hay.visible = hay; if (G.matrixAutoUpdate === false || G.parent) G.updateMatrixWorld(true) }); return G
+}
+const tayyor = (tur, c, yur) => { const G = model(tur, xira(c), yur === 1 ? 0 : 1, oynaMat()); if (yur) { const h = haydovchi().make(false); h.position.set(...haydovchiJoy(tur)); G.add(h); G.userData.hay = h } return G }
+const xira = c => { const q = new T.Color(c), l = Math.max(q.r, q.g, q.b); if (l > .55) q.multiplyScalar((.55 + (l - .55) * .15) / l); return '#' + q.getHexString() } // och bo'yoq quyoshda oqarib ketmasin
+function chizma(tur, c = '#ecebe7', yur = 0) {
   const G = kuzov(tur, c, yur === 1 ? 0 : 1); if (!yur) return G; const { R, W, g, L } = TUR[tur], w = kesh['g' + tur + sifat.q] ||= (() => { const k = new Build(); gildirak(k, R, TUR[tur].tit, 0, 0, 0, 1); return k })(); G.userData.wheels = []
   if (yur < 2) for (const s of [-1, 1]) for (const z of g) { const q = w.make(false); if (s < 0) q.rotation.y = Math.PI; q.rotation.order = 'YXZ'; q.position.set(s * (ENI[tur](z) - .105), R, z); q.userData.R = R; G.add(q); G.userData.wheels.push(q) }
   const [x, y, z] = ORIN[tur]; const h = haydovchi().make(false); h.position.set(x, y, z); G.add(h); G.userData.hay = h; return G
@@ -50,7 +57,7 @@ export function mashina(tur, c = '#ecebe7', yur = 0) {
 const ENI = {}, ORIN = {}
 function kuzov(tur, c, gild) {
   const key = tur + c + gild + sifat.q; if (kesh[key]) return kesh[key].make(); const k = kesh[key] = new Build(), Q = TUR[tur], { L, W, y0, r, k: kk, cr, tum, R } = Q, l2 = L / 2, past = sifat.q < 1
-  { const q = new T.Color(c), l = Math.max(q.r, q.g, q.b); if (l > .55) q.multiplyScalar((.55 + (l - .55) * .15) / l); c = '#' + q.getHexString() }
+  c = xira(c)
   const T0 = silliq(Q.top), B0 = silliq(Q.bel), top = T0, bel = z => Math.min(B0(z), top(z)), RB = .1, en = z => { const d = l2 - Math.abs(z); return W / 2 * (1 - kk * Math.max(0, (r - d) / r) ** 2.2) - (d < RB ? RB * .9 * (1 - Math.sqrt(Math.max(0, 1 - ((RB - d) / RB) ** 2))) : 0) }, chet = z => en(z) * .955 - tum * (top(z) - bel(z)); ENI[tur] = en
   // yon sirt: ostida ichkariga qayriladi, bel ostida yelka qirrasi, oynalar ichkariga og'adi
   const yonX = (z, y) => { const b = bel(z), w = en(z), q = b - .2; return y <= b ? w * (1 - .045 * Math.max(0, (y - b + .16) / .16) ** 1.5 - .05 * Math.max(0, (y0 + .24 - y) / .24) ** 2 - .012 * Math.exp(-(((y - q + .05) / .05) ** 2))) : w * .955 - tum * (y - b) }, tepa = (z, x) => top(z) + cr * (1 - Math.min(1, Math.abs(x / chet(z))) ** 2.4)
