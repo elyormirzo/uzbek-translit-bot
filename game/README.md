@@ -14,6 +14,8 @@ Yetti tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 ku
 
 Metrodan istalgan bekatda “Tushish” tugmasi (yoki E) bilan chiqsa bo‘ladi: eskalator, turniket, keyin shahardagi o‘sha bekatning eshigi. Shaharda 14 ta metro eshigi bor (`shahar.js` dagi `METROLAR`), har biri haqiqiy joyiga yaqin yo‘lakda; shahar xaritasidan tashqaridagi bekatlarda qaytish poyezdi taklif qilinadi. Poyezd kirilgan bekatdan boshlanadi va ikki tomonga ham yuradi (`yashil~` — `yashil` ning teskarisi).
 
+`avtobus.js`: ko‘cha oqimidagi uch avtobus (yashil-oq MAN, oq-to‘q sariq 190-yo‘nalish, oq kichik SamAuto shakliga o‘xshash, belgisiz). Ranglari 2022-yilgi yangilik suratlariga qarab chizilgan. Shaharda bir vaqtda kompyuterda 20 tagacha, telefonda 9 tagacha mashina yuradi, shundan 4 va 2 tasi avtobus.
+
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
 
 To‘rt xil poyezd: yangi oq-ko‘k, eski moviy 81-717, oq-to‘q ko‘k va Chilonzor yo‘lidagi qora yuzli 8755 (`CARS`, `buildCar`). Kamera uch holatda: tashqari, kabina, salon.
@@ -42,7 +44,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 `uylar.js`: yo‘l chetidagi uylar. 9 qavatli ravoqli, 5 qavatli panjarali (torsida koshin mozaika), 4 qavatli g‘ishtin uy va mahalla uylari; naqshlar shu yerda chiziladi, namunalar gazeta.uz va mytashkent.uz suratlari.
 
-`mashina.js`: ko‘chadagi mashinalar. Neksiya 1 va 2, Lasetti, Jentra, Malibu, Kobalt, Matiz, Tiko va Damasga o‘xshash to‘qqiz shakl, zavod belgisiz; ko‘pi oq. Narx va tezliklar ham shu yerda (`MODEL`). Kuzov silliq kesimlardan yasaladi, deraza va g‘ildirak o‘yiqlari unda chinakam kesiladi; ichida salon, `mashina(tur, rang, 1)` da aylanadigan g‘ildirak va haydovchi ham bor (2: faqat haydovchi, ko‘cha oqimi uchun). Yo‘l va devorlardagi kir, dog‘ va oqma izlar `real.js` dagi `kir()` dan.
+`mashina.js`: ko‘chadagi mashinalar. Neksiya 1 va 2, Lasetti, Jentra, Malibu, Kobalt, Matiz, Tiko, Damas, Volga 3110, Jiguli 2107 va VAZ 2110 ga o‘xshash o‘n ikki shakl, zavod belgisiz; ko‘pi oq. Narx va tezliklar ham shu yerda (`MODEL`). Kuzov silliq kesimlardan yasaladi, deraza va g‘ildirak o‘yiqlari unda chinakam kesiladi; ichida salon, `mashina(tur, rang, 1)` da aylanadigan g‘ildirak va haydovchi ham bor (2: faqat haydovchi, ko‘cha oqimi uchun). Yo‘l va devorlardagi kir, dog‘ va oqma izlar `real.js` dagi `kir()` dan.
 - `yuz.js`: shu mashinalarning old va orqa yuzi (chiroq, panjara, bamper, davlat raqami). Haqiqiy suratlarga qarab kodda chizilgan, tashqi model yoki rasm ishlatilmagan.
 
 `mozaika.js`: uylar torsidagi 9 ta koshin panno (kosmonavt, samolyotlar, dirijabl, “Suv”, karnaychi, dutorchi va raqqosa, Shirin, Chilonzordagi birinchi mozaika, aeroport naqshi). Namuna: gazeta.uz, “Гид по знаковым мозаикам Ташкента”; suratlar olinmagan, hammasi kodda chizilgan, bitta atlasda.
