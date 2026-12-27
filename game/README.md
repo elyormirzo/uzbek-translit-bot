@@ -93,6 +93,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 - `avariya.js`: to‘qnashuv, pachoqlar, haydovchi, usta chaqirish.
 - `kiyim.js`: tana ustiga kiyiladigan kiyimlar va xizmat formalari.
 - Quvvat kamaysa, eng yaqin yegulik rastalari va mehmonxona ro‘yxati ochiladi (`turmush.js` `toldir`), tanlanganiga navigator olib boradi
+- `xarita.js`, `xarita.jpg`: xarita — shaharning o‘yindagi modelidan tepadan olingan surat, belgilar, nomlar, surish va kattalashtirish
 - `yol.js`: mashina navigatori uchun yo‘l — harakat bo‘laklari, burilishlar, xiyobon krugi
 - `navi.js`: navigator (piyoda va haydaganda) — xaritada belgilangan joygacha yo‘lak va zebralar bo‘ylab yo‘l, yerdagi ko‘k o‘qlar, manzil ustidagi lokatsiya belgisi, burilish ko‘rsatmasi
 - `sayilgoh.js`: Sayilgoh (Brodvey) — kuzgi chinorlar, rassomlar, yerga terilgan suratlar va noyob buyumlar; Yuridik universitet, Hyatt Regency, Yoshlar ijod saroyi. Xiyobon atrofidagi aylana yo‘l (krug): shakli `atrof.js` dagi `xiyobonBogi`, harakati `shahar.js` dagi `krugYol`.
