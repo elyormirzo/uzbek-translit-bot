@@ -104,12 +104,13 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 ## Tayyor 3D modellar
 
-`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, `damas.py` yoki `matiz.py`, keyin `yig.mjs`).
+`model3d.js` tayyor modelni ochadi, fayl yetib kelguncha `mashina.js` chizgan kuzov ko‘rinib turadi. Model `tools/mashina/` dagi dastur bilan tayyorlanadi (`neksiya.py`, `damas.py`, `matiz.py` yoki `tiko.py`, keyin `yig.mjs`).
 
 | Fayl | Asli | Muallif | Litsenziya | O‘zgartirildi |
 |---|---|---|---|---|
 | `neksiya.js` | [Daewoo - Nexia\Cielo](https://sketchfab.com/3d-models/daewoo-nexiacielo-90006f59fd594d2b95f1469f651491f1) | [sMoKi](https://sketchfab.com/SevKa) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zang olib tashlandi, rangi almashadigan qilindi, chiroqlar tozalandi, davlat raqami qo‘shildi, soddalashtirildi |
 | `damas.js` | [Chevrolet Damas](https://sketchfab.com/3d-models/chevrolet-damas-70f8556e4b3840e7b975f0e000b54757) | [own.guest](https://sketchfab.com/own.guest) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | ranglari bitta atlasga yig‘ildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
 | `matiz.js` | [Daewoo-matiz](https://sketchfab.com/3d-models/daewoo-matiz-61be0476f0d64a9d8b37e4cdbc430fff) | [Serial Designation N-0X0010010](https://sketchfab.com/elijahforonda631) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | tomi kuzov rangida, tyuning qismlari, zavod belgisi va motor olib tashlandi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
+| `tiko.js` | [Tico car](https://sketchfab.com/3d-models/tico-car-d9c29cddd29847b49682be539fa79cfc) | [Jamshidbek](https://sketchfab.com/Jamshidbek) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | zangli bo‘yoq o‘rniga toza bo‘yoq, o‘rindiqlar, panel va rul qo‘shildi, g‘ildiraklari qayta yasaldi, davlat raqami qo‘shildi, soddalashtirildi |
 
 Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mualliflar”).

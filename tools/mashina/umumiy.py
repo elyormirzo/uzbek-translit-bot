@@ -22,13 +22,19 @@ class Atlas: # 1024x512: chapda bo'yoq (uzunlik x balandlik, pasti sal changli),
 def tashqari(P,N,I,y=.95,z0=-1.1,z1=1.3): # ko'zguda nusxalangan yarmida normal ichkariga qarasa soya adashadi: bo'lak-bo'lak (ko'pchilik ovozi bilan) tashqariga
     e=np.concatenate([I[:,[0,1]],I[:,[1,2]]]); n,K=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(len(P),)*2),False)
     v=(N*np.stack([P[:,0],P[:,1]-y,P[:,2]-np.clip(P[:,2],z0,z1)],-1)).sum(1); a=np.zeros(len(P)); ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1); np.add.at(a,I.ravel(),np.repeat(ar,3)); d=(np.bincount(K,v*a,n)<0)[K]; N[d]*=-1; yuz=d[I[:,0]]; I[yuz]=I[yuz][:,::-1]; return yuz.mean()
+def quti(c,o,uv,n=3.2,k=12,egil=0): # burchaklari yumaloq quti (superellipsoid): o'rindiq va panel uchun. egil - orqaga og'ish
+    a=np.linspace(-np.pi/2,np.pi/2,k//2+1); b=np.linspace(-np.pi,np.pi,k+1); f=lambda v:np.sign(v)*np.abs(v)**(2/n); P=np.array([[f(np.cos(i))*f(np.cos(j)),f(np.sin(i)),f(np.cos(i))*f(np.sin(j))] for i in a for j in b]); N=np.sign(P)*np.abs(P)**(n-1); N=N/np.array(o); N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9; P=P*np.array(o)/2
+    e=np.array([[1,0,0],[0,np.cos(egil),-np.sin(egil)],[0,np.sin(egil),np.cos(egil)]]); I=[]; m=k+1
+    for i in range(k//2):
+        for j in range(k): q=i*m+j; I+=[[q,q+m,q+1],[q+1,q+m,q+m+1]]
+    return P@e.T+np.array(c),N@e.T,np.tile(uv,(len(P),1)),np.array(I),np.zeros(len(P)),0
 def raqamlar(A,UV,ol,orqa): # A: kuzov nuqtalari
     r=[]
     for sg,y in((-1,ol),(1,orqa)):
         m=(np.abs(A[:,0])<.26)&(np.abs(A[:,1]-y)<.07); z=(A[m,2].min() if sg<0 else A[m,2].max())+sg*.01; print('raqam',sg,round(float(z),3)); x=[-.26*sg,.26*sg]
         r.append((np.array([[x[0],y-.063,z],[x[1],y-.063,z],[x[1],y+.063,z],[x[0],y+.063,z]]),np.tile([0.,0,sg],(4,1)),np.array([[513,511],[1023,511],[1023,389],[513,389]])/[1024,512],np.array([[0,1,2],[0,2,3]]),np.zeros(4)))
     return r
-def gildirak(R,w,shina,temir,qalpoq,qora): # po'lat disk, 8 teshik; (to'liq, telefon)
+def gildirak(R,w,shina,temir,qalpoq,qora,son=8,rt=.49,DK=None,en=.052): # po'lat disk, 8 teshik; (to'liq, telefon)
     def ay(K,n,uv,tur):
         K=np.array(K,float); K[:,1]*=R; a=np.linspace(0,2*np.pi,n+1); d=np.gradient(K,axis=0); nn=np.stack([-d[:,1],d[:,0]],-1); nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9; nn*=-1 if nn[:,1 if tur else 0].sum()<0 else 1
         P=np.array([[x,np.cos(t)*r,np.sin(t)*r] for t in a for x,r in K]); N=np.array([[u,np.cos(t)*v,np.sin(t)*v] for t in a for u,v in nn]); k=len(K); I=[]
@@ -37,10 +43,10 @@ def gildirak(R,w,shina,temir,qalpoq,qora): # po'lat disk, 8 teshik; (to'liq, tel
         return P,N,np.tile(uv,(len(P),1)),np.array(I),np.zeros(len(P))
     def teshik(n):
         P=[];I=[]
-        for i in range(8):
-            t=(i+.5)/8*2*np.pi; c=np.array([w*.43,np.cos(t)*.49*R,np.sin(t)*.49*R]); u=np.array([0,-np.sin(t),np.cos(t)]); v=np.array([-.35,np.cos(t),np.sin(t)]); k=len(P); P+=[c+(u*np.cos(x)*.052+v*np.sin(x)*.036)*R for x in np.linspace(0,2*np.pi,n,endpoint=False)]; I+=[[k,k+h,k+h+1] for h in range(1,n-1)]
+        for i in range(son):
+            t=(i+.5)/son*2*np.pi; c=np.array([w*(.43 if son==8 else .84),np.cos(t)*rt*R,np.sin(t)*rt*R]); u=np.array([0,-np.sin(t),np.cos(t)]); v=np.array([-.35,np.cos(t),np.sin(t)]); k=len(P); P+=[c+(u*np.cos(x)*en+v*np.sin(x)*.036)*R for x in np.linspace(0,2*np.pi,n,endpoint=False)]; I+=[[k,k+h,k+h+1] for h in range(1,n-1)]
         return np.array(P),np.tile([1.,0,0],(len(P),1)),np.tile(qora,(len(P),1)),np.array(I),np.zeros(len(P))
-    SH=[[-w,.68],[-w*1.02,.84],[-w*.86,.96],[-w*.6,1],[w*.6,1],[w*.86,.96],[w*1.02,.84],[w,.68],[w*.8,.655]]; DK=[[w*.8,.665],[w*.86,.645],[w*.72,.62],[w*.3,.585],[w*.28,.52],[w*.5,.44],[w*.52,.36],[w*.4,.27],[w*.42,.2]]; QP=[[w*.42,.2],[w*.78,.185],[w*.86,.13],[w*.88,.001]]
+    SH=[[-w,.68],[-w*1.02,.84],[-w*.86,.96],[-w*.6,1],[w*.6,1],[w*.86,.96],[w*1.02,.84],[w,.68],[w*.8,.655]]; DK=DK or [[w*.8,.665],[w*.86,.645],[w*.72,.62],[w*.3,.585],[w*.28,.52],[w*.5,.44],[w*.52,.36],[w*.4,.27],[w*.42,.2]]; QP=[[w*.42,.2],[w*.78,.185],[w*.86,.13],[w*.88,.001]]
     return [ay(SH,32,shina,1),ay(DK,32,temir,0),ay(QP,16,qalpoq,0),teshik(10)],[ay(SH[::2],16,shina,1),ay(DK[::2],16,temir,0),ay(QP[::3],8,qalpoq,0),teshik(5)]
 def yoz(out,Q,GC,GR): # har bo'lakda 6-qiymat bo'lsa: 1 - tashqi yuza, soddalashtirganda qulflanadi
     J={}; qul=lambda a:a[5] if len(a)>5 else 0

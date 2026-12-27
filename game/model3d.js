@@ -2,7 +2,7 @@
 import * as T from './vendor/three.module.min.js'
 import { patch, sifat } from './real.js'
 const bin = (s, C) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new C(a.buffer) }
-const FAYL = { neksiya: () => import('./neksiya.js'), damas: () => import('./damas.js'), matiz: () => import('./matiz.js') }, JOY = { neksiya: [-.37, .42, .01], damas: [-.36, .8, -.7], matiz: [-.34, .5, -.08] } // JOY: haydovchi o'rni
+const FAYL = { neksiya: () => import('./neksiya.js'), damas: () => import('./damas.js'), matiz: () => import('./matiz.js'), tiko: () => import('./tiko.js') }, JOY = { neksiya: [-.37, .42, .01], damas: [-.36, .8, -.7], matiz: [-.34, .5, -.08], tiko: [-.3, .47, .08] } // JOY: haydovchi o'rni
 const tayyor = {}, yuk = {}, qism = {}, mat = {}, rangli = {}
 export const bormi = t => !!FAYL[t], keldimi = t => !!tayyor[t], haydovchiJoy = t => JOY[t]
 export const yukla = t => yuk[t] ||= FAYL[t]().then(m => { tayyor[t] = m.M; return true }).catch(() => false)
