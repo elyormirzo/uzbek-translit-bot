@@ -5,7 +5,7 @@ Koordinata: 1 piksel = 1 o'yin metri, chap yuqori burchak (X0, Z0). Asosiy ko'ch
 import sys, json
 from PIL import Image, ImageDraw
 T, OUT = sys.argv[1:3]
-X0, Z0, W, H = -1729, -1720, 2207, 2849; Q = 3
+X0, Z0, W, H = -1770, -1750, 2315, 2990; Q = 3
 def px(p): return (p[0] - X0) * Q, (p[1] - Z0) * Q
 N = json.load(open(T))
 im = Image.new('RGB', (W * Q, H * Q), '#f1eee6'); d = ImageDraw.Draw(im)

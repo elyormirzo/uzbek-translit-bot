@@ -1,7 +1,7 @@
 // Xarita: Toshkentning haqiqiy xaritasi. Foni (mayda ko'chalar, binolar, bog'lar) OpenStreetMap ma'lumotidan chizilgan rasm (xarita.webp, 1 piksel = 1 m, tools/xarita),
 // ustiga o'yindagi asosiy ko'chalar, Anhor, krug, nomlar va belgilar chiziladi. © OpenStreetMap contributors, ODbL.
 import { KOCHA } from './tarmoq.js'
-const TAU = Math.PI * 2, X0 = -1729, Z0 = -1720, XW = 2207, ZW = 2849, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = i => document.getElementById(i)
+const TAU = Math.PI * 2, X0 = -1770, Z0 = -1750, XW = 2315, ZW = 2990, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = i => document.getElementById(i)
 // uzun ko'chalar nomi yoziladigan joylar: ketma-ket bo'laklar birlashtirilgan
 const NOM = (() => { const Q = {}; for (const e of KOCHA) (Q[e.nom] ||= []).push(e); return Object.entries(Q).map(([nom, L]) => ({ nom: nom.replace(' shoh ko‘chasi', ' ko‘chasi'), L: L.sort((a, b) => b.L - a.L), c: Math.max(...L.map(e => e.c)), u: L.reduce((s, e) => s + e.L, 0) })).sort((a, b) => b.u - a.u) })()
 const RANG = { bozor: '#e8710a', bog: '#1e8e3e', masjid: '#0b8f8a', shifo: '#d93025', poyezd: '#5f6368', diqqat: '#8430ce', osh: '#c0392b' }
