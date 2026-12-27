@@ -26,8 +26,19 @@ import { ega, band_, yoz_, tort, bolaklar, qatorBand, kop } from './reja.js'
 import { QATORLAR, UY, YOL, HOVUZ, DARAXT } from './binolar.js'
 const HP = Math.PI / 2, PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), burch = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a }
 export const QAHRAMON = [
-  [1, 'Jasur', 'Talaba. Ryukzagida doim shahar xaritasi bor.'], [23, 'Nilufar', 'Jurnalist. Eski Toshkent haqida yozadi.'], [18, 'Sardor', 'Musiqachi. Ko‘cha ovozlarini yig‘adi.'], [21, 'Madina', 'Me’morchilik talabasi. Har bir gumbazni chizib oladi.'],
-  [8, 'Timur', 'Fotograf. Chiroyli yorug‘likni kutib yuradi.'], [20, 'Dilnoza', 'O‘qituvchi. Har bir obidaning tarixini biladi.'], [15, 'Rustam aka', 'Yigirma yil tramvay haydagan.'], [22, 'Sevara', 'Dizayner. Adras naqshlarini yaxshi ko‘radi.'], [16, 'Karim ota', 'Shu shaharda tug‘ilgan, har burchagini eslaydi.'], [14, 'Zulfiya opa', 'Mehmon kutishni ham, sayrni ham yaxshi ko‘radi.']
+  [1, 'Anvar', 'Talaba. Ryukzagida doim shahar xaritasi bor.'],
+  [9, 'Muhammad', 'Sportchi. Shaharni piyoda aylanishni yaxshi ko‘radi.'],
+  [8, 'Abdulloh', 'Fotograf. Chiroyli yorug‘likni kutib yuradi.'],
+  [20, 'Soliha', 'Tarix fakulteti talabasi. Har bir obidaning tarixini biladi.'],
+  [22, 'Mubina', 'Dizayner. Adras naqshlarini yaxshi ko‘radi.'],
+  [23, 'Aylin', 'Jurnalist. Eski Toshkent haqida yozadi.'],
+  [18, 'Avaz', 'Musiqachi. Ko‘cha ovozlarini yig‘adi.'],
+  [4, 'Rohila', 'O‘qituvchi. O‘quvchilarini muzeyga olib borishni yaxshi ko‘radi.'],
+  [11, 'Aziz', 'Muhandis. Metro qanday qurilganini gapirib charchamaydi.'],
+  [17, 'Gulnoza', 'Gulchi. Shaharning hamma bog‘ini biladi.'],
+  [21, 'Dilnoza', 'Me’morchilik talabasi. Har bir gumbazni chizib oladi.'],
+  [14, 'Malika', 'Raqqosa. Atlas ko‘ylagi hammaning ko‘zini quvontiradi.'],
+  [15, 'Bobur', 'Yigirma yil tramvay haydagan.']
 ]
 // Xiyobon krugi: shimolga ketayotgan mashinalar aylana yo'ldan soat miliga teskari yuradi. s - yo'l boshidan masofa, n - qo'shimcha to'liq aylanish (xiyobon ramkasida, keyin dunyoga)
 const KX = 63, KZ = -16, KR = 43, KU = PI * 3.5, KL = KX - 8.75
