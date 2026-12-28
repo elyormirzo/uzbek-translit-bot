@@ -4,7 +4,7 @@ import { rvzCars, rvzYon, rvzYuz, rvzBezak } from './rvz.js'
 import { ivitish, vaqt } from './yomgir.js'
 import { yolka } from './yolka.js'
 import * as T from './vendor/three.module.min.js'
-import { panno, apartment, house, UY } from './uylar.js'
+import { panno, apartment, house, UY, BOYOQ } from './uylar.js'
 export const LEN = 40
 export const sifat = { q: 1 } // telefonda egri sirtlar sal kamroq bo'lakli
 const sg = (n, d) => { n ||= d; return sifat.q < 1 && n > 11 ? Math.max(10, Math.round(n * sifat.q / 2) * 2) : n }
@@ -416,11 +416,11 @@ function kocha(kind, i, stop, rails, kes, yo) {
 }
 // uylar orqasi: chang hovli, ikkinchi qator binolar, daraxt - oradan osmon emas, shahar ko'rinadi
 function orqa(k, r, s, curb, kind, i, yo) {
-  k.add('grass', new T.PlaneGeometry(74, LEN), s * (curb + 47), .1, -LEN / 2, '#f0e4c8', { rx: -HP }); const X = s * (curb + 44), h = [16, 28.8, 12.8, 16, 28.8][(i + (s > 0 ? 2 : 0)) % 5], L = 24, z = -14, m = h > 20 ? 'oqhouse' : ['panhouse', 'ghisht'][i & 1], c = ['#efe6d4', '#e2e4de', '#ead9bf'][r() * 3 | 0], U = (w, H, a, b) => { const g = new T.PlaneGeometry(w, H), u = g.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * a, u.getY(q) * b); return g }
+  k.add('grass', new T.PlaneGeometry(74, LEN), s * (curb + 47), .1, -LEN / 2, '#f0e4c8', { rx: -HP }); const X = s * (curb + 44), h = [16, 28.8, 12.8, 16, 28.8][(i + (s > 0 ? 2 : 0)) % 5], L = 24, z = -14, m = h > 20 ? 'oqhouse' : ['panhouse', 'ghisht'][i & 1], c = BOYOQ[r() * 8 | 0], U = (w, H, a, b) => { const g = new T.PlaneGeometry(w, H), u = g.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, u.getX(q) * a, u.getY(q) * b); return g }
   if (kind === 'mahalla') { // torsi yo'lga qaragan uy: mozaika hovlilar ustidan ko'rinadi
     const f0 = s * (curb + 29), H = 28.8, g = 'oqhouse', zz = yo ? -14 : -19; k.box('devor', f0 + s * 15, H / 2, zz, 30, H, 12, c); for (const d of [-1, 1]) { k.add(g, U(30, H, 30 / 6.4, H / 6.4), f0 + s * 15, H / 2, zz + d * 6.08, c, { ry: d > 0 ? 0 : Math.PI, uv: 1 }); for (let f = 1; f < H / 3.2; f++) for (const q of [6, 19]) k.box('devor', f0 + s * q, f * 3.2 + .45, zz + d * 6.6, 2.9, .95, 1.1, ['#d9cfbd', '#a9c4c0', '#d8c09c'][(f + q) % 3]) }
-    k.box('devor', f0 + s * 15, H + .3, zz, 30.6, .6, 12.8, '#c9c0b0'); panno(k, f0 - s * .1, zz, H, -s * HP, 11); return } 
-  k.box('devor', X, h / 2, z, 12, h, L - .1, c); k.add(m, U(L, h, L / 6.4, h / 6.4), X - s * 6.08, h / 2, z, c, { ry: -s * HP, uv: 1 }); k.box('devor', X, h + .3, z, 12.8, .6, L + .6, '#c9c0b0'); for (let f = 1; f < h / 3.2; f++) for (let q = 0; q < 2; q++) k.box('devor', X - s * 6.6, f * 3.2 + .45, z - 6 + q * 12.8, 1.1, .95, 2.9, ['#d9cfbd', '#a9c4c0', '#d8c09c'][(f + q) % 3]) // balkonlar
+    k.box('devor', f0 + s * 15, H + .3, zz, 30.6, .6, 12.8, '#c9c0b0'); panno(k, f0 - s * .1, zz, H, -s * HP, 11); k.add(g, U(12, H, 2, H / 6.4), f0 + s * 30.08, H / 2, zz, c, { ry: s * HP, uv: 1 }); return } 
+  k.box('devor', X, h / 2, z, 12, h, L - .1, c); k.add(m, U(L, h, L / 6.4, h / 6.4), X - s * 6.08, h / 2, z, c, { ry: -s * HP, uv: 1 }); k.add(m, U(L, h, L / 6.4, h / 6.4), X + s * 6.08, h / 2, z, c, { ry: s * HP, uv: 1 }); for (const d of [-1, 1]) k.add(m, U(12, h, 2, h / 6.4), X, h / 2, z + d * (L / 2), c, { ry: d > 0 ? 0 : Math.PI, uv: 1 }); k.box('devor', X, h + .3, z, 12.8, .6, L + .6, '#c9c0b0'); for (let f = 1; f < h / 3.2; f++) for (let q = 0; q < 2; q++) k.box('devor', X - s * 6.6, f * 3.2 + .45, z - 6 + q * 12.8, 1.1, .95, 2.9, ['#d9cfbd', '#a9c4c0', '#d8c09c'][(f + q) % 3]) // balkonlar
   if (!yo) { tree(k, r, s * (curb + 27), -39.2, 8.5) }
 }
 // yo'l o'rtasidagi alohida tramvay yo'lagi: shag'al, o't, o'rtada simyog'och, bekatda orolcha

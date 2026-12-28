@@ -1,6 +1,8 @@
 // Shahar rejasi: egallangan joylar jadvali va ko'cha bo'laklari. O'yin ham, xarita ham (tools/xarita) shu rejadan foydalanadi.
 import { KOCHA, TUGUN, joyla, yonal, SUVK } from './tarmoq.js'
 export const LEN = 40
+// Haqiqiy past hovlili mahallalar: Eski shahar va chekkalar. Markazda (Chilonzor yo'lidan Salorgacha) bir qavatli hovli deyarli yo'q
+export const markazmi = (x, z) => x > -1130 && x < 480 && z > -800 && z < 960 && !(x < -950 && z < -480)
 // egallangan joylar: 4 m katak. 1 yo'l va yo'lka, 2 uy va hovli, 3 obida, 4 Anhor, 5 hovuz
 const EK = 4, EX = -1950, EZ = -1950, EN = 900, EGA = new Uint8Array(EN * EN), ei = (x, z) => { const i = Math.floor((x - EX) / EK), j = Math.floor((z - EZ) / EK); return i < 0 || j < 0 || i >= EN || j >= EN ? -1 : j * EN + i }
 export const ega = (x, z) => { const i = ei(x, z); return i < 0 ? 0 : EGA[i] }, band_ = (x, z) => { const i = ei(x, z); return i < 0 || EGA[i] > 0 }, yoz_ = t => (x, z) => { const i = ei(x, z); if (i >= 0 && !EGA[i]) EGA[i] = t }

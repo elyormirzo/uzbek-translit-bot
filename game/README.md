@@ -14,7 +14,9 @@ Yetti tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 ku
 
 Metrodan istalgan bekatda “Tushish” tugmasi (yoki E) bilan chiqsa bo‘ladi: eskalator, turniket, keyin shahardagi o‘sha bekatning eshigi. Shaharda 14 ta metro eshigi bor (`shahar.js` dagi `METROLAR`), har biri haqiqiy joyiga yaqin yo‘lakda; shahar xaritasidan tashqaridagi bekatlarda qaytish poyezdi taklif qilinadi. Poyezd kirilgan bekatdan boshlanadi va ikki tomonga ham yuradi (`yashil~` — `yashil` ning teskarisi).
 
-`avtobus.js`: ko‘cha oqimidagi uch avtobus (yashil-oq MAN, oq-to‘q sariq 190-yo‘nalish, oq kichik SamAuto shakliga o‘xshash, belgisiz). Ranglari 2022-yilgi yangilik suratlariga qarab chizilgan. Shaharda bir vaqtda kompyuterda 20 tagacha, telefonda 9 tagacha mashina yuradi, shundan 4 va 2 tasi avtobus.
+`avtobus.js`: shahar avtobuslari. Oqimda yashil-oq Mercedes Conecto va O405, kichik Isuzu o‘rnida oq kichik avtobus va sariq Bohdan yuradi; Yutong, MAN va oq-to‘q sariq avtobus chizilgan, lekin 2009-yilgi yo‘nalishlarda ishlatilmaydi. Ranglari kun.uz, spot.uz va gazeta.uz suratlariga qarab chizilgan. Shaharda bir vaqtda kompyuterda 24 tagacha, telefonda 11 tagacha mashina yuradi, shundan 9 va 4 tagachasi avtobus.
+
+`marshrut.js`: 2009-yildagi 44 avtobus yo‘nalishi. Raqami, oxirgi bekatlari va avtobus turi [trans-uz.narod.ru](https://trans-uz.narod.ru/avtobus.html) ro‘yxatidan (tuzuvchi Dmitriy Repin). Manbada oraliq ko‘chalar va qatnov soatlari yo‘q: o‘yinda oxirgi bekatlar orasidagi eng qisqa yo‘l olinadi, xaritadan tashqaridagi bekat o‘sha tomonga chiqadigan ko‘cha bilan almashtiriladi.
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
 
@@ -98,7 +100,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 - `kiyim.js`: tana ustiga kiyiladigan kiyimlar va xizmat formalari.
 - Quvvat kamaysa, eng yaqin yegulik rastalari va mehmonxona ro‘yxati ochiladi (`turmush.js` `toldir`), tanlanganiga navigator olib boradi
 - `tarmoq.js`: Toshkent markazining haqiqiy ko‘chalar tarmog‘i — 61 chorraha, burilish va ko‘cha boshi, 81 ko‘cha bo‘lagi (nomlari bilan), Anhor o‘zani, chorraha shakli, svetofor navbati, tramvay va trolleybus yo‘nalishlari, obidalar ramkasi. Burchaklar haqiqiy, masofalar 2,5 baravar qisqargan. Ippodrom, Sergeli bozori va TashMI aslida markazdan tashqarida, o‘yinda shu yo‘nalishdagi eng yaqin ko‘chaga qo‘yilgan
-- `reja.js`, `binolar.js`: haqiqiy uylar rejasi — 20 ming bino o‘z joyi, yo‘nalishi, o‘lchami va qavati bilan, 2 ming mahalla ko‘chasi, hovuzlar, bog‘ daraxtlari (`tools/xarita/binolar.mjs` yasaydi). O‘yin ham, xarita ham shu rejadan chiziladi, shuning uchun xaritada uy bor joyda o‘yinda ham uy turadi
+- `reja.js`, `binolar.js`: haqiqiy uylar rejasi — 18 ming bino o‘z joyi, yo‘nalishi, o‘lchami va qavati bilan, 2 ming mahalla ko‘chasi, hovuzlar, bog‘ daraxtlari (`tools/xarita/binolar.mjs` yasaydi). O‘yin ham, xarita ham shu rejadan chiziladi, shuning uchun xaritada uy bor joyda o‘yinda ham uy turadi. Markazda (`markazmi`) xaritada qavati yozilmagan uylar 3–5 qavatli qilinadi, 130 m² dan kichiklari olib tashlanadi
 - `xarita.js`, `xarita.webp`: Toshkentning haqiqiy xaritasi — foni shu rejadan `tools/xarita/chiz.py` bilan chizilgan, ustiga asosiy ko‘chalar, Anhor, nomlar va belgilar o‘yinda chiziladi
 - `yol.js`: mashina navigatori uchun yo‘l — harakat bo‘laklari, burilishlar, xiyobon krugi
 - `navi.js`: navigator (piyoda va haydaganda) — xaritada belgilangan joygacha yo‘lak va zebralar bo‘ylab yo‘l, yerdagi ko‘k o‘qlar, manzil ustidagi lokatsiya belgisi, burilish ko‘rsatmasi
