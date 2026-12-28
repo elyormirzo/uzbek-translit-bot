@@ -21,6 +21,6 @@ for w, c in ((1.4, '#d2ccbe'), (0, '#ffffff')):
 for P in N['X'] + N['Q']: pol(P, '#d3c8b8', '#b9ad99')
 for P, n in N['U']: pol(P, '#ddd5c9' if n < 3 else '#cfc3b2', '#bfb4a2')
 for x, z in N['D']: a, b = px((x, z)); r = 2.2 * Q; d.ellipse((a - r, b - r, a + r, b + r), fill='#a9d08a')
-RZ = {'xiyobon': '#c2e2a6', 'sayil': '#e9e1cf', 'anhor': '#c2e2a6', 'qodiriy': '#c2e2a6', 'imom': '#d5e8bf', 'minor': '#d5e8bf', 'tashmi': '#f6dcd8'}
+RZ = {'xiyobon': '#c2e2a6', 'sayil': '#e9e1cf', 'anhor': '#c2e2a6', 'qodiriy': '#c2e2a6', 'imom': '#d5e8bf', 'minor': '#d5e8bf', 'tashmi': '#f6dcd8', 'jasorat': '#c2e2a6', 'shayx': '#d5e8bf', 'siti': '#c2e2a6'}
 for j in N['J']: pol(j['q'], RZ.get(j['id'], '#e9e1cf'))
 im = im.resize((W, H), Image.LANCZOS); im.save(OUT, quality=82, method=6); print(W, H, 'uy', len(N['U']), 'qator', len(N['Q']))

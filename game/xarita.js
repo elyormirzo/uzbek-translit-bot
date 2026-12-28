@@ -4,8 +4,8 @@ import { KOCHA } from './tarmoq.js'
 const TAU = Math.PI * 2, X0 = -1770, Z0 = -1750, XW = 2315, ZW = 2990, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = i => document.getElementById(i)
 // uzun ko'chalar nomi yoziladigan joylar: ketma-ket bo'laklar birlashtirilgan
 const NOM = (() => { const Q = {}; for (const e of KOCHA) (Q[e.nom] ||= []).push(e); return Object.entries(Q).map(([nom, L]) => ({ nom: nom.replace(' shoh ko‘chasi', ' ko‘chasi'), L: L.sort((a, b) => b.L - a.L), c: Math.max(...L.map(e => e.c)), u: L.reduce((s, e) => s + e.L, 0) })).sort((a, b) => b.u - a.u) })()
-const RANG = { bozor: '#e8710a', bog: '#1e8e3e', masjid: '#0b8f8a', shifo: '#d93025', poyezd: '#5f6368', diqqat: '#8430ce', osh: '#c0392b' }
-const TUR = { eskijova: 'bozor', chorsu: 'bozor', sergeli: 'bozor', ippodrom: 'bozor', anhor: 'bog', xiyobon: 'bog', sayil: 'bog', imom: 'masjid', minor: 'masjid', tashmi: 'shifo', vokzal: 'poyezd', beshqozon: 'osh' }
+const RANG = { bozor: '#e8710a', bog: '#1e8e3e', masjid: '#0b8f8a', shifo: '#d93025', poyezd: '#5f6368', diqqat: '#8430ce', osh: '#c0392b', muzey: '#8a5a2b', muz: '#1a73b8' }
+const TUR = { eskijova: 'bozor', chorsu: 'bozor', sergeli: 'bozor', ippodrom: 'bozor', anhor: 'bog', xiyobon: 'bog', sayil: 'bog', imom: 'masjid', minor: 'masjid', tashmi: 'shifo', vokzal: 'poyezd', beshqozon: 'osh', jasorat: 'bog', siti: 'bog', muzey: 'muzey', shayx: 'masjid', humo: 'muz' }
 const BELGI = { // -1..1 oralig'ida chiziladi
   bozor(g) { g.fillRect(-.5, -.18, 1, .72); g.lineWidth = .16; g.beginPath(); g.arc(0, -.18, .27, Math.PI, 0); g.stroke() },
   bog(g) { g.beginPath(); g.arc(0, -.2, .42, 0, TAU); g.fill(); g.fillRect(-.09, .1, .18, .5) },
@@ -13,6 +13,8 @@ const BELGI = { // -1..1 oralig'ida chiziladi
   shifo(g) { g.fillRect(-.16, -.52, .32, 1.04); g.fillRect(-.52, -.16, 1.04, .32) },
   poyezd(g) { g.beginPath(); g.roundRect(-.38, -.56, .76, .86, .16); g.fill(); g.fillRect(-.42, .4, .84, .13) },
   osh(g) { g.beginPath(); g.arc(0, .02, .52, 0, Math.PI); g.fill(); g.fillRect(-.62, -.1, 1.24, .14); g.lineWidth = .1; for (const x of [-.24, .04, .32]) { g.beginPath(); g.moveTo(x, -.2); g.quadraticCurveTo(x - .16, -.34, x, -.46); g.quadraticCurveTo(x + .1, -.54, x, -.62); g.stroke() } },
+  muzey(g) { g.beginPath(); g.moveTo(-.6, -.2); g.lineTo(0, -.6); g.lineTo(.6, -.2); g.fill(); for (const x of [-.42, -.09, .24]) g.fillRect(x, -.1, .18, .46); g.fillRect(-.56, .4, 1.12, .14) },
+  muz(g) { g.lineWidth = .13; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, -.6); g.lineTo(0, .6); for (const e of [-1, 1]) { g.moveTo(-.2, e * .52); g.lineTo(0, e * .3); g.lineTo(.2, e * .52) } g.stroke(); g.restore() } },
   diqqat(g) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * TAU / 10 - TAU / 4, r = i % 2 ? .26 : .62; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill() }
 }
 const BEKR = { tram: '#c62f3b', trolleybus: '#2f6fb5' } // bekat belgilari: tramvay qizil, trolleybus ko'k, avtobus yashil

@@ -55,6 +55,8 @@ export const chorraha = (q, x, z) => { const n = q.u < q.e.L / 2 ? q.e.a : q.e.b
 export function yolda(x, z) { for (const e of yaqinlar(x, z)) { const [u, l] = ich(e, x, z); if (u > -2 && u < e.L + 2 && Math.abs(l) < e.c) return e } return null }
 // ---------------- obidalar: [ko'cha, tomon (1 - o'ng), u - ramka markazi, loyihadagi bordyur]
 const J0 = { eskijova: ['zarq', 'sagbon', 1, .5, 13.2], sirk: ['xadra', 'sebz', 1, .52, 7], navoiy: ['rash3', 'kar3', -1, .5, 13.2], vokzal: ['vokG', 'vokE', 1, .5, 7], sergeli: ['rust2', 'rust', 1, .5, 7], chorsu: ['berun', 'chor', -1, .52, 13.2], anhor: ['kar2', 'nav2', 1, .5, 7], mustaqil: ['rash3', 'rash2', -1, .55, 13.2], xiyobon: ['turon', 'amir4', 1, .56, 7], imom: ['qora', 'nur', -1, .56, 13.2], qodiriy: ['xadra', 'zarq', 1, .6, 7], minor: ['halqaL', 'halqaM', 1, .72, 13.2], ippodrom: ['bun', 'furq', -1, .5, 7], tashmi: ['shah3', 'shah2', 1, .52, 7], minora: ['amir1', 'minoraN', -1, .55, 7] }
+// haqiqiy koordinatasi bo'yicha (OpenStreetMap); oxirgi 1 - shu ko'chada boshqa joy ham bor
+Object.assign(J0, { dostlik: ['furq2', 'furq', -1, .67, 7], jasorat: ['rash1', 'osiyo', -1, .3, 7], muzey: ['rash3', 'rash2', 1, .33, 7, 1], shayx: ['qod1', 'qod2', 1, .3, 7], sobor: ['oybG', 'afr', 1, .55, 7], humo: ['furq2', 'olm', -1, .6, 7], siti: ['kar1', 'kar2', -1, .5, 7] })
 J0.sayil = [...J0.xiyobon]; J0.beshqozon = [...J0.minora]
 // J.w(x, z): loyiha ramkasidan dunyoga; J.l - teskarisi; J.a - burilish; J.c - ramkadagi bordyur; J.k(l, z) - ko'cha o'qidan l masofa
 export function joylash(J) {
@@ -63,7 +65,7 @@ export function joylash(J) {
   u = Math.max(lo + m0, Math.min(hi - m1, u)); if (hi - lo < 160) throw Error('joy tor: ' + J.id + ' ' + (hi - lo)); if (u - m0 - lo < 18) u = lo + m0; else if (hi - u - m1 < 18) u = hi - m1
   const [ox, oz] = joyla(e, u, 0), h = d > 0 ? e.h : burch(e.h + PI), C = Math.cos(h), S = Math.sin(h), D = e.c - c + (J.dx || 0), Z = J.dz || 0, w = (x, z) => { x += D; z += Z; return [ox + x * C + z * S, oz - x * S + z * C] }
   Object.assign(J, { e, u, d, a: h, c, D, w, l: (x, z) => { x -= ox; z -= oz; return [x * C - z * S - D, x * S + z * C - Z] }, k: (l, z) => { const x = l; return [ox + x * C + z * S, oz - x * S + z * C] }, lat: (x, z) => (x - ox) * C - (z - oz) * S }); [J.X, J.Z] = w(0, 0)
-  if (!J.dx && !J.dz) e.J.push(J); return J
+  if (!J.dx && !J.dz && !J0[J.id][5]) e.J.push(J); return J
 }
 // ---------------- Anhor (haqiqiy o'zani); o'rtasi 'anhor' joyining o'z o'zaniga ulanadi
 export const SUVK = 8.1

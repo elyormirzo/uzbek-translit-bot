@@ -3,7 +3,7 @@
 import fs from 'fs'
 import * as R from '../../game/tarmoq.js'
 import * as P from '../../game/reja.js'
-const D = process.argv[2], ids = 'eskijova sirk navoiy vokzal sergeli chorsu anhor mustaqil xiyobon imom qodiriy minor ippodrom tashmi minora'.split(' ')
+const D = process.argv[2], ids = 'eskijova sirk navoiy vokzal sergeli chorsu anhor mustaqil xiyobon imom qodiriy minor ippodrom tashmi minora dostlik jasorat muzey shayx sobor humo siti'.split(' ')
 const J = [...ids.map(id => ({ id })), { id: 'sayil', dx: -100 }, { id: 'beshqozon', dz: 60 }]; J.forEach(R.joylash); const S = R.anhor(J.find(j => j.id === 'anhor')), K = P.bolaklar(J, S)
 const KX = 111320 * Math.cos(41.318 * Math.PI / 180), H0 = Math.trunc((41.350 - 41.286) * 111320 * .3), g = q => R.NUQ((q.lon - 69.228) * KX * .3, H0 - (q.lat - 41.286) * 111320 * .3)
 const ol = re => fs.readdirSync(D).filter(f => re.test(f)).sort().flatMap(f => { try { return JSON.parse(fs.readFileSync(D + '/' + f)).elements } catch (e) { console.log('otkazildi', f); return [] } }), geo = e => (e.geometry || []).filter(Boolean).map(g)

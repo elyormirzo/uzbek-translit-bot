@@ -158,6 +158,8 @@ const snd = (() => {
       if (n === 'clack') { noise(t, .07, .32, 420, 2); noise(t + .1, .07, .24, 360, 2) }
       if (n === 'avariya') { const k = kind ?? .5; tone(t, 95, .28, .3 + k * .25, 'triangle', 38); noise(t, .16, .5 + k * .4, 900, .6); noise(t + .03, .4, .22 + k * .2, 300, .7); for (let i = 0; i < 5 + k * 9; i++) tone(t + .06 + Math.random() * .55, 2600 + Math.random() * 3600, .05 + Math.random() * .08, .03 + Math.random() * .03) }
       if (n === 'sirena') { tone(t, 620, .8, .05, 'sawtooth', 1180); tone(t + .8, 1180, .8, .05, 'sawtooth', 620) }
+      if (n === 'jom') for (const [q, v, d] of [[1, .2, 3.4], [2.02, .12, 2.2], [2.41, .09, 1.7], [3.01, .06, 1.1], [4.2, .035, .7]]) tone(t, [196, 247, 294, 220][kind | 0] * q, d, v) // sobor qo'ng'irog'i
+      if (n === 'qanot') for (let i = 0; i < 14; i++) noise(t + i * .055 + Math.random() * .03, .045, .09 * (1 - i / 16), 900 + Math.random() * 700, 1.2) // kaptarlar uchdi
       if (n === 'hushtak') for (const [d, l] of [[0, .22], [.3, .55]]) { for (let i = 0; i < l / .028; i++) tone(t + d + i * .028, i % 2 ? 2950 : 2620, .034, .075, 'triangle'); noise(t + d, l, .035, 2800, 3) }
       if (n === 'door') { noise(t, .5, .2, 1900); tone(t + .45, 130, .09, .3, 'square', 70) }
       if (n === 'chime') { tone(t, f(76), .7, .2); tone(t + .3, f(72), 1, .2) }

@@ -119,6 +119,16 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 - `oshmarkazi.js`: “Besh Qozon” osh markazi (teleminora yonida): katta qozon va yana beshta qozon, likopchali devor, favvora, ayvon, ichki zal va taomlar. Ko‘rinishi [afisha.uz suratlariga](https://www.afisha.uz/ru/gorod/2024/11/21/plove) qarab chizilgan. Taomnoma va narxlar `turmush.js` dagi `OSHLAR` da.
 - `turmush.js`: quvvat va sog‘liq. Quvvat yurganda sekin, yugurganda tezroq kamayadi; ovqat, xaltadagi somsa va uyqu bilan to‘ladi, bir joyda tursa 50% gacha tiklanadi. Yegulik rastasi hamma 16 joyda bor; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
 - `localStorage` dagi `save`: `yhx {n, qarz}`, `kiyim {bor, kiy}`, `hol {k, s}`.
+- `diqqat.js` va `tirik.js`: shahar xaritasidagi haqiqiy o‘rnida turgan yetti joy. Birinchisi binolarni quradi, ikkinchisi ularni jonlantiradi:
+  - Xalqlar do‘stligi saroyi: hilpiragan bayroq, Shomahmudovlar oilasi haykali, kaptarlar;
+  - Jasorat monumenti: 1966-yil zilzilasi soati, yoriq, bronza oila, bo‘rtma toshlar;
+  - Tarix muzeyi va knyaz Romanov saroyi: ikki favvora;
+  - Shayxontohur majmuasi: Yunusxon va Shayx Xovandi Tohur maqbaralari, kaptarlar;
+  - Uspenskiy sobori: chayqalib jaranglaydigan qo‘ng‘iroqlar, kaptarlar;
+  - Humo Arena: xokkey ko‘rsatadigan ekran, bayroqlar;
+  - Tashkent City bog‘i: raqs tushadigan favvoralar, qayiqlar.
+
+  Ko‘rinish uchun namuna suratlar: advantour.com, uzbekistan.travel, orexca.com, podrobno.uz va YouTube (suratlarning o‘zi o‘yinga qo‘yilmagan). Haykallar o‘yindagi odam modellaridan bronza rangda qilingan, asl haykallarning aniq nusxasi emas.
 
 ## Tayyor 3D modellar
 
