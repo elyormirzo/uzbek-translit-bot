@@ -1,7 +1,7 @@
 // Suyakli odamlar: people.js dagi modellarni ochadi, yurish va turish harakatini beradi
 import * as T from './vendor/three.module.min.js'
 const bin = (s, C) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new C(a.buffer) }
-const PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15], kit = []
+const TAU = Math.PI * 2, PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15], kit = []
 let blobG, blobM; const blob = patch => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(.45, 'rgba(0,0,0,.26)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }); if (patch) patch(m); return m }
 // Birinchi 12 kishi o'yin bilan, qolganlari (12-19) keyinroq yuklanadi
 const PEOPLE = [], queue = [], open = (m, o) => { m.PEOPLE.forEach((d, i) => { PEOPLE[o + i] = d }); for (const [i, f] of queue.splice(0)) PEOPLE[i] ? f() : queue.push([i, f]); return true }
@@ -61,11 +61,24 @@ export class Person {
   }
   lod(far) { this.far = far; if (!this.b) return; this.m[0].visible = !far; this.m[1].visible = far }
   // walk 0..1, step - qadam fazasi (radian), phone 0..1, look - boshni burish
+  // Qadam: tovon oldinda yerga tegadi (chap oyoq step = 0 da), oyoq tana ostidan orqaga o'tadi, uchi bilan itarilib, tizza oldinga bukilib qaytadi.
+  // Oyoq kafti yo'li beriladi, son va boldir burchagi shundan hisoblanadi. yug: 0 yurish, 1 yugurish; w: qanchalik qo'shilishi
+  qadam(step, w, yug) {
+    const b = this.b, j = kit[this.i].j, H = this.hip, K = H / .926, l1 = j[11][1] - j[12][1], l2 = j[12][1] - j[13][1], c = Math.cos(step), s = Math.sin(step), M = (o, x) => { o.x += (x - o.x) * w }, bel = yug ? .06 : .02
+    const D = yug ? .36 : .6, zf = (yug ? .32 : .33) * K, zb = (yug ? -.5 : -.43) * K, tush = (yug ? .075 - .035 * Math.cos(2 * step - 2.2) : .03 + .026 * Math.cos(2 * step)) * K; b[0].position.y += (H - tush - b[0].position.y) * w; M(b[0].rotation, bel); b[0].rotation.y += (-c * (yug ? .13 : .07) - b[0].rotation.y) * w; b[0].rotation.z += s * .022 * w
+    for (const [n, q] of [[11, 1], [14, -1]]) {
+      const u = ((step / TAU + (q > 0 ? 0 : .5)) % 1 + 1) % 1; let z, y, bur
+      if (u < D) { const k = u / D, o = Math.max(0, (k - .6) / .4), t = Math.max(0, 1 - k / .18); z = zf + (zb - zf) * k; y = o * o * (yug ? .13 : .085); bur = o * o * (yug ? .95 : .62) - t * (yug ? .08 : .3); y += t * .018 }
+      else { const k = (u - D) / (1 - D), e = k * k * (3 - 2 * k); z = zb + (zf - zb) * e + (yug ? .16 : .03) * Math.sin(Math.PI * k) * k; y = (yug ? .13 : .085) * (1 - k) ** 2 + (yug ? .34 : .055) * Math.sin(Math.PI * k ** (yug ? .8 : .85)) + .018 * k ** 3; bur = (yug ? .95 : .62) * (1 - k) ** 1.6 - (yug ? .08 : .3) * k ** 2 }
+      const dy = j[11][1] - tush - j[13][1] - y * K, d = Math.min(l1 + l2 - .002, Math.hypot(z, dy)), al = Math.atan2(z, dy) + Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))), kn = Math.PI - Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2))))
+      const A = b[n].rotation, ich = Math.asin(Math.max(0, Math.abs(j[13][0]) - (yug ? .045 : .062)) / (l1 + l2)); M(A, -al - bel); A.y += (c * (yug ? .13 : .07) - A.y) * w; A.z += (-q * ich - A.z) * w; M(b[n + 1].rotation, kn); const F = b[n + 2].rotation; M(F, bur + al - kn); F.z += (q * ich * .8 - F.z) * w
+    }
+  }
   pose(t, walk = 0, step = 0, phone = 0, look = 0, hold = 0) {
     const b = this.b; if (!b || !this.g.visible) return; const p = this.ph, s = Math.sin(step), c = Math.cos(step), i = 1 - walk, br = Math.sin(t * 1.5 + p), sw = Math.sin(t * .42 + p) * i, r = (n, x, y = 0, z = 0) => b[n].rotation.set(x, y, z)
-    b[0].position.y = this.hip - walk * (.012 + .022 * s * s); b[0].position.x = sw * .018; r(0, walk * .03, walk * s * .1, sw * .022 + walk * c * .03); r(1, 0, -walk * s * .05, -sw * .03); r(2, br * .012 * i + walk * .03, -walk * s * .1, -sw * .012); r(3, phone * .22, look * .4); r(4, phone * .24 + Math.sin(t * .3 + p) * .03 * i, look * .6 + Math.sin(t * .23 + p * 2) * .14 * i * (1 - phone))
-    for (const [n, q] of [[11, 1], [14, -1]]) { const a = q * s, v = q * c, th = -a * .4 * walk, kn = walk * (.1 + Math.max(0, v) ** 1.5 * .95 + (a > 0 ? .05 : 0)); r(n, th - kn * .22, 0, -sw * .022); r(n + 1, kn + Math.max(0, q * sw) * .1 * i); r(n + 2, -th * .35 - kn * .3 + walk * Math.max(0, -a) * .3) }
-    r(5, s * .4 * walk + .03 * br * i, 0, .02); r(6, -.14 - .22 * walk - Math.max(0, -s) * .2 * walk); r(8, -s * .4 * walk * (1 - phone) - phone * .22, 0, -.02 - phone * .06); r(9, (-.14 - .22 * walk) * (1 - phone) - phone * 1.78, phone * .62); r(10, phone * .12);
+    b[0].position.y = this.hip; b[0].position.x = sw * .018 + walk * s * .014; r(0, 0, 0, sw * .022); r(1, 0, walk * c * .07, -sw * .03 - walk * s * .02); r(2, br * .012 * i + walk * .03, walk * c * .08, -sw * .012); r(3, phone * .22, look * .4 - walk * c * .05); r(4, phone * .24 + Math.sin(t * .3 + p) * .03 * i, look * .6 + Math.sin(t * .23 + p * 2) * .14 * i * (1 - phone))
+    for (const [n, q] of [[11, 1], [14, -1]]) { r(n, 0, 0, -sw * .022); r(n + 1, Math.max(0, q * sw) * .1 * i); r(n + 2, 0) } if (walk > .01) this.qadam(step, walk, 0)
+    r(5, c * .4 * walk + .03 * br * i, 0, .02); r(6, -.14 - (.16 + Math.max(0, -c) * .26) * walk); r(8, -c * .4 * walk * (1 - phone) - phone * .22, 0, -.02 - phone * .06); r(9, (-.14 - (.16 + Math.max(0, c) * .26) * walk) * (1 - phone) - phone * 1.78, phone * .62); r(10, phone * .12);
     if (i > .01 && !hold) { const e = this.st, A = (n, x, y = 0, z = 0) => { const q = b[n].rotation; q.x += (x - q.x) * i; q.y += (y - q.y) * i; q.z += (z - q.z) * i }, f = i * (1 - phone), k = p > 3 ? 1 : -1
       if (e === 1 || e === 4) { b[0].rotation.z += k * .05 * i; b[1].rotation.z -= k * .07 * i; const n = k > 0 ? 14 : 11, o = k > 0 ? 11 : 14; b[n].rotation.x -= .2 * i; b[n].rotation.z = -k * .1 * i; b[n + 1].rotation.x += .34 * i; b[n + 2].rotation.x -= .14 * i; b[o].rotation.z = -k * .05 * i; b[0].position.x += k * .02 * i }
       if (e === 2 && !phone) { A(5, .5, 0, .04); A(6, .12, 0, -.72); A(8, .5, 0, -.04); A(9, .12, 0, .72) }
