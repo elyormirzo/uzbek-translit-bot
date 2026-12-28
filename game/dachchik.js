@@ -1,6 +1,6 @@
 // Tezlik dachchiklari: har transportning asbobi o'z davri va uslubida. Strelkali yuzalar bir marta chiziladi, keyin faqat strelka aylanadi.
 // Ekranli asboblar: 'lot' - 81-717 dagi ruxsat etilgan tezlik chiroqlari bor panel, 'lcd' - yangi poyezd, 'lcdK' - Kobalt
-import { ekran71, uchlik, ekranV } from './pult.js'
+import { ekran71, uchlik, ekranV, yoyM } from './pult.js'
 const CHAP = -Math.PI * 1.25, YOY = Math.PI * 1.5, SAN = '"PT Sans",system-ui,sans-serif', RU = 'км/ч', EN = 'km/h'
 // [eng katta, raqam qadami, mayda chiziq, yuz, raqam, strelka, gardish, birlik, qo'shimcha]
 const Q = {
@@ -62,10 +62,7 @@ export class Dachchik {
   ekran(g, n, lim, ortiq, gaz, tormoz, eshik) { this.quti(g, 178, 12); ekran71(g, 11, 13, 218, { v: this.v, gaz, tormoz, eshik, tur: this.k }) } // 71-412 suratidagi ekran
   ekV(g, n, lim, ortiq, gaz, tormoz) { this.quti(g, 178, 12); ekranV(g, 11, 13, 218, { v: this.v, gaz, tormoz }) } // uch ekranli pultning o'rtadagisi
   uch(g, n, lim, ortiq, gaz, tormoz) { uchlik(g, 2, 2, 236, 146, { v: this.v, gaz, tormoz, tur: this.k }) } // Tatra: A, км/ч, V
-  lcd(g, n, lim) { // yangi poyezd: rangli ekran
-    this.quti(g, 150); g.fillStyle = '#0d2036'; g.beginPath(); g.roundRect(14, 14, 212, 122, 7); g.fill(); g.lineCap = 'butt'; for (const [a, b, r] of [[0, 1, '#24405e'], [0, Math.min(1, this.v / 80), n > lim + 3 ? '#ff5548' : '#4fc3ff']]) { g.strokeStyle = r; g.lineWidth = 13; g.beginPath(); g.arc(120, 124, 88, Math.PI * (1 + a), Math.PI * (1 + Math.max(.001, b))); g.stroke() }
-    const a = Math.PI * (1 + Math.min(1, lim / 80)); g.strokeStyle = '#ffcf4a'; g.lineWidth = 5; g.beginPath(); g.moveTo(120 + Math.cos(a) * 78, 124 + Math.sin(a) * 78); g.lineTo(120 + Math.cos(a) * 99, 124 + Math.sin(a) * 99); g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 54px ${SAN}`; g.fillText(n, 120, 94); g.font = `400 16px ${SAN}`; g.fillStyle = '#a9c9e6'; g.fillText(EN, 120, 126)
-  }
+  lcd(g, n, lim) { this.quti(g, 150); g.fillStyle = '#0b0e0f'; g.fillRect(14, 14, 212, 122); yoyM(g, 120, 128, 88, this.v, lim) } // yangi poyezd: "Moskva-2020" ekranidagi yarim doira
   lcdK(g, n, lim, ortiq) { // Kobalt: raqamli tezlik ekrani
     this.quti(g, 150, 30); const r = ortiq ? '#ff6a5c' : '#9fe2ff', o = '#10222c'; if (n > 99) yetti(g, 1, 22, 34, 44, 80, r, o); yetti(g, n > 9 ? (n / 10 | 0) % 10 : null, 76, 34, 44, 80, r, o); yetti(g, n % 10, 130, 34, 44, 80, r, o); g.fillStyle = r; g.font = `700 17px ${SAN}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EN, 201, 104)
   }
