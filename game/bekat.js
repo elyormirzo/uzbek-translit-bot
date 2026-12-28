@@ -6,6 +6,7 @@ import { hol, osmon, vaqt, tomchilar, oynaTomchi, soyabon, chegara, surish } fro
 import { mashina, TURLAR } from './mashina.js'
 import { jonla, yurgiz } from './jon.js'
 import { Dachchik } from './dachchik.js'
+import { Pult, PULT } from './pult.js'
 import { BozorOvoz } from './bozor-ovoz.js'
 import { buildBozor, bozorOch, bozorYop, bozorYur, bozorEshit } from './bozor.js'
 import { M, nurY, nurR, sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
@@ -411,11 +412,13 @@ function draw(dt) {
   else { v1.set(X + (R.rails ? .75 : -2.9), 4.4, HALF + (wide ? 6.8 : 9.5)); v2.set(X - .3, wide ? 1.5 : 1, -9) }
   const kk = snap ? 1 : 1 - Math.exp(-kf * dt); snap = false; cp.lerp(v1, kk); cl.lerp(v2, kk); cam.position.copy(cp); cam.lookAt(cl); if (YOM) yom.userData.u.kam.value.copy(cp); if (oyna) oyna.visible = cab && !stopView && state !== 'menu'; sky.position.copy(cam.position); renderer.render(scene, cam)
 }
-let dach
+let dach, pult
 function hud() {
-  const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'}` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
+  const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'}${cab && PULT[R.car || route] ? ` · ${Math.round(S.v * 3.6)} km/soat` : ''}` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
   const d = $('door'), open = canOpen(), rdy = S.phase === 'ready'; d.disabled = !open && !rdy; d.textContent = rdy ? 'Eshikni yopish' : open ? 'Eshikni ochish' : S.phase === 'board' ? 'Odamlar chiqyapti' : 'Eshik'; $('hud').classList.toggle('bekatda', S.phase !== 'drive'); for (const n of ['gas', 'brake']) $(n).classList.toggle('on', !!keys[n]); $('bell').hidden = !($('tush').hidden = !tushsaBoladi())
-  ;(dach ||= new Dachchik($('dach'))).chiz(R.car || route, S.v * 3.6, { lim: S.phase !== 'drive' ? 0 : e < 130 ? 40 : 70, gaz: keys.gas && S.phase === 'drive', tormoz: keys.brake })
+  ;(dach ||= new Dachchik($('dach'))).chiz(R.car || route, S.v * 3.6, { lim: S.phase !== 'drive' ? 0 : e < 130 ? 40 : 70, gaz: keys.gas && S.phase === 'drive', tormoz: keys.brake, eshik: S.open })
+  const pb = cab && S.phase === 'drive' && !!PULT[R.car || route], pc = $('pult'), hd = $('hud'); if (pc.hidden === pb) { pc.hidden = !pb; hd.classList.toggle('pultda', pb) }
+  if (pb) { pult ||= new Pult(pc); const q = n => $(n).getBoundingClientRect(); pult.joyla(innerWidth, innerHeight, q('ctrl'), q('mid'), q('brake'), q('gas').left, R.car || route); hd.style.setProperty('--pult', innerHeight - pult.t0 + 'px'); pult.chiz({ v: S.v * 3.6, gaz: keys.gas, tormoz: keys.brake, eshik: S.open, tur: R.car || route }) }
 }
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run'; $('shud').hidden = state !== 'shahar'; if (state === 'shahar') { $('chap').append($('say')); $('shud').querySelector('.foot').prepend($('note')) } else $('hud').querySelector('.foot').prepend($('say'), $('note')) }
 const havo = () => { $('havo').textContent = save.yomgir ? 'Ob-havo: yomg‘irli' : 'Ob-havo: ochiq'; $('havo').setAttribute('aria-pressed', !!save.yomgir) }
