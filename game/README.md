@@ -22,6 +22,10 @@ Metrodan istalgan bekatda “Tushish” tugmasi (yoki E) bilan chiqsa bo‘ladi:
 
 Tramvay va trolleybusga ham xuddi shunday chiqiladi (`izli`, `relBek`, `relKut`): vagon ichi kuzovning o‘zida chizilgan, `userData.J` o‘rindiqlar joyi. Yonma-yon turganda ikkinchi “Haydash” tugmasi uni haydashga beradi. Xaritada tramvay bekati qizil, trolleybusniki ko‘k.
 
+`obraz.js`: qahramonlarning kiyimi va buyumlari (`OBRAZ`): qora kostyum-shim, oq kofta va qora yubka, atlas ko‘ylak va lozim, sport kiyimi, kamera, gitara, soat va hokazo. Ippodromdan olingan kiyim o‘sha o‘rindagisini almashtiradi (`toldir`). Uzun etaklar yurishga qulay qilib kesilgan (`kalta`).
+
+Yurish va yugurish `people-kit.js` dagi `qadam` da: oyoq kafti yo‘lidan son va boldir burchagi hisoblanadi.
+
 Odamlar, yegulik rastasi, bozor aravachasi va hovli daraxtlari ham to‘siq (`shahar.js`: `tegish`, `gandir`): turtilgan odam gandiraklab, o‘girilib qaraydi. Piyodalar bir-birini aylanib o‘tadi.
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).

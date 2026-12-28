@@ -115,6 +115,7 @@ const ROUTES = {
 for (const [id, R] of Object.entries(ROUTES)) if (R.metro) Object.defineProperty(ROUTES, id + '~', { value: { ...R, stops: [...R.stops].reverse(), end: R.stops[0] + '. Oxirgi bekat, poyezd bo‘shadi.' } })
 const teskari = id => id.endsWith('~') ? id.slice(0, -1) : id + '~'
 let save = { best: {}, mute: false }; try { save = { ...save, ...JSON.parse(localStorage.getItem('oxirgi-bekat') || '{}') } } catch { }
+if (save.kim === 11) save.kim = 5 // Aziz endi qora kostyumda
 const store = () => { try { localStorage.setItem('oxirgi-bekat', JSON.stringify(save)) } catch { } }
 
 // ---------------------------------------------------------------- Ovoz: motor, rels taqillashi, yomg'ir, sokin tor kuyi
