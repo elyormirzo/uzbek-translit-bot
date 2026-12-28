@@ -24,7 +24,7 @@ function kalta(P, h) {
   for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]]; if (t.every(oyoq) || !t.some(v => etak(v) || oyoq(v)) || t.every(v => A.position.getY(v) >= h)) { ix.push(...t); continue } if (t.every(v => A.position.getY(v) < h)) continue
     const F = []; for (let a = 0; a < 3; a++) { const e = t[a], f = t[(a + 1) % 3], y = A.position.getY(e) - h, w = A.position.getY(f) - h; if (y >= 0) F.push([e, e, 0]); if (y >= 0 !== w >= 0) F.push(y >= 0 ? [e, f, y / (y - w)] : [f, e, w / (w - y)]) }
     for (let a = 1; a < F.length - 1; a++) for (const [e, f, k] of [F[0], F[a], F[a + 1]]) { const o = (q, j) => q.getComponent(e, j) + (q.getComponent(f, j) - q.getComponent(e, j)) * k; for (let j = 0; j < 3; j++) { p.push(o(A.position, j)); n.push(o(A.normal, j)) } u.push(o(A.uv, 0), o(A.uv, 1)); for (let j = 0; j < 4; j++) { si.push(A.skinIndex.getComponent(e, j)); sw.push(A.skinWeight.getComponent(e, j)) } } }
-  const Y = new T.BufferGeometry(); for (const k in A) Y.setAttribute(k, A[k]); Y.setIndex(ix); Y.boundingSphere = G.boundingSphere; m.geometry = Y; return [teri(P, p, n, u, si, sw, null, m.material), { removeFromParent() { m.geometry = G; Y.dispose() } }]
+  const Y = new T.BufferGeometry(); for (const k in A) Y.setAttribute(k, A[k]); Y.setIndex(ix); Y.boundingSphere = G.boundingSphere; Y.morphAttributes = G.morphAttributes; Y.morphTargetsRelative = true; m.geometry = Y; return [teri(P, p, n, u, si, sw, null, m.material), { removeFromParent() { m.geometry = G; Y.dispose() } }]
 }
 // lozim: ikki pocha, tizzada bukiladi
 function lozim(P, mat, jiyak, tor = 1, h = .4) {

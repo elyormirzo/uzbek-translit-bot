@@ -2,9 +2,9 @@ import sys,base64,io,subprocess,hashlib
 from parts import *
 from PIL import Image,ImageDraw,ImageFilter
 from scipy.spatial import cKDTree
-from scipy.ndimage import gaussian_filter
-A=1024; TX=D+'skins/textures/'
-CELL=dict(cloth=(0,0,640,640),head=(640,0,384,384),limb=(640,384,384,256),hair=(0,640,384,384),shoe=(384,640,256,256),eye=(640,640,128,128),scalp=(768,640,256,128),prop=(640,768,128,128),fab=(768,768,256,256),cap=(640,896,128,128),lash=(384,896,256,96),lash2=(384,992,256,32))
+from scipy.ndimage import gaussian_filter,distance_transform_edt
+A=1024; AH=1280; TX=D+'skins/textures/' # varaq 1024 x 1280: yuzga 512 x 512 joy
+CELL=dict(cloth=(0,0,640,640),limb=(640,0,384,256),hair=(640,256,384,384),head=(0,640,512,512),shoe=(512,640,256,256),fab=(768,640,256,256),scalp=(512,896,256,128),eye=(768,896,256,256),cap=(512,1024,256,256),prop=(768,1152,128,128),lash=(0,1152,384,96),lash2=(0,1248,256,32))
 hx=lambda c:np.array([int(c[i:i+2],16) for i in(1,3,5)],float)
 def rasters(p,ci,k,sz):
     m=Image.new('L',(sz,sz));d=ImageDraw.Draw(m)
@@ -68,27 +68,37 @@ def posmap(t,u,P,sz,f): # tekstura nuqtasi -> 3D o'rin
 def samples(path,png,V,n,r): # alfa bilan sirtdan nuqtalar
     p=clo(path,V); a=np.array(Image.open(D+path+'/'+png).convert('RGBA')); q=p['v'][p['f']]; ar=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1); i=r.choice(len(q),n,p=ar/ar.sum()); b=r.rand(n,2); s=b.sum(1)>1; b[s]=1-b[s]; b=np.hstack([1-b.sum(1,keepdims=True),b]); P=(q[i]*b[:,:,None]).sum(1); t=(p['t'][p['u'][i]]*b[:,:,None]).sum(1); H,W=a.shape[:2]
     return P,a[np.clip(((1-t[:,1])*H).astype(int),0,H-1),np.clip((t[:,0]*W).astype(int),0,W-1)]
-def face(sk,b,hd,V,c,r): # soch chizig'i, qosh, soqol, lab va yonoq teriga chiziladi
-    H,_=heads(V); up,lo=H['oris05'],H['oris01']; u=(H['eye.L'][1]-lo[1])/.7376; fem=c['g']=='female'; M=posmap(BT,b['u'][hd],V,2048,b['f'][hd]); k=np.isfinite(M[:,:,0]); q=M[k]; S=sk[k].copy(); my=(up[1]+lo[1])/2; nz=np.clip(r.normal(1,.16,len(q)),.4,1.6)
+def chuqur(b,V): # burun yoni, ko'z kosasi, lab osti: yuzaning botiqligi (soya) va bo'rtiqligi (yorug')
+    n=normals(V[:len(V)],b['f']); e=np.vstack([b['f'][:,[0,1]],b['f'][:,[1,2]],b['f'][:,[2,0]]]); e=np.vstack([e,e[:,::-1]]); k=np.maximum(np.bincount(e[:,0],minlength=len(V)),1)[:,None]; o=[]; v=V.copy()
+    for q in range(1,19):
+        z=np.stack([np.bincount(e[:,0],v[e[:,1],a],minlength=len(V)) for a in range(3)],1)/k; v=np.where(k>1,z,v)
+        if q in(2,6,18): o.append(((v-V)*n).sum(1))
+    return np.stack(o,1)
+def face(sk,b,hd,V,c,r,lab,kip): # soch chizig'i, qosh, soqol, lab va yonoq teriga chiziladi
+    H,_=heads(V); up,lo=H['oris05'],H['oris01']; u=(H['eye.L'][1]-lo[1])/.7376; fem=c['g']=='female'; CH=chuqur(b,V); M=posmap(BT,b['u'][hd],np.hstack([V,CH]),2048,b['f'][hd]); ch=M[:,:,3:]; M=M[:,:,:3]; k=np.isfinite(M[:,:,0]); q=M[k]; S=sk[k].copy(); my=(up[1]+lo[1])/2; nz=np.clip(r.normal(1,.16,len(q)),.4,1.6)
     x=np.abs(q[:,0])/u; y=(q[:,1]-my)/u; front=q[:,2]>H['head'][2]+.35*u
     mix=lambda S,w,col:S*(1-w[:,None])+w[:,None]*np.asarray(col,float)
     S=mix(S,.35*sm((.1-y)/.1)*0,S.mean(0))
+    # chuqurliklar, teri donasi va dog'-dug'i
+    G=ch[k]/u*(1-.6*c['age']); f=1-np.clip(G[:,0]*7,-.10,.22)-np.clip(G[:,1]*3.2,-.08,.24)-np.clip(G[:,2]*1.0,-.05,.14)*front; dona=np.zeros(k.shape); z=r.normal(0,1,k.shape); z=gaussian_filter(z,1.1); dona=z/z.std(); d2=gaussian_filter(r.normal(0,1,k.shape),16); d2/=d2.std(); o_=c['age']; S=S*np.clip(f,.5,1.2)[:,None]**np.array([.62,1.0,1.08])*(1+(.018-.006*o_)*dona[k])[:,None]; S=S*np.array([1.045,.965,.95]); S=S*(1+.016*(1-.7*o_)*d2[k][:,None]*np.array([.5,1.3,1.4])); w=.09*np.exp(-((x)/.2)**2-((y-.52)/.17)**2)*front; S=mix(S,w,[206,104,88])
     # yonoq va lab
     if fem or c.get('kid'):
         w=.2*np.exp(-((x-.46)/.2)**2-((y-.33)/.17)**2)*front; S=mix(S,w,[214,112,96])
-    lip=sm(1.25-np.hypot(x/.27,(y+.01)/.115))*front; red=np.clip((sk[k][:,0]-sk[k][:,1]-52)/30,0,1); S=mix(S,(.34 if fem else .1)*lip*red,[168,62,66] if fem else [150,88,76])
+    lip=sm(1.25-np.hypot(x/.27,(y+.01)/.115))*front; red=np.clip((sk[k][:,0]-sk[k][:,1]-52)/30,0,1); S=mix(S,(.34 if fem else .1)*lip*red,c.get('labc',[178,70,74]) if fem else [156,92,82]); w=lip*red*np.clip(np.sin(q[:,0]/u*150+2*dona[k])*.07,0,1); S=S*(1-w[:,None])
+    d=cKDTree(lab).query(q)[0]/u; S=mix(S,(.78 if fem else .7)*np.exp(-(d/.03)**2)*front,[74,26,26])
     hc=hx(c.get('hairc',c['hair'][1] if c.get('hair') else '#2a211b'))
     st=c.get('st',0)
     if st: # soqol o'rni
         line=.13+.42*sm((x-.42)/.33); w=sm((line-y)/.16)*sm((y+.62)/.22)*(1-sm(1.2-np.hypot(x/.3,(y+.01)/.115)))*(q[:,2]>H['head'][2]-.02*u); S=mix(S,np.clip(st*w*nz,0,.93),hc*.9 if st>.4 else [78,72,70])
     if c.get('mus'): w=sm((.31-x)/.06)*sm((y-.085)/.03)*sm((.25-.12*x-y)/.04)*front; S=mix(S,np.clip(c['mus']*w*nz,0,.95),hc*.8)
     if c.get('hair'):
-        P,a=samples('hair/'+c['hair'][0],c['hair'][0]+'_diffuse.png',V,60000,r); P=P[a[:,3]>150]; d=cKDTree(P).query(q)[0]/u; ear=(x>.7)&(y<1.05)&(q[:,2]>H['head'][2]-.45*u); w=sm((.17-d)/.13)*sm((y-.48)/.3)*(~ear)*np.where(q[:,2]>H['head'][2]+.5*u,sm((y-1.0)/.12),1); S=mix(S,np.clip(w*(.74 if c.get('buzz') else .93)*nz,0,.95),hc*(.95 if c.get('buzz') else .8))
+        P,a=samples('hair/'+c['hair'][0],c['hair'][0]+'_diffuse.png',V,60000,r); P=P[a[:,3]>150]; d=cKDTree(P).query(q)[0]/u; ear=(x>.7)&(y<1.05)&(q[:,2]>H['head'][2]-.45*u); w=sm((.17-d)/.13)*sm((y-.48)/.3)*(~ear)*np.where(q[:,2]>H['head'][2]+.5*u,sm((y-1.0)/.12),1); S=mix(S,np.clip(w*(.74 if c.get('buzz') else .93)*nz,0,.95),hc*(.95 if c.get('buzz') else .92))
+    d=cKDTree(kip).query(q)[0]/u; S=mix(S,((.55 if fem and not c.get('kid') else .42)*np.exp(-(d/.032)**2)+.05*np.exp(-(d/.12)**2))*front,[44,28,24])
     P,a=samples('eyebrows/'+c['brow'],c['brow']+'.png',V,50000,r); d,i=cKDTree(P[:,:2]).query(q[:,:2]); w=np.where((d<.03*u)&front,a[i,3]/255,0)
-    B=np.zeros(k.shape);B[k]=w;B=gaussian_filter(B,1.3); S=mix(S,np.clip(B[k]*(.72 if fem else .85),0,.9),hx(c.get('browc','#2e241d')))
-    o=sk.copy();o[k]=S;return np.clip(o,0,255)
+    B=np.zeros(k.shape);B[k]=w;B=gaussian_filter(B,1.0); S=mix(S,np.clip(B[k]*(1.0 if fem else .98)*np.clip(1+.22*dona[k],.5,1.3),0,.93),hx(c.get('browc','#2e241d')))
+    o=sk.copy();o[k]=S; d,ij=distance_transform_edt(~k,return_indices=True); z=(~k)&(d<60); o[z]=o[ij[0][z],ij[1][z]]; return np.clip(o,0,255)
 class Ch:
-    def __init__(s): s.parts=[];s.at=np.zeros((A,A,4),np.uint8);s.at[:,:,3]=255;s.at[:,:,:3]=120
+    def __init__(s): s.parts=[];s.at=np.zeros((AH,A,4),np.uint8);s.at[:,:,3]=255;s.at[:,:,:3]=120
     def put(s,cell,img,p,lod,cut=False,pad=.004,lock=False):
         used=p['t'][p['u'].ravel()]; a=np.maximum(used.min(0)-pad,0);b=np.minimum(used.max(0)+pad,1); x,y,w,h=CELL[cell]; H,W=img.shape[:2]
         im=Image.fromarray(img.astype(np.uint8)).crop((int(a[0]*W),int((1-b[1])*H),max(int(b[0]*W),int(a[0]*W)+1),max(int((1-a[1])*H),int((1-b[1])*H)+1))).resize((w-4,h-4),Image.LANCZOS); q=np.array(im)
@@ -97,10 +107,10 @@ class Ch:
         s.at[y+2:y+h-2,x+2:x+w-2]=q
         for e,(i,j) in enumerate(((y,y+2),(y+1,y+2),(y+h-1,y+h-3),(y+h-2,y+h-3))): s.at[i,x:x+w]=s.at[j,x:x+w]
         for i,j in((x,x+2),(x+1,x+2),(x+w-1,x+w-3),(x+w-2,x+w-3)): s.at[y:y+h,i]=s.at[y:y+h,j]
-        t=(p['t']-a)/(b-a); t=np.stack([(x+2+t[:,0]*(w-4))/A,(y+2+(1-t[:,1])*(h-4))/A],1); s.add(p['v'],p['w'],p['f'],p['u'],t,lod,p.get('n'),lock)
-    def add(s,v,w,f,u,t,lod,n=None,lock=False):
+        t=(p['t']-a)/(b-a); t=np.stack([(x+2+t[:,0]*(w-4))/A,(y+2+(1-t[:,1])*(h-4))/AH],1); s.add(p['v'],p['w'],p['f'],p['u'],t,lod,p.get('n'),lock,p.get('d'))
+    def add(s,v,w,f,u,t,lod,n=None,lock=False,d=None):
         if n is None: n=normals(v,f)
-        key=np.stack([f.ravel(),u.ravel()],1); k,i=np.unique(key,axis=0,return_inverse=True); s.parts.append(dict(v=v[k[:,0]],w=w[k[:,0]],n=n[k[:,0]],t=t[k[:,1]],f=i.reshape(-1,3),lod=lod,lock=lock))
+        key=np.stack([f.ravel(),u.ravel()],1); k,i=np.unique(key,axis=0,return_inverse=True); s.parts.append(dict(v=v[k[:,0]],w=w[k[:,0]],n=n[k[:,0]],d=np.zeros((len(k),2,3)) if d is None else d[k[:,0]],t=t[k[:,1]],f=i.reshape(-1,3),lod=lod,lock=lock))
 def normals(v,f):
     n=np.zeros_like(v);c=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
     for i in range(3): np.add.at(n,f[:,i],c)
@@ -127,10 +137,35 @@ def tube(pts,r,bone,n=7,K=26):
         p=at(u);d=at(min(1,u+.01))-at(max(0,u-.01));d/=np.linalg.norm(d);a=np.cross(d,[.3,.2,1]);a/=np.linalg.norm(a);b=np.cross(d,a);return p+r*(np.cos(t*TAU)*a+np.sin(t*TAU)*b)
     p=surf(K,n,fn,bone); m=p['v'].reshape(K+1,n+1,3); c=m[:,:n].mean(1,keepdims=True); return flipf(p) if np.einsum('ij,ij->i',normals(p['v'],p['f']),(m-c).reshape(-1,3)).sum()<0 else p
 SW={}
+LASH=lambda c:'eyelashes02' if c['g']=='female' and c['age']<.45 else 'eyelashes01'
 def solid(ch,p,col,lod=(120,40)): # rangli katakcha
     L=ch.sw; 
     if col not in L: L.append(col)
-    i=L.index(col); x,y,w,h=CELL['prop']; cx=x+(i%4)*32+16; cy=y+(i//4)*32+16; ch.at[cy-16:cy+16,cx-16:cx+16,:3]=hx(col); t=np.full_like(p['t'],0);t[:,0]=cx/A;t[:,1]=cy/A; ch.add(p['v'],p['w'],p['f'],p['u'],t,lod)
+    i=L.index(col); x,y,w,h=CELL['prop']; cx=x+(i%4)*32+16; cy=y+(i//4)*32+16; ch.at[cy-16:cy+16,cx-16:cx+16,:3]=hx(col); t=np.full_like(p['t'],0);t[:,0]=cx/A;t[:,1]=cy/AH; ch.add(p['v'],p['w'],p['f'],p['u'],t,lod,d=p.get('d'))
+KOZ=[('eye-left-closure',1),('eye-right-closure',1)]; OGIZ=[('mouth-open',.38),('mouth-parling',.25)]
+def shakl(c): # har kimning o'z yuzi: bosh shakli, burun, iyak, ko'z va lab nisbatlari
+    r=np.random.RandomState(500+c['id']*7); f=c['g']=='female'; m=.55 if c.get('kid') else 1; o=[]; U=lambda a,b:r.uniform(a,b)*m
+    def z(n,p,q,a):
+        v=r.uniform(-1,1)*a*m; o.append((n+(q if v>0 else p),abs(v)))
+    H=(['oval','diamond','invertedtriangular','round'] if f else ['oval','rectangular','square','diamond','triangular'])[c['id']%(4 if f else 5)]; o.append(('head/head-'+H,U(.25,.5) if f else U(.35,.7)))
+    a=.38 if f else .6
+    z('nose/nose-scale-vert','-decr','-incr',a); z('nose/nose-width2','-decr','-incr',a); z('nose/nose-point-width','-decr','-incr',a*.8); z('nose/nose','-base-down','-base-up',a*.7); z('nose/nose-scale-depth','-decr','-incr',a*.6)
+    o.append(('nose/nose-hump-incr',U(0,.12) if f else U(0,.5))); z('chin/chin-width','-decr','-incr',a); z('chin/chin-height','-decr','-incr',a*.7); z('mouth/mouth-scale-horiz','-decr','-incr',a*.7); z('mouth/mouth','-trans-down','-trans-up',a*.4); z('forehead/forehead-scale-vert','-decr','-incr',a*.7); o.append(('eyebrows/eyebrows-trans-up',U(.05,.3)))
+    if f: o+=[('mouth/mouth-cupidsbow-incr',U(.1,.5))]
+    else: o+=[('chin/chin-bones-incr',U(.1,.6))]
+    v=[r.uniform(-1,1)*k*m for k in(.3,.35,.4,.5)]+[U(.1,.5)]
+    for d in 'lr':
+        for (n,p,q),w in zip((('eye-trans','-in','-out'),('eye-corner2','-down','-up'),('eye-height3','-decr','-incr'),('eye-eyefold','-down','-up')),v): o.append((f'eyes/{d}-{n}{q if w>0 else p}',abs(w)))
+        o.append((f'cheek/{d}-cheek-bones-incr',v[4]))
+    return o
+def kozrasm(c): # ko'z: jigarrang gardish, tolalar, qorachiq, qovoq soyasi va yorug'lik aksi
+    n=1024; im=np.array(Image.open(D+'eyes/materials/brown_eye.png').convert('RGB'),float); r=np.random.RandomState(c['id']+90); Y,X=np.mgrid[0:n,0:n]/n; mid=hx(['#7a4a24','#5f3719','#8a5a2e','#6b4a26','#4f2e17'][c['id']%5]); im=im*[.98,1.0,1.02]
+    for cx,cy in((.705,.2975),(.29,.71)):
+        d=np.hypot(X-cx,Y-cy); a=np.arctan2(Y-cy,X-cx); R0=.108; t=np.clip(d/R0,0,1); z=gaussian_filter(r.normal(0,1,720),1.3,mode='wrap'); z/=z.std(); tol=z[((a+np.pi)/(2*np.pi)*719).astype(int)]
+        L=(.75+.55*np.sin(np.clip((t-.32)/.55,0,1)*np.pi))*(1+.13*tol)*(1-.72*np.clip((t-.8)/.2,0,1)**1.5); I=mid*L[:,:,None]*(1+.28*np.clip((Y-cy)/R0,-1,1))[:,:,None]; k=np.clip((.40-t)/.05,0,1)[:,:,None]; I=I*(1-k)+np.array([10,7,6])*k; w=np.clip((R0-d)/.007,0,1)[:,:,None]; im=im*(1-w)+I*w
+        im*=(1-.38*np.clip((cy-.055-Y)/.07,0,1)*(d<.3))[:,:,None]
+        for ox,oy,rr,g in((-.034,-.036,.019,1),(.036,.04,.011,.35)): w=(np.clip((rr-np.hypot(X-cx-ox,Y-cy-oy))/.006,0,1)*g)[:,:,None]; im=im*(1-w)+np.array([255,253,248])*w
+    return np.clip(im,0,255)
 def make(c):
     r=np.random.RandomState(c['seed']); V=BV.copy(); g=c['g']; o=c['age']; wt=c.get('w',0); mu=c.get('m',.05); young='child' if c.get('kid') else 'young'
     for age,a in((young,1-o),('old',o)):
@@ -141,10 +176,14 @@ def make(c):
     for t,a in (('eyebrows-left-inner-up',.22),('eyebrows-right-inner-up',.22),('eyebrows-left-up',.12),('eyebrows-right-up',.12),('mouth-corner-puller',.3+.15*r.rand())): target(E+t,a,V)
     for t in c.get('t',()): target(t[0],t[1],V)
     for d_ in 'lr':
-        target(f'eyes/{d_}-eye-scale-incr',.42 if g=='female' else .2,V); target(f'eyes/{d_}-eye-height2-incr',.3 if g=='female' else .15,V); target(f'armslegs/{d_}-upperarm-shoulder-muscle-decr',.7,V)
+        target(f'eyes/{d_}-eye-scale-incr',.42 if g=='female' else .2,V); target(f'eyes/{d_}-eye-height2-incr',.16 if g=='female' else .1,V); target(f'armslegs/{d_}-upperarm-shoulder-muscle-decr',.7,V)
     if g=='female':
         for n_,a_ in(('nose/nose-volume-decr',.3),('mouth/mouth-lowerlip-volume-incr',.35),('mouth/mouth-upperlip-volume-incr',.35),('head/head-oval',.35),('chin/chin-width-decr',.25)): target(n_,a_,V)
+    for n_,a_ in shakl(c): target(n_,a_,V)
     ap,J=pose(V); ch=Ch(); ch.sw=[]
+    V2=[V.copy(),V.copy()] # qimirlash: 0 ko'z yumish, 1 gapirganda og'iz ochilishi
+    for t_,a_ in KOZ: target(E+t_,a_,V2[0])
+    for t_,a_ in OGIZ: target(E+t_,a_,V2[1])
     fin=lambda p:dict(p,v=ap(p['v'],p['w']),w=p['w']@RM)
     dele=set()
     for nm,cols in c['wear']:
@@ -173,41 +212,56 @@ def make(c):
         T,iu=np.unique(np.round(np.array(T),5),axis=0,return_inverse=True);q['u']=iu.ravel()[np.array(U)].reshape(-1,3);q['t']=T; fl=q['v'].copy(); h=np.clip((a1-yy)/(a1-a0),0,1); fl[used]=v[used]+normals(v,q['f'])[used]*(-.03+.24*sm(h[used]/.2)+.2*h[used]+.13*sm((h[used]-.15)/.5)*np.sin(k[used]*9+1.5*np.sin(k[used]*2)))[:,None]; q['v']=fl; q['n']=normals(fl,q['f']); fb=fabric(*c['skirt'],fold=False); Y,X=np.mgrid[0:512,0:512]; an=X/512/.9*np.pi; fi=fb[(Y/512*(a1-a0)*64).astype(int)%512,(an*1.9*64).astype(int)%512]*(1+.17*np.sin(an*9+1.5*np.sin(an*2))*sm((Y/512-.1)/.4))[:,:,None]; ch.put('fab',np.clip(fi,0,255),q,(1100,180),pad=0)
         z=np.arange(13380); m=(V[z,1]>lo+.7)&(V[z,1]<1.0)&(np.abs(V[z,0])<3.2)&(WM[z][:,[BI[b] for b in BN if rb(b) in(0,1,11,12,14,15)]].sum(1)>.5); dele|=set(z[m].tolist())
     # tana
-    im=[np.array(Image.open(TX+n+'.png').convert('RGB'),float) for n in c['skin']]; sk=sum(im)/len(im)*np.array(c.get('tone',(1,1,1))); sk=np.clip(sk*np.array([1.03,.975,.92]),0,255)
-    b=basegrp('body',V); full=fin(b); n=normals(full['v'],full['f']); dl=np.array(sorted(dele)); vis=~np.isin(b['f'],dl).any(1); hw=(WM@RM)[:,3:5].sum(1); hd=(hw[b['f']].mean(1)>.5)&(BT[b['u']][:,:,0].min(1)>.62)&(BT[b['u']][:,:,1].min(1)>.14); mouth=(hw[b['f']].mean(1)>.5)&~hd&(BT[b['u']][:,:,1].mean(1)<.66); vis&=~mouth; sk=face(sk,b,hd,V,c,r); H_=heads(V)[0]; cc=V[b['f']].mean(1); fr=hd&(cc[:,2]>H_['head'][2]+.28*(H_['eye.L'][1]-H_['oris01'][1])/.7376)&(cc[:,1]>H_['oris01'][1]-.45)&(np.abs(cc[:,0])<.82)
-    q=dict(full,n=n); ch.put('head',sk,sub(q,vis&hd&fr),(2100,420),lock=True)
+    im=[np.array(Image.open(TX+n+'.png').convert('RGB'),float) for n in c['skin']]; sk=sum(im)/len(im)*np.array(c.get('tone',(1,1,1))); sk=255*(np.clip(sk*np.array([1.03,.985,.945]),0,255)/255)**(.88 if g=='female' else .94)
+    b=basegrp('body',V); full=fin(b); n=normals(full['v'],full['f']); dl=np.array(sorted(dele)); vis=~np.isin(b['f'],dl).any(1); hw=(WM@RM)[:,3:5].sum(1); hd=(hw[b['f']].mean(1)>.5)&(BT[b['u']][:,:,0].min(1)>.62)&(BT[b['u']][:,:,1].min(1)>.14); mouth=(hw[b['f']].mean(1)>.5)&~hd&(BT[b['u']][:,:,1].mean(1)<.66); vis&=~mouth; lab=np.intersect1d(np.unique(b['f'][mouth]),np.unique(b['f'][hd])); H1=heads(V)[0]; lab=lab[(np.abs(V[lab,1]-(H1['oris05'][1]+H1['oris01'][1])/2)<.35)&(V[lab,2]>H1['head'][2]+.4)]; lp='eyelashes/'+LASH(c); kp=clo(lp,V); kv=kp['v']; dd,_=cKDTree(full_:=V[np.unique(b['f'][hd])]).query(kv); kv=kv[dd<np.quantile(dd,.45)]; sk=face(sk,b,hd,V,c,r,V[lab],kv); H_=heads(V)[0]; cc=V[b['f']].mean(1); fr=hd&(cc[:,2]>H_['head'][2]+.28*(H_['eye.L'][1]-H_['oris01'][1])/.7376)&(cc[:,1]>H_['oris01'][1]-.45)&(np.abs(cc[:,0])<.82)
+    q=dict(full,n=n,d=np.stack([ap(v_,b['w'])-full['v'] for v_ in V2],1)); mz=V[b['f']].mean(1)[:,2]
+    u_=(H1['eye.L'][1]-H1['oris01'][1])/.7376; lz=ap(V[lab],WM[lab]); solid(ch,rbox([0,lz[:,1].mean()-.03*u_,lz[:,2].max()-.30*u_],[.56*u_,.30*u_,.16*u_],4,.6,10,6),'#2e0f10',(90,12)) # og'iz ichi
+    ch.put('head',sk,sub(q,vis&hd&fr),(2300,420),lock=True)
     if (vis&hd&~fr).any(): ch.put('scalp',sk,sub(q,vis&hd&~fr),(700,110),lock=True)
     if (vis&~hd).any(): ch.put('limb',sk,sub(q,vis&~hd),(1500,220))
-    e=clo('eyes/low-poly',V); ch.put('eye',np.array(Image.open(D+'eyes/materials/brown_eye.png').convert('RGB'),float)*np.array([1.0,1.06,1.12]),fin(e),(180,40))
+    e=clo('eyes/low-poly',V); ch.put('eye',kozrasm(c),fin(e),(180,40))
     def card(path,png,cell,col,lod,k=1.0):
-        p=clo(path,V); a=np.array(Image.open(D+path+'/'+png).convert('RGBA'),float); m=a[:,:,3]>90; L=a[:,:,:3].mean(2); f=(np.clip(L/max(1,np.median(L[m])),.35,1.9)**1.1)[:,:,None]*hx(col); f[~m]=hx(col)*.8; a[:,:,:3]=np.clip(f,0,255); a[:,:,3]=np.clip(a[:,:,3]*k,0,255); q=fin(p); ch.put(cell,a,q,lod,cut=True); return q
-    card('eyelashes/eyelashes01','eyelashes01.png','lash','#120e0c',(90,8))
+        p=clo(path,V); a=np.array(Image.open(D+path+'/'+png).convert('RGBA'),float); m=a[:,:,3]>90; L=a[:,:,:3].mean(2); f=(np.clip(L/max(1,np.median(L[m])),.35,1.9)**(1.3 if cell=='hair' else 1.1))[:,:,None]*hx(col); f[~m]=hx(col)*.8; a[:,:,:3]=np.clip(f,0,255); a[:,:,3]=np.clip(a[:,:,3]*k,0,255); q=fin(p); 
+        if cell=='lash': q['d']=np.stack([ap(clo(path,v_)['v'],p['w'])-q['v'] for v_ in V2],1)
+        if cell=='hair': # qirrali ko'rinmasin: yorug'lik yumaloq bosh bo'yicha tushadi
+            o_=np.array([0,J[4][1]+.75,J[4][2]+.1]); z=q['v']-np.stack([0*q['v'][:,0],np.minimum(q['v'][:,1]-.15,o_[1]),0*q['v'][:,0]+o_[2]],1); z/=np.linalg.norm(z,axis=1)[:,None]; n_=normals(q['v'],q['f'])*.35+z*.65; q['n']=n_/np.linalg.norm(n_,axis=1)[:,None]
+        ch.put(cell,a,q,lod,cut=True); return q
+    card(lp,LASH(c)+'.png','lash','#17100d',(240,8),1.5 if g=='female' else 1.1)
     hd_=full['v'][np.unique(b['f'][hd])]; top=hd_[:,1].max(); mid=J[4]
     if c.get('hair') and not c.get('buzz'):
-        h=c['hair']; card('hair/'+h[0],h[0]+'_diffuse.png','hair',h[1],(1500,620),1.6)
+        h=c['hair']; card('hair/'+h[0],h[0]+'_diffuse.png','hair',h[1],(1800,620),1.6)
     if c.get('beard'): beard(ch,full,b,sk,V,hd,q)
     if c.get('cap'): cap(ch,top,hd_,J,c['cap'])
     for pr in c.get('prop',()): PROP[pr](ch,J,full,c)
     # birlashtirish
     js=[dict(pos=p['v'].ravel().tolist(),att=np.hstack([p['n'],p['t']*20]).ravel().tolist(),idx=p['f'].ravel().tolist(),targets=p['lod'],lock=p['lock']) for p in ch.parts]
-    fn=f't{c["id"]}'; json.dump(js,open(fn+'.json','w')); subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'simp.mjs'),fn+'.json',fn+'o.json'],check=True); so=json.load(open(fn+'o.json'))
-    P_=np.vstack([p['v'] for p in ch.parts]);N=np.vstack([p['n'] for p in ch.parts]);T=np.vstack([p['t'] for p in ch.parts]);W=np.vstack([p['w'] for p in ch.parts]); off=np.cumsum([0]+[len(p['v']) for p in ch.parts]); lods=[np.concatenate([np.array(x[l],int)+off[i] for i,x in enumerate(so)]) for l in(0,1)]
+    fn=f't{c["id"]}'; json.dump(js,open(fn+'.json','w')); subprocess.run(['node',(p_ if os.path.exists(p_:=os.path.abspath('simp.mjs')) else os.path.join(os.path.dirname(os.path.abspath(__file__)),'simp.mjs')),fn+'.json',fn+'o.json'],check=True); so=json.load(open(fn+'o.json'))
+    P_=np.vstack([p['v'] for p in ch.parts]);N=np.vstack([p['n'] for p in ch.parts]);T=np.vstack([p['t'] for p in ch.parts]);W=np.vstack([p['w'] for p in ch.parts]); DD=np.vstack([p['d'] for p in ch.parts]); off=np.cumsum([0]+[len(p['v']) for p in ch.parts]); lods=[np.concatenate([np.array(x[l],int)+off[i] for i,x in enumerate(so)]) for l in(0,1)]
     us=np.unique(np.concatenate(lods)); mp=np.zeros(len(P_),int); 
     lo1=np.unique(lods[1]); us=np.concatenate([lo1,np.setdiff1d(us,lo1)]); mp[us]=np.arange(len(us)); lods=[mp[x] for x in lods]
     y0=P_[us][:,1].min(); sc=c['h']/(top-y0); P_=(P_[us]-[0,y0,mid[2]*.5])*sc; J=(J-[0,y0,mid[2]*.5])*sc
     ix=np.argsort(-W[us],1)[:,:4]; ww=np.take_along_axis(W[us],ix,1); ww/=ww.sum(1)[:,None]; wq=np.round(ww*255).astype(int); wq[:,0]+=255-wq.sum(1)
-    im=Image.fromarray(ch.at); bio=io.BytesIO(); im.save(bio,'WEBP',quality=74,alpha_quality=60,method=6); im.save(fn+'.png')
+    dd=DD[us]*sc; qi=np.where(np.abs(dd).max((1,2))>2e-4)[0]; mk=max(1e-6,np.abs(dd).max())
+    im=Image.fromarray(ch.at); bio=io.BytesIO(); im.save(bio,'WEBP',quality=72,alpha_quality=60,method=6); im.save(fn+'.png')
     e=lambda a,t:base64.b64encode(a.astype(t).tobytes()).decode()
-    out=dict(n=len(us),nl=len(lo1),p=e(np.round(P_/2.2*32767),'<i2'),u=e(np.round(T[us]*65535),'<u2'),o=e(np.round(N[us]*127),'i1'),b=e(ix,'u1'),w=e(wq,'u1'),i=[e(x,'<u2') for x in lods],j=np.round(J,4).tolist(),t='data:image/webp;base64,'+base64.b64encode(bio.getvalue()).decode())
+    out=dict(n=len(us),nl=len(lo1),p=e(np.round(P_/2.2*32767),'<i2'),u=e(np.round(T[us]*65535),'<u2'),o=e(np.round(N[us]*127),'i1'),b=e(ix,'u1'),w=e(wq,'u1'),i=[e(x,'<u2') for x in lods],j=np.round(J,4).tolist(),qi=e(qi,'<u2'),qd=e(np.round(dd[qi]/mk*32767),'<i2'),qk=round(float(mk),6),t='data:image/webp;base64,'+base64.b64encode(bio.getvalue()).decode())
     print(c['id'],'v',len(us),'tri',[len(x)//3 for x in lods],'webp',len(bio.getvalue())//1024,'KB',flush=True); return out
 def beard(ch,full,b,sk,V,hd,q): # kalta oq soqol: teridan biroz ko'tarilgan qatlam
-    H=heads(V)[0]; my=(H['oris05'][1]+H['oris01'][1])/2; cc=V[b['f']].mean(1); x=np.abs(cc[:,0]); y=cc[:,1]-my; m=hd&(y<.02+.4*sm((x-.3)/.4))&(y>-.55)&(cc[:,2]>H['head'][2]+.12)&(np.hypot(x/.28,(y+.01)/.12)>1.1)&(y<.55); z=sub(q,m); us=np.unique(z['f']); v=full['v'].copy(); n=normals(full['v'],full['f']); yy=V[us,1]-my; d=.03+.09*sm((-yy)/.35)*(1-sm((np.abs(V[us,0])-.35)/.4)); v[us]=v[us]+n[us]*d[:,None]; v[us,1]-=.16*sm((-yy-.1)/.3)*(1-sm((np.abs(V[us,0])-.3)/.35)); ch.put('head2' if 0 else 'lash2',np.full((64,128,3),205.)*gaussian_filter(np.random.RandomState(1).normal(1,.5,(64,128,1)),(4,.6,0),mode='wrap'),dict(z,v=v),(300,60),pad=0)
+    H=heads(V)[0]; my=(H['oris05'][1]+H['oris01'][1])/2; cc=V[b['f']].mean(1); x=np.abs(cc[:,0]); y=cc[:,1]-my; m=hd&(y<.02+.4*sm((x-.3)/.4))&(y>-.55)&(cc[:,2]>H['head'][2]+.12)&(np.hypot(x/.28,(y+.01)/.12)>1.1)&(y<.55); z=sub(q,m); us=np.unique(z['f']); v=full['v'].copy(); n=normals(full['v'],full['f']); yy=V[us,1]-my; d=.03+.09*sm((-yy)/.35)*(1-sm((np.abs(V[us,0])-.35)/.4)); v[us]=v[us]+n[us]*d[:,None]; v[us,1]-=.16*sm((-yy-.1)/.3)*(1-sm((np.abs(V[us,0])-.3)/.35)); rs=np.random.RandomState(1); tl=gaussian_filter(rs.normal(0,1,(2048,2048)),(1.6,16),mode='wrap'); tl/=tl.std(); t2=gaussian_filter(rs.normal(0,1,(2048,2048)),(6,40),mode='wrap'); t2/=t2.std(); ch.put('fab',np.clip(188*(1+.17*tl+.10*t2),70,250)[:,:,None]*np.array([1,.985,.95]),dict(z,v=v+n*(.018*np.random.RandomState(2).normal(0,1,(len(v),1)))),(520,60))
 def cap(ch,top,hd,J,kind=1):
-    im=Image.new('RGB',(256,256),'#121214');d=ImageDraw.Draw(im)
-    for x in range(4):
-        cx=x*64+32; d.ellipse([cx-13,26,cx+13,96],outline='#f2f0ea',width=4); d.arc([cx-6,16,cx+26,60],120,300,fill='#f2f0ea',width=4); d.ellipse([cx-4,58,cx+4,80],fill='#f2f0ea')
-        for y in(150,): d.arc([x*64+4,y,x*64+60,y+60],180,360,fill='#f2f0ea',width=5)
-    d.rectangle([0,214,256,219],fill='#f2f0ea')
+    im=Image.new('RGB',(1024,1024),'#101013');d=ImageDraw.Draw(im); oq='#f1efe8'
+    def qal(cx,cy,b,a,eg,bur): # qalampir nusxa: egik tomchi, ichida ikki qavat naqsh
+        t=np.linspace(0,TAU,60); c_,s_=np.cos(bur),np.sin(bur)
+        def P(k): x=a*k*np.sin(t)*np.abs(np.sin(t/2))**1.3; y=-b*k*np.cos(t)+b*.18*(1-k); x=x+eg*np.clip((b-y)/(2*b),0,1)**2.4; return [(cx+X*c_-Y_*s_,cy+X*s_+Y_*c_) for X,Y_ in zip(x,y)]
+        d.line(P(1)+P(1)[:2],fill=oq,width=9,joint='curve'); d.line(P(.66)+P(.66)[:2],fill=oq,width=5,joint='curve'); d.polygon(P(.36),fill=oq)
+        for x,y in P(1.24)[14:47:3]: d.ellipse([x-5,y-5,x+5,y+5],fill=oq)
+    for x in range(4): qal(x*256+128,215,118,74,46,0); d.line([(x*256,0),(x*256,392)],fill='#2a2a2e',width=7)
+    d.rectangle([0,396,1024,404],fill=oq)
+    for x in range(16): # gardish: mehrob qator, ichida mayda qalampir
+        X=x*64+32
+        for k,w in((29,6),(20,4)): d.arc([X-k,520-k,X+k,520+k+60],180,360,fill=oq,width=w); d.line([(X-k,550),(X-k,800)],fill=oq,width=w); d.line([(X+k,550),(X+k,800)],fill=oq,width=w)
+        d.ellipse([X-8,560,X+8,600],fill=oq); d.ellipse([X-5,630,X+5,650],fill=oq); d.ellipse([X-8,690,X+8,740],fill=oq); d.ellipse([X-6,452,X+6,464],fill=oq)
+    d.rectangle([0,820,1024,832],fill=oq); d.rectangle([0,900,1024,1024],fill='#0c0c0e'); im=im.resize((256,256),Image.LANCZOS)
     if kind==2:
         im=Image.new('RGB',(256,256),'#7a1130');d=ImageDraw.Draw(im); K=['#f2b632','#e8447a','#2f9e62','#f6efe0','#2b7fc0']
         for y in range(0,256,16):
@@ -258,31 +312,31 @@ ym=['young_lightskinned_male_diffuse2','young_lightskinned_male_diffuse3'];yf=['
 SH=lambda k:[('torso/torso-scale-horiz-decr',k)]
 B1='#2c221b';B2='#3a2a20'
 C=[
- dict(id=0,g='female',age=.5,asia=.45,w=.45,h=1.57,skin=of+mf*2,t=SH(.4),tone=(1,.96,.94),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#a3164a','xon'),hair=('ponytail01','#4d4641'),cap=2,prop=['kokil'],shoe=['shoes03'],brow='eyebrow010',browc='#5a4a40'),
+ dict(id=0,g='female',age=.5,asia=.45,w=.45,h=1.57,skin=of+mf*2,t=SH(.4),tone=(1,.96,.94),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#a3164a','xon'),hair=('ponytail01','#4d4641'),cap=2,prop=['kokil'],shoe=['shoes03'],brow='eyebrow004',browc='#5a4a40'),
  dict(id=1,g='male',age=.0,asia=.5,w=-.25,h=1.76,t=SH(0.90),skin=ym,wear=[('male_casualsuit02',['#39465c',('#27405f','flat')])],hair=('short01',B1),shoe=['shoes05'],brow='eyebrow009',st=.16,prop=['bag','phone']),
  dict(id=2,g='male',age=.35,asia=.4,w=.35,h=1.73,t=SH(0.70),skin=mm,wear=[('male_casualsuit03',[('#cdbd9e','plain'),('#2e3036','soft')])],hair=('short04',B1),shoe=['shoes03'],brow='eyebrow009',st=.3,prop=['non']),
  dict(id=3,g='male',age=.85,asia=.5,w=.1,h=1.69,t=SH(0.70),skin=om,wear=[('male_elegantsuit01',[('#4a4640','soft'),None])],hair=('short04','#aaa59c'),cap=1,shoe=['shoes03'],brow='eyebrow012',browc='#8d867c',st=.12,tone=(.93,.97,1.02)),
- dict(id=4,g='female',t=SH(.7),age=.0,asia=.45,w=-.1,h=1.65,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#e6ddd0','flat')])],dress=1,skirt=('adras','#f3e6cf','och'),hair=('long01','#3b2a20'),shoe=['shoes03'],brow='eyebrow006',prop=['hbag'],bagc='#b98a5a'),
+ dict(id=4,g='female',t=SH(.7),age=.0,asia=.45,w=-.1,h=1.65,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#e6ddd0','flat')])],dress=1,skirt=('adras','#f3e6cf','och'),hair=('long01','#3b2a20'),shoe=['shoes03'],brow='eyebrow001',prop=['hbag'],bagc='#b98a5a'),
  dict(id=5,g='male',age=.3,asia=.4,w=.2,h=1.77,t=SH(0.70),skin=mm,wear=[('male_elegantsuit01',[None,None])],hair=('short04',B2),shoe=['shoes03'],brow='eyebrow009',st=.2,prop=['brief']),
  dict(id=6,g='male',age=.0,asia=.6,w=-.25,h=1.72,t=SH(0.90),skin=ym,tone=(.95,.92,.9),wear=[('male_casualsuit03',[('#eceae4','plain'),('#1f2126','soft')])],hair=('short04','#1f1916'),buzz=1,shoe=['shoes03'],brow='eyebrow009',st=.14,prop=['phone']),
- dict(id=7,g='female',t=SH(.7),age=.05,asia=.5,w=0,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#f2efe8','flat')])],skirt=('adras','#1d3f73','kok'),hair=('ponytail01',B1),shoe=['shoes03'],brow='eyebrow007',prop=['hbag','phone'],bagc='#1d1b1f'),
+ dict(id=7,g='female',t=SH(.7),age=.05,asia=.5,w=0,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#f2efe8','flat')])],skirt=('adras','#1d3f73','kok'),hair=('ponytail01',B1),shoe=['shoes03'],brow='eyebrow002',prop=['hbag','phone'],bagc='#1d1b1f'),
  dict(id=8,g='male',age=.2,asia=.5,w=.15,h=1.75,t=SH(0.80),skin=ym,tone=(.92,.88,.85),wear=[('male_casualsuit05',[None,None,None,'#3b4657'])],hair=('short04',B1),shoe=['shoes01','#4a3022'],brow='eyebrow009',st=.55),
- dict(id=9,g='male',age=.0,asia=.35,w=0,h=1.79,t=SH(0.90),skin=ym,tone=(.97,.95,.93),wear=[('male_casualsuit04',[('#d9dcdc','flat'),'#34363e'])],hair=('short01',B2),shoe=['shoes06'],brow='eyebrow009',st=.15,prop=['phone']),
- dict(id=10,g='female',t=SH(.7),age=.12,asia=.45,w=.1,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#3e6a63','flat')])],dress=1,skirt=('adras','#0f6a5c','yashil'),hair=('ponytail01','#33251d'),shoe=['shoes03'],brow='eyebrow006',browc='#3a2c24',prop=['kokil','hbag']),
- dict(id=11,g='male',age=.1,asia=.55,w=.1,h=1.72,t=SH(0.80),skin=ym,tone=(.9,.86,.82),wear=[('male_casualsuit03',[('#9db7d6','soft'),('#33353c','soft')])],hair=('short04','#1d1714'),shoe=['shoes01','#4a3022'],brow='eyebrow009',st=.22),
+ dict(id=9,g='male',age=.0,asia=.35,w=0,h=1.79,t=SH(0.90),skin=ym,tone=(.97,.95,.93),wear=[('male_casualsuit04',[('#d9dcdc','flat'),'#34363e'])],hair=('short02','#32251c'),shoe=['shoes06'],brow='eyebrow009',st=.15,prop=['phone']),
+ dict(id=10,g='female',t=SH(.7),age=.12,asia=.45,w=.1,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#3e6a63','flat')])],dress=1,skirt=('adras','#0f6a5c','yashil'),hair=('ponytail01','#33251d'),shoe=['shoes03'],brow='eyebrow001',browc='#3a2c24',prop=['kokil','hbag']),
+ dict(id=11,g='male',age=.1,asia=.55,w=.1,h=1.72,t=SH(0.80),skin=ym,tone=(.9,.86,.82),wear=[('male_casualsuit03',[('#9db7d6','soft'),('#33353c','soft')])],hair=('short02','#1d1714'),shoe=['shoes01','#4a3022'],brow='eyebrow009',st=.22),
  dict(id=12,g='male',kid=1,age=.0,asia=.5,w=-.1,h=1.36,skin=ym[:1],wear=[('male_casualsuit03',[('#f1f0ec','plain'),('#22283a','soft')])],hair=('short04',B1),shoe=['shoes03'],brow='eyebrow006',prop=['bag'],bagc='#2456a0'),
  dict(id=13,g='female',kid=1,age=.0,asia=.5,w=-.1,h=1.33,skin=yf,wear=[('female_elegantsuit01',['-',('#f1f0ec','flat')])],skirt=('plain','#262b40'),hair=('ponytail01',B1),shoe=['shoes03'],brow='eyebrow006',prop=['bag'],bagc='#b8447c'),
- dict(id=14,g='female',t=SH(.7),age=.05,asia=.45,w=.05,h=1.64,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#1f4fb0','kok'),hair=('ponytail01','#2a1e18'),cap=2,shoe=['shoes03'],brow='eyebrow006',prop=['kokil']),
+ dict(id=14,g='female',t=SH(.7),age=.05,asia=.45,w=.05,h=1.64,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#1f4fb0','kok'),hair=('ponytail01','#2a1e18'),cap=2,shoe=['shoes03'],brow='eyebrow004',prop=['kokil']),
  dict(id=15,g='male',age=.4,asia=.45,w=.85,h=1.74,skin=mm,tone=(.93,.88,.84),wear=[('male_casualsuit04',[('#5d6f63','flat'),('#3a3a40','soft')])],hair=('short04','#241d19'),buzz=1,shoe=['shoes01','#33241c'],brow='eyebrow009',st=.28,mus=.9),
  dict(id=16,g='male',age=.95,asia=.5,w=-.1,h=1.68,t=SH(0.80),skin=om,wear=[('male_elegantsuit01',[('#39352f','soft'),('#5b5346','soft')])],hair=('short04','#cfcac0'),cap=1,shoe=['shoes01','#2a1f19'],brow='eyebrow012',browc='#b9b4aa',st=.8,beard=1,tone=(.93,.97,1.02)),
- dict(id=17,g='female',t=SH(.7),age=.25,asia=.4,w=.25,h=1.61,skin=yf+mf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#8d4a55','flat')])],dress=1,skirt=('atlas','#5a2a86','bin'),hair=('long01','#2c201a'),shoe=['shoes03'],brow='eyebrow007',prop=['hbag']),
+ dict(id=17,g='female',t=SH(.7),age=.25,asia=.4,w=.25,h=1.61,skin=yf+mf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#8d4a55','flat')])],dress=1,skirt=('atlas','#5a2a86','bin'),hair=('long01','#2c201a'),shoe=['shoes03'],brow='eyebrow001',prop=['hbag']),
  dict(id=18,g='male',age=.0,asia=.45,w=-.15,h=1.78,t=SH(0.90),skin=ym,wear=[('male_casualsuit06',[('#3b3f46','flat'),None])],hair=('short04','#241c17'),shoe=['shoes06'],brow='eyebrow009',st=.12,prop=['phone']),
- dict(id=19,g='female',t=SH(.7),age=.35,asia=.5,w=.5,h=1.59,skin=mf+yf[:1],tone=(.98,.93,.88),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#0f7a4a','xon'),hair=('ponytail01','#2f241e'),cap=2,shoe=['shoes03'],brow='eyebrow005',browc='#3a2c24',prop=['kokil','hbag'],bagc='#4a2f26'),
+ dict(id=19,g='female',t=SH(.7),age=.35,asia=.5,w=.5,h=1.59,skin=mf+yf[:1],tone=(.98,.93,.88),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#0f7a4a','xon'),hair=('ponytail01','#2f241e'),cap=2,shoe=['shoes03'],brow='eyebrow002',browc='#3a2c24',prop=['kokil','hbag'],bagc='#4a2f26'),
  # 20-27: talaba qizlar va bolalar (yo'lkada yuradi)
- dict(id=20,g='female',t=SH(.7),age=.0,asia=.5,w=-.1,h=1.65,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#f3f1eb','flat')])],skirt=('plain','#20263a'),hair=('long01','#2a1d17'),shoe=['shoes03'],brow='eyebrow006',prop=['bag'],bagc='#c7a27c'),
- dict(id=21,g='female',t=SH(.7),age=.0,asia=.55,w=-.1,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('male_casualsuit02',['#4a5a74',('#c98a3c','flat')])],hair=('ponytail01','#241a15'),shoe=['shoes05'],brow='eyebrow007',prop=['kokil','bag'],bagc='#3a3f4a'),
- dict(id=22,g='female',t=SH(.7),age=.0,asia=.45,w=0,h=1.63,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('adras','#b23a5a','qizil'),hair=('long01','#2e211a'),shoe=['shoes03'],brow='eyebrow006',prop=['bag'],bagc='#22252c'),
- dict(id=23,g='female',t=SH(.7),age=.0,asia=.4,w=-.05,h=1.67,skin=yf,tone=(.98,.93,.89),wear=[('male_casualsuit03',[('#a9c3de','soft'),('#2b2d35','soft')])],hair=('long01','#4a3325'),shoe=['shoes06'],brow='eyebrow006',browc='#3a2c24',prop=['hbag'],bagc='#8a5a3c'),
+ dict(id=20,g='female',t=SH(.7),age=.0,asia=.5,w=-.1,h=1.65,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#f3f1eb','flat')])],skirt=('plain','#20263a'),hair=('long01','#2a1d17'),shoe=['shoes03'],brow='eyebrow001',prop=['bag'],bagc='#c7a27c'),
+ dict(id=21,g='female',t=SH(.7),age=.0,asia=.55,w=-.1,h=1.62,skin=yf,tone=(.98,.93,.89),wear=[('male_casualsuit02',['#4a5a74',('#c98a3c','flat')])],hair=('ponytail01','#241a15'),shoe=['shoes05'],brow='eyebrow004',prop=['kokil','bag'],bagc='#3a3f4a'),
+ dict(id=22,g='female',t=SH(.7),age=.0,asia=.45,w=0,h=1.63,skin=yf,tone=(.98,.93,.89),wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('adras','#b23a5a','qizil'),hair=('long01','#2e211a'),shoe=['shoes03'],brow='eyebrow001',prop=['bag'],bagc='#22252c'),
+ dict(id=23,g='female',t=SH(.7),age=.0,asia=.4,w=-.05,h=1.67,skin=yf,tone=(.98,.93,.89),wear=[('male_casualsuit03',[('#a9c3de','soft'),('#2b2d35','soft')])],hair=('long01','#4a3022'),shoe=['shoes06'],brow='eyebrow002',browc='#3a2c24',prop=['hbag'],bagc='#8a5a3c'),
  dict(id=24,g='female',kid=1,age=.0,asia=.5,w=-.05,h=1.2,skin=yf,wear=[('female_elegantsuit01',['-',('#7d3b57','flat')])],dress=1,skirt=('atlas','#d0416a','xon'),hair=('ponytail01','#2a1e18'),cap=2,shoe=['shoes03'],brow='eyebrow006',prop=['kokil']),
  dict(id=25,g='male',kid=1,age=.0,asia=.5,w=-.1,h=1.28,skin=ym[:1],wear=[('male_casualsuit04',[('#c8433a','flat'),'#41536e'])],hair=('short01',B1),shoe=['shoes05'],brow='eyebrow006'),
  dict(id=26,g='female',kid=1,age=.0,asia=.45,w=-.1,h=1.3,skin=yf,wear=[('male_casualsuit02',['#46597a',('#e2b84a','flat')])],hair=('ponytail01','#33241c'),shoe=['shoes05'],brow='eyebrow006',prop=['kokil','bag'],bagc='#7a4fa0'),

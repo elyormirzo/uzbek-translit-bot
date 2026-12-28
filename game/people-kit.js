@@ -10,12 +10,17 @@ export const has = i => !!PEOPLE[i]
 export const ready = import('./people.js').then(m => open(m, 0))
 export const rest = ready.then(() => import('./people2.js')).then(m => open(m, 12)).catch(() => false)
 export const yosh = rest.then(() => import('./people3.js')).then(m => open(m, 20)).catch(() => false) // 20-23 talaba qizlar, 24-27 bolalar
+// Teri mayin yaltiraydi, ko'z nam: varaqdagi joyiga qarab (tools/people/build.py dagi CELL)
+const teri = m => { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+{vec2 q=vMapUv*vec2(1024.,1280.);if(q.x>768.&&q.y>896.&&q.y<1152.)roughnessFactor=.16;else if(q.x<512.&&q.y>640.&&q.y<1152.||q.x>640.&&q.y<256.||q.x>512.&&q.y>896.&&q.y<1024.)roughnessFactor=.56;}`) }; m.customProgramCacheKey = () => 'odam' }
 export function loadPerson(i, patch) {
   if (kit[i]) return kit[i]; const d = PEOPLE[i], q = bin(d.p, Int16Array), pos = new Float32Array(q.length); for (let k = 0; k < q.length; k++) pos[k] = q[k] / 32767 * 2.2
   const at = { position: new T.BufferAttribute(pos, 3), normal: new T.BufferAttribute(bin(d.o, Int8Array), 3, true), uv: new T.BufferAttribute(bin(d.u, Uint16Array), 2, true), skinIndex: new T.BufferAttribute(bin(d.b, Uint8Array), 4), skinWeight: new T.BufferAttribute(bin(d.w, Uint8Array), 4, true) }
   const geo = d.i.map(s => { const g = new T.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(new T.BufferAttribute(bin(s, Uint16Array), 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.5); return g })
+  // yuz qimirlashi: 0 ko'z yumish, 1 gapirganda og'iz (faqat yaqindagi modelda)
+  if (d.qi) { const ix = bin(d.qi, Uint16Array), v = bin(d.qd, Int16Array), n = pos.length, M = [new Float32Array(n), new Float32Array(n)]; for (let k = 0; k < ix.length; k++) for (let a = 0; a < 6; a++) M[a / 3 | 0][ix[k] * 3 + a % 3] = v[k * 6 + a] / 32767 * d.qk; geo[0].morphAttributes.position = M.map(m => new T.BufferAttribute(m, 3)); geo[0].morphTargetsRelative = true }
   const map = new T.Texture(), im = new Image(); map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; im.onload = () => { map.image = im; map.needsUpdate = true }; im.src = d.t
-  const mat = new T.MeshStandardMaterial({ map, roughness: .82, alphaTest: .3, alphaToCoverage: true, side: T.DoubleSide }); if (patch) patch(mat)
+  const mat = new T.MeshStandardMaterial({ map, roughness: .82, alphaTest: .3, alphaToCoverage: true, side: T.DoubleSide }); if (patch) patch(mat); teri(mat)
   return kit[i] = { geo, mat, j: d.j }
 }
 // Turish holatlari: 0 erkin, 1 bir oyoqqa suyanib, 2 qo'l orqada, 3 qo'l qovushtirib, 4 sumka bog'ichini ushlab
@@ -42,7 +47,7 @@ export class Person {
       r(5, -.5, 0, .1); r(6, -.75, -.35); r(8, -.5, 0, -.1); r(9, -.75, .35); r(7, .1); r(10, .1)
     }
     if (o.tur === 'choy') { const c = qo(t, 7.5), u = S(.45, .56, c) * (1 - S(.72, .84, c)); r(8, -.62 - .42 * u, 0, -.1); r(9, -.95 - 1.08 * u, .4); r(10, .1 - .25 * u); b[4].rotation.x -= .16 * u; b[3].rotation.x -= .06 * u }
-    if (o.tur === 'gap') { const c = qo(t, 9.2), u = S(.05, .16, c) * (1 - S(.42, .55, c)), v = Math.sin(t * 5.2) * u; b[8].rotation.x -= .35 * u; b[9].rotation.x -= .75 * u + v * .22; b[9].rotation.y += .2 * u + v * .18; const e = S(.6, .7, c) * (1 - S(.85, .95, c)); b[4].rotation.x += Math.sin(t * 6) * .07 * e; b[4].rotation.y += (o.yon || 0) * .18 }
+    if (o.tur === 'gap') { this.yuz(t, qo(t, 9.2) < .56 ? 1 : 0); const c = qo(t, 9.2), u = S(.05, .16, c) * (1 - S(.42, .55, c)), v = Math.sin(t * 5.2) * u; b[8].rotation.x -= .35 * u; b[9].rotation.x -= .75 * u + v * .22; b[9].rotation.y += .2 * u + v * .18; const e = S(.6, .7, c) * (1 - S(.85, .95, c)); b[4].rotation.x += Math.sin(t * 6) * .07 * e; b[4].rotation.y += (o.yon || 0) * .18 }
     if (o.tur === 'oqi') { r(5, -.62, 0, .06); r(6, -1.2, -.35); r(8, -.62, 0, -.06); r(9, -1.2, .35); b[4].rotation.x = .3; b[4].rotation.y *= .3 }
     if (o.tur === 'supur') { const u = Math.sin(o.f), v = Math.cos(o.f); r(0, .1, u * .1); r(1, .16, u * .12); r(2, .2, u * .2); r(4, .2, -u * .2); r(5, -.72 - .1 * v, 0, .14 + u * .1); r(6, -.62, -.4); r(8, -.95 + .12 * v, 0, -.06 + u * .12); r(9, -.85, .5) }
     if (o.tur === 'salom') { const u = o.u; b[8].rotation.x -= 2.5 * u; b[8].rotation.z -= .35 * u; b[9].rotation.x -= .35 * u; b[9].rotation.z = Math.sin(t * 9) * .42 * u; b[4].rotation.x -= .1 * u }
@@ -59,6 +64,8 @@ export class Person {
     if (this.q && ['qoz', 'tort', 'bosh', 'yuk', 'yelp'].includes(o.tur)) { this.g.updateMatrixWorld(true); const g = this.g, V = g.worldToLocal(this.q.position.setFromMatrixPosition(b[o.tur === 'bosh' ? 4 : 10].matrixWorld)); if (o.tur === 'bosh') { V.y += .24; V.z += .03; this.q.rotation.set(0, 0, 0) } else if (o.tur === 'qoz') { V.lerp(g.worldToLocal(new T.Vector3().setFromMatrixPosition(b[7].matrixWorld)), .5); V.y -= .12; V.z += .16; this.q.rotation.set(-.62, 0, Math.sin(t * 1.7) * .16) } else if (o.tur === 'yelp') { V.z += .05; this.q.rotation.set(.25, b[9].rotation.y * 1.4, 0) } else if (o.tur === 'tort') { V.y += .02; V.z += .05; this.q.rotation.set(0, 0, Math.sin(t * 1.8 + p) * .1) } else { V.y -= .06; this.q.rotation.set(-Math.sin(o.step) * .1, 0, 0) } return }
     if (this.q) { if (o.tur === 'supur') { this.g.updateMatrixWorld(true); const V = this.g.worldToLocal(this.q.position.setFromMatrixPosition(b[10].matrixWorld)), W = this.g.worldToLocal(new T.Vector3().setFromMatrixPosition(b[7].matrixWorld)); V.lerp(W, .5); V.z += .04; this.q.rotation.set(-.42, Math.sin(o.f) * .3, Math.sin(o.f) * .34) } else { this.g.updateMatrixWorld(true); const V = this.g.worldToLocal(this.q.position.setFromMatrixPosition(b[10].matrixWorld)); if (o.tur === 'oqi') { V.x = 0; V.y += .05; V.z += .12; this.q.rotation.set(-.75, 0, 0) } else { V.y += .05; V.z += .05 } } }
   }
+  // tirik yuz: har 2-6 soniyada ko'z yumiladi, gapirganda lab qimirlaydi
+  yuz(t, gap) { const f = this.m?.[0].morphTargetInfluences; if (!f?.length) return; const d = 2.6 + (this.ph % 1) * 3, k = (t + this.ph * 5) % d, z = k < .07 ? k / .07 : k < .11 ? 1 : k < .24 ? (.24 - k) / .13 : 0; f[0] = z; f[1] = gap ? Math.max(0, Math.sin(t * 13 + this.ph) * .34 + Math.sin(t * 7.3) * .3) * gap : 0 }
   lod(far) { this.far = far; if (!this.b) return; this.m[0].visible = !far; this.m[1].visible = far }
   // walk 0..1, step - qadam fazasi (radian), phone 0..1, look - boshni burish
   // Qadam: tovon oldinda yerga tegadi (chap oyoq step = 0 da), oyoq tana ostidan orqaga o'tadi, uchi bilan itarilib, tizza oldinga bukilib qaytadi.
@@ -85,6 +92,7 @@ export class Person {
       if (e === 3 && !phone) { A(5, -.2, 0, .06); A(6, -1.12, -.95); A(8, -.24, 0, -.06); A(9, -1.2, .95) }
       if (e === 4 && f > .5) { A(8, .22, 0, -.1); A(9, -2.42, .12) }
     }
+    this.yuz(t, 0)
     if (this.s) { r(8, -.42, 0, -.1); r(9, -1.62, .3); r(10, .1); this.g.updateMatrixWorld(true); this.g.worldToLocal(this.s.position.setFromMatrixPosition(b[10].matrixWorld)); this.s.position.y -= .05; this.s.position.z += .04; this.s.rotation.set(-.08 - walk * .06, 0, .1) }
     if (hold) { r(8, -2.35 + br * .015, 0, .12); r(9, -.62, 0, 0); r(10, .2) }
   }

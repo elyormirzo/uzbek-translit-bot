@@ -52,7 +52,7 @@ Boshqaruv: surish yoki strelkalar/WASD, `P` pauza. Rekord va tangalar brauzernin
 
 ## Odamlar
 
-Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` va keyinroq yuklanadigan `people2.js`, `people3.js` (talaba qizlar va bolalar), harakati `people-kit.js`). Qanday yasalgani va litsenziyasi: `tools/people/README.md`.
+Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` va keyinroq yuklanadigan `people2.js`, `people3.js` (talaba qizlar va bolalar), harakati `people-kit.js`). Qanday yasalgani va litsenziyasi: `tools/people/README.md`. Har kimning yuz tuzilishi alohida (`build.py`: `shakl`), terisi donador, ko‘zi gardishli va nam. Yaqindagi odam ko‘zini yumib-ochadi, gapirganda og‘zi qimirlaydi (`people-kit.js`: `yuz`).
 
 `uylar.js`: yo‘l chetidagi uylar. 9 qavatli ravoqli, 5 qavatli panjarali (torsida koshin mozaika), 4 qavatli g‘ishtin uy va mahalla uylari; naqshlar shu yerda chiziladi, namunalar gazeta.uz va mytashkent.uz suratlari.
 
