@@ -4,9 +4,10 @@ import { patch } from './real.js'
 import { forma_ } from './kiyim.js'
 import { ypxMashina, uaz, UAZ, milt } from './patrul.js'
 import { olcham } from './mashina.js'
-import { TUGUN, kocha, ich, uch, oldi, oxir, yonal, joyla, burchak } from './tarmoq.js'
+import { TUGUN, kocha, ich, uch, oldi, oxir, yonal, joyla, burchak, zebra } from './tarmoq.js'
+import { ISHLAR } from './vazifa.js'
 const PI = Math.PI, HP = PI / 2, $ = i => document.getElementById(i), burch = a => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a }
-const POST = Object.values(TUGUN).filter(n => n.svet).filter((n, i) => i % 2 === 0 || n.n === 'amir4').map(n => { const b = [...n.B].sort((a, b) => (a.p.e.rel * 4 + a.p.e.sim * 2 + (a.f < .9) * 3) - (b.p.e.rel * 4 + b.p.e.sim * 2 + (b.f < .9) * 3))[0]; return { n, b } }), som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m', W = 11
+const POST = Object.values(TUGUN).filter(n => n.svet).filter((n, i) => i % 2 === 0 || n.n === 'amir4').map(n => { const B = [...n.B].sort((a, b) => (a.p.e.rel * 4 + a.p.e.sim * 2 + (a.f < .9) * 3) - (b.p.e.rel * 4 + b.p.e.sim * 2 + (b.f < .9) * 3)); return { n, B } }), som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m', W = 11
 const TOLOV = 40000 // aybdor haydovchi to'laydigan zarar
 export const TEZ = 60 // shahar ichida, km/soat
 export const QOIDA = {
@@ -23,7 +24,9 @@ export class Yhx {
   constructor(sh) { this.sh = sh; this.s = sh.D.save.yhx ||= { n: 0, qarz: 0 }; this.hol = 'post'; this.L = {} }
   yop() { this.P?.g.removeFromParent(); this.car?.m.removeFromParent(); this.o = null; this.post = null; this.hol = 'post'; this.L = {}; this.qoch = 0; this.iz = []; this.v = null }
   // eng yaqin post: har ikkinchi chorrahada
-  qidir() { const m = this.sh.men; let b = null, d = 105; for (const { n, b: q } of POST) { const l = Math.hypot(n.x - m.x, n.z - m.z); if (l < d) { d = l; const [x, z] = burchak(n, q, 1.9); b = { q: q.p, x, z, a: Math.atan2(n.x - x, n.z - z), k: n.n } } } return b }
+  // yo'ldan o'tkazishni so'raydigan odamlar turgan burchakka post qo'yilmaydi
+  bosh({ n, B }) { const Z = ISHLAR.filter(d => d.tur === 'otkaz').map(d => zebra(this.sh.vz.J[d.j], 1)); return B.find(q => { const [x, z] = burchak(n, q, 1.9); return Z.every(p => Math.hypot(p.x - x, p.z - z) > 8) }) || B[0] }
+  qidir() { const m = this.sh.men; let b = null, d = 105; for (const o of POST) { const { n } = o, l = Math.hypot(n.x - m.x, n.z - m.z); if (l < d) { const q = o.b ||= this.bosh(o); d = l; const [x, z] = burchak(n, q, 1.9); b = { q: q.p, x, z, a: Math.atan2(n.x - x, n.z - z), k: n.n } } } return b }
   joyla(p) { const D = this.sh.D; this.post = p; const P = this.P ||= D.person(W); P.st = 0; if (!P.g.parent) D.scene.add(P.g); P.g.visible = true; this.o = { P, x: p.x, z: p.z, y: .15, a: 0, f: 0, ish: 1 }; const c = this.car ||= { m: ypxMashina(), L: olcham('lasetti')[0], W: 1.76 }, q = p.q; if (q) { const u = q.s + 27; [c.x, c.z] = joyla(q.e, q.d > 0 ? u : q.e.L - u, q.d * (q.e.c - 1.15)); c.a = yonal(q.e, q.d) } else { c.x = p.x; c.z = p.z; c.a = 0 } c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; D.scene.add(c.m) }
   // ---------------- qoida buzilishini sezish
   tekshir(v, dt) {

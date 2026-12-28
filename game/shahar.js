@@ -28,7 +28,7 @@ import { Turmush, TEZ as TEZJ } from './turmush.js'
 import { Avariya } from './avariya.js'
 import { Navi } from './navi.js'
 import { Xarita as Surat } from './xarita.js'
-import { KOCHA, TUGUN, TRAM, TROL, SUVK, joylash, joyla, ich as ichida, kocha as ko_, yaqinlar, yolda, chorraha as chor_, uch, oldi, anhor, bol, bosh, oxir, yonal, nuqta, burilish, ustida, yonalish, uzunlik, yolkaL as yolkaL_ } from './tarmoq.js'
+import { KOCHA, TUGUN, TRAM, TRAMLAR, TROL, SUVK, joylash, joyla, ich as ichida, kocha as ko_, yaqinlar, yolda, chorraha as chor_, uch, oldi, anhor, bol, bosh, oxir, yonal, nuqta, burilish, ustida, yonalish, uzunlik, yolkaL as yolkaL_ } from './tarmoq.js'
 import { ega, band_, yoz_, tort, bolaklar, qatorBand, kop, markazmi } from './reja.js'
 import { QATORLAR, UY, YOL, HOVUZ, DARAXT } from './binolar.js'
 const HP = Math.PI / 2, PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt), burch = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a }
@@ -118,9 +118,9 @@ function chorraha(n) {
     if (q.e.rel) { const a = q.s + 1, l = q.r - a, m = a + l / 2, [x, z] = nq(q, m, 0); k.add('paving', new T.PlaneGeometry(13.6, l), x, .03, z, '#b5b1aa', { rx: -HP, rz: h }) } }
   // tramvay izi va simlar chorrahada uzilmaydi
   const sim = (A, w, m, c, y) => { for (let i = 1; i < A.length; i++) { const [x, z] = A[i - 1], [X, Z] = A[i], l = Math.hypot(X - x, Z - z); if (l > .05) k.box(m, (x + X) / 2 - n.x, y, (z + Z) / 2 - n.z, w, w, l + .06, c, { ry: Math.atan2(X - x, Z - z) }) } }
-  const Rl = n.E.filter(q => q.e.rel), Sl = n.E.filter(q => q.e.sim), iz = (p, q, l) => burilish(p.e, -p.d, l, q.e, q.d, l, p.d > 0 ? p.r : p.e.L - p.r, q.d > 0 ? q.r : q.e.L - q.r).P
-  if (Rl.length === 2) for (const [p, q] of [Rl, [...Rl].reverse()]) { for (const d of [-.74, .74]) sim(iz(p, q, TX + d), .065, 'metal', '#a39d96', .05); sim(iz(p, q, TX), .022, 'matte', '#1c1c1e', 5.42) }
-  if (Sl.length === 2) for (const [p, q] of [Sl, [...Sl].reverse()]) for (const d of [-.3, .3]) sim(iz(p, q, ROADX + d), .026, 'matte', '#1a1b1d', SIM)
+  const juft = Y => { const R = new Map(); for (const y of Y) { const i = y.indexOf(n.n); if (i > 0 && i < y.length - 1) { const [p, q] = [y[i - 1], y[i + 1]].map(m => n.E.find(q => q.e.a.n === m || q.e.b.n === m)); R.set(y[i - 1] + y[i + 1], [p, q]); R.set(y[i + 1] + y[i - 1], [q, p]) } } return [...R.values()] }, iz = (p, q, l) => burilish(p.e, -p.d, l, q.e, q.d, l, p.d > 0 ? p.r : p.e.L - p.r, q.d > 0 ? q.r : q.e.L - q.r).P
+  for (const [p, q] of juft(TRAMLAR)) { for (const d of [-.74, .74]) sim(iz(p, q, TX + d), .065, 'metal', '#a39d96', .05); sim(iz(p, q, TX), .022, 'matte', '#1c1c1e', 5.42) }
+  for (const [p, q] of juft(TROL)) for (const d of [-.3, .3]) sim(iz(p, q, ROADX + d), .026, 'matte', '#1a1b1d', SIM)
   return k
 }
 // y: 0-yo'nalishga yashilmi
@@ -245,7 +245,7 @@ export class Shahar {
     JOYLAR.forEach((J, n) => { const p = !J.dx && !J.dz && joyT(J, 47); if (p) this.moshina(TURI[n % (D.TEL ? 4 : 7)], null, ...p, {}) })
     const katta = (nom, id, tur, x, z, a, max, q) => { const m = D.carOf(id); m.rotation.set(0, 0, 0); const C = m.userData.C; return erkin(nom, m, C.L, C.W, C.H || 3.3, x, z, a, max, { tur, id, C, och: 0, ...q }) }
     katta('Sariq avtobus', 'bus', 'avtobus', ...XIYOBON.k(-5.5, 50), burch(XIYOBON.a + PI), 13); const YT = this.YT ||= yonalish(TRAM, TX), YR = this.YR ||= TROL.map(q => yonalish(q, ROADX)), iz = (nom, id, tur, Y, dir, f, max) => { const y = Y[dir > 0 ? 0 : 1], s = y.L * f, p = ustida(y.P, s); return katta(nom, id, tur, ...p, max, { iz: Y, dir, s, kut: 3, bekat: -1 }) }
-    iz('Yashil Tatra', 'tatra', 'tram', YT, 1, .3, 13); iz('Yashil tramvay', 'ktm', 'tram', YT, -1, .45, 13); if (!D.TEL) iz('Sariq tramvay', 'sariq', 'tram', YT, 1, .8, 13); iz('Škoda trolleybusi', 'trol', 'trolleybus', YR[0], 1, .6, 12); iz('ZiU-9 trolleybusi', 'ziu', 'trolleybus', YR[1], -1, .3, 12)
+    iz('Yashil Tatra', 'tatra', 'tram', YT, 1, .3, 13); iz('Yashil tramvay', 'ktm', 'tram', YT, -1, .45, 13); if (!D.TEL) iz('Sariq tramvay', 'sariq', 'tram', YT, 1, .8, 13); iz('Škoda trolleybusi', 'trol', 'trolleybus', YR[0], 1, .6, 12); iz('ZiU-9 trolleybusi', 'ziu', 'trolleybus', YR[1], -1, .3, 12); if (!D.TEL) iz('Krem tramvay', 'krem', 'tram', this.YL ||= yonalish(TRAMLAR[1], TX), 1, .4, 12)
     for (const id of D.save.moshina || []) this.ozMashina(id, JOYLAR.find(q => Math.hypot(q.mx - s.x, q.mz - s.z) < 20) || JOYLAR.find(q => q.id === 'xiyobon'))
     this.yukla(s.x, s.z, 0); D.minora.visible = true; D.minora.rotation.y = 0; D.minora.scale.setScalar(1); this.boshi = this.navbat; this.kart()
   }
