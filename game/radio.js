@@ -21,19 +21,24 @@ function yoy(n) {
     const s = .15, C = [[50, 57, 62, 65], [46, 58, 62, 65], [48, 55, 60, 64], [45, 57, 60, 64], [50, 57, 62, 65], [46, 58, 62, 65], [48, 55, 60, 64], [50, 57, 62, 65]]; for (let k = 0; k < 4; k++) { if (k === 1 || k === 2) kuyi(K1, T, s, (t, m, d) => q(t, 'sint', m, d, .17)); C.forEach((a, j) => { const t = T + j * 16 * s; for (const u of [0, 6, 10]) a.slice(1).forEach(m => q(t + u * s, 'pian', m + (k === 3 && u ? 12 : 0), u ? .9 : 1.5, u ? .075 : .11)); for (const [u, d] of [[0, 3], [3, 2], [6, 3], [10, 2], [12, 3]]) q(t + u * s, 'bas', a[0] - 12 + (u === 10 ? 12 : 0), d * s, .32); if (k) for (let i = 0; i < 16; i++) { if (i === 0 || i === 8 || i === 10) q(t + i * s, 'dum', 0, 0, .55); if (i === 4 || i === 12) q(t + i * s, 'bar', 0, 0, .3); if (i % 2 === 0) q(t + i * s, 'zil', 0, 0, i % 4 ? .2 : .12) } }); T += 128 * s } }
   if (n === 4) { // nay, tagida cho'ziq tor
     const s = .31; for (const A of [N1, N2, N1]) { kuyi(A, T, s, (t, m, d) => q(t, 'nay', m, d, .2)); for (let i = 0; i < 8; i++) { const t = T + i * 8 * s, b = [50, 50, 53, 48, 46, 48, 45, 50][i]; q(t, 'tor', b, 2.4, .36); q(t + 2 * s, 'tor', b + 7, 1.6, .16); q(t + 4 * s, 'tor', b + 12, 1.6, .2); q(t + 6 * s, 'tor', b + 7, 1.4, .14) } T += 64 * s } T += 4 * s }
+  if (n === 'git') { // Brodveydagi gitarachi: perebor va sokin kuy
+    const s = .23, C = [[45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62], [45, 57, 60, 64], [50, 57, 62, 65], [40, 56, 59, 64], [45, 57, 60, 64]], G = [[69, 4], [72, 2], [71, 2], [69, 6], [67, 2], [67, 4], [64, 4], [65, 2], [64, 2], [62, 4], [64, 4], [69, 4], [69, 4], [74, 2], [72, 2], [71, 4], [68, 4], [69, 8]]
+    for (const k of [0, 1, 0, 1]) { C.forEach((a, j) => [0, 1, 2, 3, 2, 1, 3, 2].forEach((u, i) => q(T + (j * 8 + i) * s + (i % 2) * .008, 'tor', a[u], i ? 1.1 : 2, i ? .2 : .34))); if (k) kuyi(G, T, s, (t, m, d) => q(t, 'tor', m, d * 1.2, .42)); T += 64 * s } }
   return { E: E.sort((a, b) => a[0] - b[0]), T }
 }
 export class Radio {
   constructor(ac, out) { this.ac = ac; this.n = 0; this.B = {}; this.g = ac.createGain(); this.g.gain.value = 0; this.hp = ac.createBiquadFilter(); this.hp.type = 'highpass'; this.lp = ac.createBiquadFilter(); this.lp.type = 'lowpass'; this.g.connect(this.hp).connect(this.lp).connect(this.siq = ac.createDynamicsCompressor()).connect(out); this.siq.threshold.value = -14; this.siq.ratio.value = 5; this.joy(0); const N = this.nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), a = N.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1 }
   // qayerda eshitilyapti: 0 - quloqchin (piyoda), 1 - o'zi haydagan mashina, 2 - avtobus haydovchisining radiosi
   joy(k) { if (k === this.k) return; this.k = k; const t = this.ac.currentTime, [h, l] = [[40, 12000], [150, 5200], [320, 2600]][k]; this.hp.frequency.setTargetAtTime(h, t, .1); this.lp.frequency.setTargetAtTime(l, t, .1); if (this.on) this.ovoz() }
-  ovoz() { this.g.gain.setTargetAtTime([.62, .8, .42][this.k], this.ac.currentTime, .12) }
-  kuy(n) { if (n === this.n) return; this.n = n; this.bosh = null; this.K = n && KUYLAR[n] ? yoy(n) : null; this.uz() }
+  ovoz() { this.g.gain.setTargetAtTime([.62, .8, .42][this.k] * (this.kam ?? 1), this.ac.currentTime, .12) }
+  // kam: 0..1, uzoqlashsa yoki yonida boshqa cholg'u chalinsa pasayadi
+  past(v) { v = Math.round(v * 40) / 40; if (v === (this.kam ?? 1)) return; this.kam = v; if (this.on) this.ovoz() }
+  kuy(n) { if (n === this.n) return; this.n = n; this.bosh = null; this.K = n && (n === 'git' || KUYLAR[n]) ? yoy(n) : null; this.uz() }
   // yangrab turgan notalarni uzadi
   uz() { const o = this.s; this.s = null; if (o) { const t = this.ac.currentTime; o.gain.setTargetAtTime(0, t, .05); setTimeout(() => o.disconnect(), 500) } }
   jim() { if (!this.on) return; this.on = false; this.uz(); if (this.bosh != null) this.qol = this.ac.currentTime - this.bosh; this.bosh = null }
   yur(oldin = .4) {
-    if (!this.K) return; const t = this.ac.currentTime, { E, T } = this.K; if (!this.s) { this.s = this.ac.createGain(); this.s.gain.value = TENG[this.n]; this.s.connect(this.g) } if (!this.on) { this.on = true; this.ovoz() }
+    if (!this.K) return; const t = this.ac.currentTime, { E, T } = this.K; if (!this.s) { this.s = this.ac.createGain(); this.s.gain.value = TENG[this.n] || 1; this.s.connect(this.g) } if (!this.on) { this.on = true; this.ovoz() }
     if (this.bosh == null) { const q = Math.max(0, Math.min(T, this.qol || 0)); this.qol = 0; this.bosh = t + .08 - q; this.i = E.findIndex(e => e[0] >= q); if (this.i < 0) this.i = E.length }
     for (;;) { if (this.i >= E.length) { if (this.bosh + T > t + oldin) return; this.i = 0; this.bosh += T } const e = E[this.i], a = this.bosh + e[0]; if (a > t + oldin) return; this.i++; if (a > t - .05) this.chal(Math.max(a, t), e[1], e[2], e[3], e[4]) }
   }

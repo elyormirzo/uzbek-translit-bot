@@ -25,13 +25,30 @@ const paint = (w, fn, n = 0) => { const [c, g] = canvas(w); fn(g, w); return { m
 export const M = {}
 // Chang: quyosh tomonda havo oltin tusga kiradi. nurY - quyosh yo'nalishi, nurR - rangi va kuchi (w)
 export const nurY = { value: new T.Vector3(0, 1, 0) }, nurR = { value: new T.Vector4(1, 1, 1, 0) }
+// Kechki shahar: uTun.x - ko'cha chiroqlarining kuchi, uTun.y - Brodvey fonarlari. uBr - Brodvey ramkasi (markaz x, z, cos, sin)
+// Haqiqiy chiroq manbalari o'rniga hisob shu yerda: telefon qiynalmaydi, yorug'lik devor, daraxt va odamlarga ham tushadi
+export const kech = { value: new T.Vector2(0, 0) }, brod = { value: new T.Vector4(0, 0, 1, 0) }
+const TUNF = `#include <emissivemap_fragment>
+if(uTun.x>0.){vec3 kN=inverseTransformDirection(normal,viewMatrix),kc=vec3(1.,.64,.33);float kh=max(vTw.y,0.);vec3 kE=kc*uTun.x*(.13*exp(-kh*.17)*(.72+.28*kN.y)+.016);
+if(uTun.y>0.){vec2 dq=vTw.xz-uBr.xy;vec3 kL=vec3(dq.x*uBr.z-dq.y*uBr.w,vTw.y,dq.x*uBr.w+dq.y*uBr.z);if(abs(kL.x-52.)<48.&&abs(kL.z+16.)<27.){vec3 kn=vec3(kN.x*uBr.z-kN.z*uBr.w,kN.y,kN.x*uBr.w+kN.z*uBr.z);float lx=clamp(floor((kL.x-32.)/12.5+.5),-1.,4.)*12.5+32.;for(int i=0;i<2;i++){vec3 kd=vec3(lx,5.25,i==0?-20.95:-11.05)-kL;float kr=dot(kd,kd);kE+=kc*uTun.y*max(0.,.38+.62*dot(kn,kd)/sqrt(kr+.01))/(kr+4.);}}}
+totalEmissiveRadiance+=diffuseColor.rgb*kE;}`
 export const patch = m => { m.onBeforeCompile = s => {
-  Object.assign(s.uniforms, { uBend: bend, uNurY: nurY, uNurR: nurR })
-  s.vertexShader = 'uniform vec2 uBend;varying vec3 vKoz;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nfloat bz=max(0.,-mvPosition.z-14.);mvPosition.xy+=vec2(uBend.x,-uBend.y)*bz*bz;vKoz=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;')
-  s.fragmentShader = 'uniform vec3 uNurY;uniform vec4 uNurR;varying vec3 vKoz;\n' + s.fragmentShader.replace('#include <fog_fragment>', `#ifdef USE_FOG
+  Object.assign(s.uniforms, { uBend: bend, uNurY: nurY, uNurR: nurR, uTun: kech, uBr: brod })
+  s.vertexShader = 'uniform vec2 uBend;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvTw=transpose(mat3(viewMatrix))*(mvPosition.xyz-viewMatrix[3].xyz);vUy=floor(modelMatrix[3].x*3.+modelMatrix[3].z*7.);\n#ifdef USE_INSTANCING\nvUy+=floor(instanceMatrix[3].x*3.+instanceMatrix[3].z*7.);\n#endif\nfloat bz=max(0.,-mvPosition.z-14.);mvPosition.xy+=vec2(uBend.x,-uBend.y)*bz*bz;vKoz=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;')
+  s.fragmentShader = 'uniform vec3 uNurY;uniform vec4 uNurR,uBr;uniform vec2 uTun;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', TUNF).replace('#include <fog_fragment>', `#ifdef USE_FOG
 float qq=max(dot(normalize(vKoz),(viewMatrix*vec4(uNurY,0.)).xyz),0.),cz=smoothstep(fogNear,fogFar,vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uNurR.rgb,min(1.,qq*qq*uNurR.w)),max(cz,uNurR.w*qq*qq*.3*smoothstep(12.,190.,vFogDepth)));
 #endif`)
 }; return m }
+// Kechasi yonadigan derazalar. tur 0: oyna roughnessMap da qora; 1: oyna rasmda qoramtir-ko'k; 2: butun yuza oyna; 4: ko'k oyna; 3: yozuv, hammasi baravar yonadi
+// nx, ny - rasmda nechta deraza bor; ulush - nechtasi yoniq; kuch - ravshanligi
+export const oynaTun = (m, tur, nx = 1, ny = 1, ulush = .42, kuch = 1) => { const eski = m.onBeforeCompile, k0 = m.customProgramCacheKey?.call(m) || ''; m.onBeforeCompile = (s, R) => { eski(s, R); s.uniforms.uOy = { value: new T.Vector4(nx, ny, ulush, kuch) }
+  s.fragmentShader = 'uniform vec4 uOy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(uTun.x>0.){' + (tur === 3 ? 'totalEmissiveRadiance+=diffuseColor.rgb*uOy.w;}' : `vec2 oc=floor(vMapUv*uOy.xy);float os=vUy;
+#ifdef USE_COLOR
+os+=floor(dot(vColor.rgb,vec3(31.,57.,83.)));
+#endif
+float o1=fract(sin(dot(vec3(oc,mod(os,97.)),vec3(12.9898,78.233,37.719)))*43758.5453),o2=fract(o1*91.7);vec3 ot=texture2D(map,vMapUv).rgb;float om=${tur === 0 ? 'step(texture2D(roughnessMap,vMapUv).g,.4)' : tur === 1 ? 'step(ot.r+ot.b*.2,.13)*step(ot.r,ot.b*1.02)' : tur === 4 ? 'step(ot.r*1.5,ot.b)' : '1.'};
+totalEmissiveRadiance+=om*step(o1,uOy.z)*uOy.w*mix(vec3(1.,.5,.16),o2>.9?vec3(.5,.66,.9):vec3(1.,.68,.34),o2)*(.26+.7*dot(ot,vec3(.33)));}`)) }
+  m.customProgramCacheKey = () => k0 + 'oyna' + tur; return m }
 // Barg: quyosh orqasidan o'tib turadi, shabadada sal qimirlaydi
 const barg = m => { patch(m); const eski = m.onBeforeCompile; m.onBeforeCompile = s => { eski(s); s.uniforms.uVaqt = vaqt
   s.vertexShader = 'uniform float uVaqt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat sh=uVaqt*1.5+position.x*.9+position.z*.7;transformed+=vec3(sin(sh),.5*sin(sh*1.7+position.y),cos(sh*.8))*.035*smoothstep(1.,6.,position.y);')
@@ -62,7 +79,7 @@ export function makeMaterials() {
       g.fillStyle = '#0000003a'; g.fillRect(X + wx - 6, Y + wy - 4, ww + 20, wh + 20); g.fillStyle = frame; g.fillRect(X + wx - 10, Y + wy - 10, ww + 20, wh + 20); const k = g.createLinearGradient(0, Y + wy, 0, Y + wy + wh); k.addColorStop(0, glassy ? '#5b7f93' : '#46535c'); k.addColorStop(1, glassy ? '#24394a' : '#1f262b'); g.fillStyle = k; g.fillRect(X + wx, Y + wy, ww, wh); h.fillStyle = '#1c1c1c'; h.fillRect(X + wx, Y + wy, ww, wh)
       if (!glassy) { g.fillStyle = ['#d9d2c4bb', '#b9a98fbb', '#8a99a3bb', '#cfd6d8aa'][(x + y * 2 + 1) % 4]; g.fillRect(X + wx, Y + wy, 70 + 60 * ((x + y) % 2), wh); g.fillRect(X + wx + ww - 60, Y + wy, 60, wh); g.fillStyle = frame; g.fillRect(X + wx + ww * .5 - 7, Y + wy, 14, wh); g.fillRect(X + wx, Y + wy + 66, ww, 9); g.fillStyle = '#8d8579'; g.fillRect(X + wx - 18, Y + wy + wh + 8, ww + 36, 13) } else { g.fillStyle = '#9fb2bd'; g.fillRect(X + 250, Y, 8, 512) } }
     return patch(new T.MeshStandardMaterial({ map: tex(c), roughnessMap: tex(q, false), normalMap: tex(normalOf(c, 1.3), false), roughness: 1, vertexColors: true, envMapIntensity: glassy ? 1.5 : 1 })) }
-  M.panelhouse = facade('#d8cfbd', '#e9e7e1'); M.glasshouse = facade('#9fb0ba', '#7f909a', 1)
+  M.panelhouse = oynaTun(facade('#d8cfbd', '#e9e7e1'), 0, 2, 2); M.glasshouse = oynaTun(facade('#9fb0ba', '#7f909a', 1), 0, 2, 2, .3, .7)
   // koshin: girih yulduzlari
   M.tile = std({ roughness: .24 }, paint(512, (g, w) => { g.fillStyle = '#17607f'; g.fillRect(0, 0, w, w); for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.save(); g.translate(x * 256 + 128, y * 256 + 128); for (const [c, s, l] of [['#e6e1d0', 118, 0], ['#1d8f9b', 106, 0], ['#e6e1d0', 74, 0], ['#143f78', 66, 0], ['#c79a3d', 30, 0]]) { g.fillStyle = c; for (let q = 0; q < 2; q++) { g.rotate(Math.PI / 4); g.fillRect(-s * .7, -s * .7, s * 1.4, s * 1.4) } } g.restore() } grain(g, w, w, 14, 8, .4) }, .8))
   M.gate = std({ roughness: .45, metalness: .35 }, paint(512, (g, w) => { g.fillStyle = '#3a2a22'; g.fillRect(0, 0, w, w); for (const x of [0, 256]) { g.strokeStyle = '#1d1512'; g.lineWidth = 8; g.strokeRect(x + 6, 6, 244, 500); g.strokeStyle = '#a07d43'; g.lineWidth = 4; g.strokeRect(x + 26, 26, 204, 460); for (const y of [130, 380]) { g.save(); g.translate(x + 128, y); for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.ellipse(0, 40, 13, 38, 0, 0, TAU); g.stroke() } g.restore() } } }, 2))
@@ -159,7 +176,7 @@ const domeGeo = R => { const g = flip(new T.SphereGeometry(R, 40, 12, 0, TAU, 0,
 const logoDark = () => texts.logoD ||= (() => { const [c, g] = canvas(256), t = tex(c), im = new Image(); g.fillStyle = '#0b0d10'; g.fillRect(0, 0, 256, 256); im.onload = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); g.drawImage(im, 8, 8, 240, 240); const d = g.getImageData(0, 0, 256, 256), p = d.data; for (let i = 0; i < p.length; i += 4) { const v = clamp((255 - Math.min(p[i], p[i + 1], p[i + 2]) - 30) / 90, 0, 1); p[i] = 11 + v * 235; p[i + 1] = 13 + v * 233; p[i + 2] = 16 + v * 230 } g.putImageData(d, 0, 0); t.needsUpdate = true }; im.src = new URL('./metro-logo.png', import.meta.url).href; return patch(new T.MeshBasicMaterial({ map: t, vertexColors: true })) })()
 export const logoMat = () => texts.logo ||= (() => { const [c, g] = canvas(256), t = tex(c), im = new Image(); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); im.onload = () => { g.drawImage(im, 8, 8, 240, 240); t.needsUpdate = true }; im.src = new URL('./metro-logo.png', import.meta.url).href; return patch(new T.MeshBasicMaterial({ map: t, vertexColors: true })) })()
 // t: oddiy yozuv yoki "raqam|bir oxiri|ikkinchi oxiri" (yirik raqam va ikki qator)
-export function textMat(t, bg = '#101010', fg = '#ffb340', glow = true, w = 512, h = 96) { return texts[t + bg] ||= (() => { const [c, g] = canvas(w, h); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; if (t.includes('|')) { const [n, ...Q] = t.split('|'), b = (t, x, y, w, s) => { do g.font = `700 ${s -= 1}px "PT Sans", Arial, sans-serif`; while (g.measureText(t).width > w); g.fillText(t, x, y) }; b(n, w * .13, h / 2 + 3, w * .22, h * .96); Q.forEach((q, i) => b(q, w * .62, h * (.28 + i * .47), w * .7, h * .5)); return patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true })) } let s = h * .74; do g.font = `700 ${s -= 2}px "PT Sans", Arial, sans-serif`; while (g.measureText(t).width > w * .92); g.fillText(t, w / 2, h / 2 + 3); return patch(glow ? new T.MeshBasicMaterial({ map: tex(c), vertexColors: true }) : new T.MeshStandardMaterial({ map: tex(c), vertexColors: true, roughness: .5 })) })() }
+export function textMat(t, bg = '#101010', fg = '#ffb340', glow = true, w = 512, h = 96) { return texts[t + bg] ||= (() => { const [c, g] = canvas(w, h); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; if (t.includes('|')) { const [n, ...Q] = t.split('|'), b = (t, x, y, w, s) => { do g.font = `700 ${s -= 1}px "PT Sans", Arial, sans-serif`; while (g.measureText(t).width > w); g.fillText(t, x, y) }; b(n, w * .13, h / 2 + 3, w * .22, h * .96); Q.forEach((q, i) => b(q, w * .62, h * (.28 + i * .47), w * .7, h * .5)); return patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true })) } let s = h * .74; do g.font = `700 ${s -= 2}px "PT Sans", Arial, sans-serif`; while (g.measureText(t).width > w * .92); g.fillText(t, w / 2, h / 2 + 3); return glow ? patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true })) : oynaTun(patch(new T.MeshStandardMaterial({ map: tex(c), vertexColors: true, roughness: .5 })), 3, 1, 1, 1, .5) })() }
 
 // ---------------------------------------------------------------- Yig'uvchi: material bo'yicha birlashtiradi, UV metrda
 const mt = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new T.Vector3(), nn = new T.Vector3(), n3 = new T.Matrix3(), col = new T.Color()
@@ -377,15 +394,18 @@ let KUZ = 0, BARG = 'leaf' // kuzda daraxtlarning bir qismi sarg'ayadi
 export const kuzda = (on, f) => { KUZ = on ? 1 : 0; try { return f() } finally { KUZ = 0; BARG = 'leaf' } }
 let YON = [1, 1] // [chap, o'ng] tomonda uylar bormi (shahar rejimida obidalar oldi ochiq)
 export function buildStreet(kind, i, stop, rails, kuz = false, kes = false, yo = false, tun = false, sim = false, yon = [1, 1]) { YON = yon; // yo: ko'ndalang mashina yo'li kesib o'tadigan bo'lak
-  KUZ = kuz ? 1 : 0; try { const k = kocha(kind, i, stop, rails, kes, yo); if (tun) kechki(k, kind, i, stop, rails, yo); if (sim) simlar(k, LEN, 7); return k } finally { KUZ = 0; BARG = 'leaf'; YON = [1, 1] }
+  KUZ = kuz ? 1 : 0; try { const k = kocha(kind, i, stop, rails, kes, yo); kechki(tun ? k : k.tun = new Build(), kind, i, stop, rails, yo, !tun); if (sim) simlar(k, LEN, 7); return k } finally { KUZ = 0; BARG = 'leaf'; YON = [1, 1] }
 }
 // kechki ko'cha: yongan chiroqlar, yerdagi yorug'lik dog'lari, ba'zi derazalarda chiroq
-let nurM = 0; const nurli = () => nurM ||= (() => { const [c, g] = canvas(128), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.35, '#8a8a8a'); q.addColorStop(1, '#000000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })) })()
+let nurM = 0; const nurli = () => nurM ||= (() => { const [c, g] = canvas(128), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, '#ffffff'); q.addColorStop(.35, '#8a8a8a'); q.addColorStop(1, '#000000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return patch(new T.MeshBasicMaterial({ map: tex(c), vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, side: T.DoubleSide })) })()
 export const nur = (k, x, y, z, w, h, c) => k.add(nurli(), new T.PlaneGeometry(w, h), x, y, z, c, { rx: -HP })
-function kechki(k, kind, i, stop, rails, yo) {
+// tik turgan shu'la: chiroq atrofidagi yog'du yoki devorga tushgan nur
+export const yogdu = (k, x, y, z, w, h, c, ry = 0) => k.add(nurli(), new T.PlaneGeometry(w, h), x, y, z, c, { ry })
+// shahar rejimida (q) bular alohida qatlam (k.tun): kunduzi ko'rinmaydi. Ko'p qavatli uylar derazasini oynaTun yoqadi
+function kechki(k, kind, i, stop, rails, yo, q) {
   const r = rng(i * 37 + 5), curb = rails ? 13.2 : 7, LZ = yo ? -24 : -30
   for (const s of [-1, 1]) { const x = s * (curb + 1.5); k.box('lamp', x - s * 2, 9.07, LZ, .62, .03, .2, '#ffc27a', { glow: 1.5 }); nur(k, x - s * 2.6, .215, LZ, 17, 24, '#a8733a'); nur(k, x - s * 2, 9.0, LZ, 2.6, 2.6, '#8a5c2a'); nur(k, s * (curb + 9), .22, -10, 11, 22, '#5a4a30') }
-  for (const [t, s, x, z, w, y, h] of UY) if (r() < (t ? .42 : .6)) k.add('lamp', new T.PlaneGeometry(w, h), x - s * .05, y, z, ['#e8b266', '#f0cd8e', '#c9d6dc', '#d99a4e'][r() * 4 | 0], { ry: -s * HP, glow: .75 })
+  for (const [t, s, x, z, w, y, h] of UY) if (r() < (t ? .42 : .6) && !(q && t)) k.add('lamp', new T.PlaneGeometry(w, h), x - s * .05, y, z, ['#e8b266', '#f0cd8e', '#c9d6dc', '#d99a4e'][r() * 4 | 0], { ry: -s * HP, glow: .75 })
   if (stop && rails) { k.box('lamp', 5.6, 2.69, -20, .16, .03, 5.6, '#fff0d0', { glow: 1.2 }); nur(k, 5.2, .235, -20, 9, 15, '#7a6644') }
 }
 function kocha(kind, i, stop, rails, kes, yo) {
@@ -618,11 +638,12 @@ export function buildViaduct(stop, name = '', style = 'arch') { // arch: shisha 
   return k
 }
 export function makeSky() {
-  const u = { top: { value: new T.Color() }, hor: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(.4, .5, -1).normalize() }, cl: { value: .55 }, yor: { value: 1 }, xira: { value: 0 }, gr: { value: new T.Color('#77736b') } }
-  const m = new T.Mesh(new T.SphereGeometry(900, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform vec3 top,hor,sunC,sunD,gr;uniform float cl,yor,xira;
+  const u = { top: { value: new T.Color() }, hor: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(.4, .5, -1).normalize() }, cl: { value: .55 }, yor: { value: 1 }, xira: { value: 0 }, gr: { value: new T.Color('#77736b') }, yul: { value: 0 } }
+  const m = new T.Mesh(new T.SphereGeometry(900, 40, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform vec3 top,hor,sunC,sunD,gr;uniform float cl,yor,xira,yul;
 float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 q){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(q);q=q*2.03+7.1;a*=.5;}return s;}
 void main(){vec3 d=normalize(p);float e=max(d.y,0.);vec3 c=mix(hor,top,1.-exp(-e*3.4));float s=max(dot(d,sunD),0.);c+=sunC*(pow(s,900.)*18.+pow(s,24.)*.28+pow(s,5.)*.14);
+if(yul>0.&&d.y>.05){vec2 y=d.xz/(d.y+.5)*95.,f=fract(y)-.5;float o=h(floor(y));c+=vec3(.9,.93,1.)*yul*smoothstep(.985,1.,o)*smoothstep(.32,.05,length(f))*smoothstep(.05,.4,d.y);}
 if(d.y>.01){vec2 q=d.xz/(d.y+.12)*1.25;float k=fb(q),k2=fb(q+sunD.xz*.16);float a=smoothstep(1.-cl,1.-cl+.28,k)*smoothstep(.01,.16,d.y);vec3 w=mix(hor*.72,(vec3(1.)*.55+sunC*.55)*yor,clamp(.55+(k-k2)*3.2,0.,1.));c=mix(c,w,a*.88);}
 if(d.y<0.)c=mix(hor,gr,smoothstep(0.,-.08,d.y));c=mix(c,vec3(1.05,1.,.92)*dot(c,vec3(.3,.55,.15)),xira);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
