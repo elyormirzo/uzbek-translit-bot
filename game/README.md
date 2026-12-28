@@ -14,9 +14,13 @@ Yetti tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 ku
 
 Metrodan istalgan bekatda “Tushish” tugmasi (yoki E) bilan chiqsa bo‘ladi: eskalator, turniket, keyin shahardagi o‘sha bekatning eshigi. Shaharda 14 ta metro eshigi bor (`shahar.js` dagi `METROLAR`), har biri haqiqiy joyiga yaqin yo‘lakda; shahar xaritasidan tashqaridagi bekatlarda qaytish poyezdi taklif qilinadi. Poyezd kirilgan bekatdan boshlanadi va ikki tomonga ham yuradi (`yashil~` — `yashil` ning teskarisi).
 
-`avtobus.js`: shahar avtobuslari. Oqimda yashil-oq Mercedes Conecto va O405, kichik Isuzu o‘rnida oq kichik avtobus va sariq Bohdan yuradi; Yutong, MAN va oq-to‘q sariq avtobus chizilgan, lekin 2009-yilgi yo‘nalishlarda ishlatilmaydi. Ranglari kun.uz, spot.uz va gazeta.uz suratlariga qarab chizilgan. Shaharda bir vaqtda kompyuterda 24 tagacha, telefonda 11 tagacha mashina yuradi, shundan 9 va 4 tagachasi avtobus.
+`avtobus.js`: shahar avtobuslari. Oqimda yashil-oq Mercedes Conecto va O405, kichik Isuzu o‘rnida oq kichik avtobus va sariq Bohdan yuradi; MAN ham oz-ozdan uchraydi (bir vaqtda bittadan oshmaydi, 2009-yilgi ro‘yxatda u yo‘q). Yutong va oq-to‘q sariq avtobus chizilgan, lekin yo‘nalishlarda ishlatilmaydi. Ranglari kun.uz, spot.uz va gazeta.uz suratlariga qarab chizilgan. Shaharda bir vaqtda kompyuterda 24 tagacha, telefonda 11 tagacha mashina yuradi, shundan 9 va 4 tagachasi avtobus.
 
 `marshrut.js`: 2009-yildagi 44 avtobus yo‘nalishi. Raqami, oxirgi bekatlari va avtobus turi [trans-uz.narod.ru](https://trans-uz.narod.ru/avtobus.html) ro‘yxatidan (tuzuvchi Dmitriy Repin). Manbada oraliq ko‘chalar va qatnov soatlari yo‘q: o‘yinda oxirgi bekatlar orasidagi eng qisqa yo‘l olinadi, xaritadan tashqaridagi bekat o‘sha tomonga chiqadigan ko‘cha bilan almashtiriladi.
+
+`salon.js`: avtobus ichi. Bekatda “Avtobusga chiqish” bosilsa, qahramon yo‘lovchi bo‘lib o‘tiradi (1 000 so‘m, puli yo‘q bo‘lsa tekin), ichkaridan yoki tashqaridan qaraydi va bekatda yoki, bekat uzoq bo‘lsa, yo‘l chetida tushadi. Bekatda kutib turilsa, shu yerdan o‘tadigan avtobus keladi. Avtobus to‘xtaydigan bekatlar xaritada yashil belgi bilan ko‘rsatiladi.
+
+Odamlar, yegulik rastasi, bozor aravachasi va hovli daraxtlari ham to‘siq (`shahar.js`: `tegish`, `gandir`): turtilgan odam gandiraklab, o‘girilib qaraydi. Piyodalar bir-birini aylanib o‘tadi.
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
 

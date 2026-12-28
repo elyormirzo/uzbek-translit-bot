@@ -66,6 +66,8 @@ export class Vazifalar {
   // o'yinchi obida ko'chasining qatnov qismidami
   yolda(J) { const m = this.sh.men; return Math.abs(ich(J.e, m.x, m.z)[1]) < J.e.c }
   joyi(d) { return d.tur === 'otkaz' ? this.burchak(d.j, 1) : this.nuqta(d.j, 26) }
+  // yegulik rastasi stoli: ichiga kirib bo'lmaydi
+  rastada(x, z) { for (const o of this.L.values()) if (o.ras) { const p = o.ras.position, a = o.ras.rotation.y, dx = x - p.x, dz = z - p.z; if (Math.abs(dx) < 2 && Math.abs(dz) < 2 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < .64 && Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < 1.19) return true } return false }
   yegulik() { return DOKON.ovqat.j.map((id, i) => ({ id, dz: OVZ[id] || -34, nom: `${i < 2 ? 'Non va yegulik' : 'Somsa va choy'}, ${this.J[id].nom}` })) }
   // odam turadigan bo'sh joy: yo'lkadan to'g'ri borsa bo'ladigan nuqta
   nuqta(id, dz) {

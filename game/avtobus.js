@@ -102,7 +102,7 @@ export function avtobus(t) {
 
 // peshona va orqa lavhasi: yo'nalish raqami va borar joyi, chiroqli harflar bilan
 const LV = new Map(); let LP
-function lavha(no, nom) {
+export function lavha(no, nom) {
   const key = no + nom; if (LV.has(key)) return LV.get(key); const [c, g] = canvas(512, 80); g.fillStyle = '#08090a'; g.fillRect(0, 0, 512, 80); g.fillStyle = '#ffb02a'; g.textBaseline = 'middle'; g.font = '700 66px "PT Sans", Arial, sans-serif'; g.fillText(no, 12, 43); const x = 12 + g.measureText(no).width + 22; g.font = '700 40px "PT Sans", Arial, sans-serif'; g.fillText(nom, x, 43, 500 - x)
   g.fillStyle = '#08090a55'; for (let i = 0; i < 512; i += 5) g.fillRect(i, 0, 1.4, 80); for (let i = 0; i < 80; i += 5) g.fillRect(0, i, 512, 1.4); const m = new T.MeshBasicMaterial({ map: tex(c) }); LV.set(key, m); return m
 }

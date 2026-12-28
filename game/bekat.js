@@ -442,7 +442,7 @@ function tushish() { if (!tushsaBoladi() || leaving) return; const nom = target(
 function chetda(nom) { state = 'end'; snd.stop(); $('eTitle').textContent = nom; $('eText').textContent = 'Bu bekat shahar xaritasidan tashqarida. Qaytish poyezdiga o‘tirsangiz bo‘ladi.'; natija(); $('eTush').hidden = true; $('again').textContent = 'Qaytish poyezdi'; $('again').onclick = () => { const n = S.stops.length, k = n - 1 - S.at; k === n - 1 ? begin(route) : begin(teskari(route), k) }; show('end') }
 function sayr(dt) {
   now += dt; vaqt.value = now % 1610; if (state === 'kim') shahar.tanlov(dt, cam.aspect > 1); else shahar.kadr(dt); if (state !== 'kim' && state !== 'shahar') return
-  if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''; if (YOM) { yom.userData.u.kam.value.copy(cam.position); if (state === 'shahar') snd.yomgir(.05) } renderer.render(scene, cam)
+  if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''; if (YOM) { yom.visible = !shahar.sal?.ichi; yom.userData.u.kam.value.copy(cam.position); if (state === 'shahar') snd.yomgir(.05) } renderer.render(scene, cam)
 }
 $('kimC').onclick = () => kimSur(-1); $('kimO').onclick = () => kimSur(1); $('kimB').onclick = kimBosh; $('kimM').onclick = () => menu()
 // kirish zali: karta, turniket, eskalator, keyin reys
