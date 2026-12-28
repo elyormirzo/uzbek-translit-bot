@@ -82,6 +82,8 @@ export const JOYLAR = [
 JOYLAR.forEach((J, n) => { joylash(J); J.n = n; [J.cx, J.cz] = J.w(J.dz ? 58 : 58, -22) })
 const MINORA = JOYLAR.find(q => q.id === 'minora'), XIYOBON = JOYLAR.find(q => q.id === 'xiyobon'), SUV = anhor(JOYLAR.find(q => q.id === 'anhor')); krugYol.J = XIYOBON
 // J ko'cha chetidagi to'xtash joyi: ramkadagi z, chet - bordyurdan masofa
+// TRAMLAR bo'yicha 1990-yillardagi tramvay yo'nalishlari (uz-electro.narod.ru/year-tash.html): raqam va ikki oxiri
+const TRAMNO = [['28', 'Samarqand darvoza', 'Zenit zavodi'], ['10', 'Obrazsov ko‘chasi', 'Beruniy'], ['4', 'SUM', 'Chilonzor 26'], ['1', 'SUM', 'Obrazsov ko‘chasi']]
 // TROL yo'llari bo'yicha 1990-yillardagi trolleybus yo'nalishlari (raqam, ikki oxiri, mashina)
 const TROLNO = [[1, 'Oloy', 'Sag‘bon', 'trol'], [14, 'Aeroport', 'Zenit zavodi', 'ziu'], [4, 'Ekskavator zavodi', 'Vuzgorodok', 'ziu'], [17, 'Shimoliy vokzal', 'Kabel zavodi', 'ziu'], [6, 'Chilonzor 20', 'Beshyog‘och', 'trol']]
 // rels yoki simli ko'chada chetdagi mashina yo'lni to'sadi; bozorda esa sotib olingan mashina yarmi yo'lkada turadi
@@ -249,7 +251,7 @@ export class Shahar {
     JOYLAR.forEach((J, n) => { const p = !J.dx && !J.dz && joyT(J, 47); if (p) this.moshina(TURI[n % (D.TEL ? 4 : 7)], null, ...p, {}) })
     const katta = (nom, id, tur, x, z, a, max, q) => { const m = D.carOf(id, 0, q?.taxta); m.rotation.set(0, 0, 0); const C = m.userData.C; return erkin(nom, m, C.L, C.W, C.H || 3.3, x, z, a, max, { tur, id, C, och: 0, ...q }) }
     katta('Sariq avtobus', 'bus', 'avtobus', ...XIYOBON.k(-5.5, 50), burch(XIYOBON.a + PI), 13); const YT = this.YT ||= yonalish(TRAM, TX), YR = this.YR ||= TROL.map(q => yonalish(q, ROADX)), iz = (nom, id, tur, Y, dir, f, max, q) => { const y = Y[dir > 0 ? 0 : 1], s = y.L * f, p = ustida(y.P, s); return katta(nom, id, tur, ...p, max, { iz: Y, dir, s, kut: 3, bekat: -1, ...q }) }, tr = (n, dir, f) => { const [no, a, b, id] = TROLNO[n]; iz(no + '-trolleybus', id, 'trolleybus', YR[n], dir, f, 12, { taxta: `${no}|${a}|${b}`.toUpperCase() }) }
-    iz('Yashil Tatra', 'tatra', 'tram', YT, 1, .3, 13); iz('Yashil tramvay', 'ktm', 'tram', YT, -1, .45, 13); if (!D.TEL) iz('Sariq tramvay', 'sariq', 'tram', YT, 1, .8, 13); tr(0, 1, .6); tr(1, -1, .3); const YL = this.YL ||= TRAMLAR.map(q => yonalish(q, TX)); iz('Krem tramvay', 'krem', 'tram', YL[2], 1, .3, 12); if (!D.TEL) { iz('Vario tramvay', 'vario', 'tram', YL[3], -1, .4, 12); iz('Oq tramvay', 'oq', 'tram', YL[1], 1, .4, 12); tr(2, 1, .3); tr(3, 1, .3); tr(4, -1, .3) }
+    const YL = this.YL ||= TRAMLAR.map(q => yonalish(q, TX)), rl = (id, n, dir, f, max) => { const t = TRAMNO[n]; iz(t[0] + '-tramvay', id, 'tram', n ? YL[n] : YT, dir, f, max, { taxta: t }) }; rl('tatra', 0, 1, .3, 13); rl('ktm', 0, -1, .45, 13); if (!D.TEL) rl('sariq', 0, 1, .8, 13); tr(0, 1, .6); tr(1, -1, .3); rl('krem', 2, 1, .3, 12); if (!D.TEL) { rl('vario', 3, -1, .4, 12); rl('oq', 1, 1, .4, 12); tr(2, 1, .3); tr(3, 1, .3); tr(4, -1, .3) }
     for (const id of D.save.moshina || []) this.ozMashina(id, JOYLAR.find(q => Math.hypot(q.mx - s.x, q.mz - s.z) < 20) || JOYLAR.find(q => q.id === 'xiyobon'))
     this.yukla(s.x, s.z, 0); D.minora.visible = true; D.minora.rotation.y = 0; D.minora.scale.setScalar(1); this.boshi = this.navbat; this.kart()
   }

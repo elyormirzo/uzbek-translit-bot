@@ -288,7 +288,7 @@ function newRun(r) {
   if (R.rails) { S.nav = r === 'tram' ? ['tramk', 'tatra'] : NAV.filter(q => q !== r && q !== 'kech').reverse(); S.nextTram = 4 }
   keys.gas = keys.brake = false; $('bell').textContent = R.bell
 }
-const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem'], carOf = (r, n = 0, tx) => { if (tx) return stock[r + tx] ||= buildCar(r, tx); if (r === 'tramk') return stock[r] ||= buildCar(r, 'O‘RDA – CHORSU'); const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.taxta || R.stops.at(-1).toUpperCase(), n) }, qarshi = n => stock['q' + n + route] ||= buildCar(n, route === 'trol' ? '6  CHILONZOR 20' : '17  VOKZAL')
+const stock = {}; const NAV = ['ktm', 'vario', 'oq', 'sariq', 'tatra', 'kech', 'krem'], carOf = (r, n = 0, tx) => { if (tx) return stock[r + tx] ||= tx.map ? buildTram(r, tx[1], tx[2], tx[0]) : buildCar(r, tx); if (r === 'tramk') return stock[r] ||= buildCar(r, 'O‘RDA – CHORSU'); const R = ROUTES[r]; return stock[r + n] ||= R.rails && r !== 'tram' ? buildTram(r, R.stops[0], R.stops.at(-1), R.no) : buildCar(R.car || r, R.taxta || R.stops.at(-1).toUpperCase(), n) }, qarshi = n => stock['q' + n + route] ||= buildCar(n, route === 'trol' ? '6  CHILONZOR 20' : '17  VOKZAL')
 // qarama-qarshi relsda qolgan uch xil tramvay navbat bilan o'tadi
 function say(p, t) { $('who').textContent = WHO[p]; $('line').textContent = t; $('say').hidden = false; S.sayT = 7.5 }
 let noteT = 0; function note(t, s = 3) { $('note').textContent = t; noteT = s }
