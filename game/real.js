@@ -27,27 +27,28 @@ export const M = {}
 export const nurY = { value: new T.Vector3(0, 1, 0) }, nurR = { value: new T.Vector4(1, 1, 1, 0) }
 // Kechki shahar: uTun.x - ko'cha chiroqlarining kuchi, uTun.y - Brodvey fonarlari. uBr - Brodvey ramkasi (markaz x, z, cos, sin)
 // Haqiqiy chiroq manbalari o'rniga hisob shu yerda: telefon qiynalmaydi, yorug'lik devor, daraxt va odamlarga ham tushadi
-export const kech = { value: new T.Vector2(0, 0) }, brod = { value: new T.Vector4(0, 0, 1, 0) }
+export const kech = { value: new T.Vector2(0, 0) }, brod = { value: new T.Vector4(0, 0, 1, 0) }, obnur = { value: [0, 0, 0].map(() => new T.Vector4(0, 0, 1, 0)) } // obnur: eng yaqin uch obida (x, z, radius, kuch) - devorini pastdan yoritadigan chiroqlar
 const TUNF = `#include <emissivemap_fragment>
 if(uTun.x>0.){vec3 kN=inverseTransformDirection(normal,viewMatrix),kc=vec3(1.,.64,.33);float kh=max(vTw.y,0.);vec3 kE=kc*uTun.x*(.13*exp(-kh*.17)*(.72+.28*kN.y)+.016);
 if(uTun.y>0.){vec2 dq=vTw.xz-uBr.xy;vec3 kL=vec3(dq.x*uBr.z-dq.y*uBr.w,vTw.y,dq.x*uBr.w+dq.y*uBr.z);if(abs(kL.x-52.)<48.&&abs(kL.z+16.)<27.){vec3 kn=vec3(kN.x*uBr.z-kN.z*uBr.w,kN.y,kN.x*uBr.w+kN.z*uBr.z);float lx=clamp(floor((kL.x-32.)/12.5+.5),-1.,4.)*12.5+32.;for(int i=0;i<2;i++){vec3 kd=vec3(lx,5.25,i==0?-20.95:-11.05)-kL;float kr=dot(kd,kd);kE+=kc*uTun.y*max(0.,.38+.62*dot(kn,kd)/sqrt(kr+.01))/(kr+4.);}}}
+for(int i=0;i<3;i++)if(uOb[i].w>0.){float od=distance(vTw.xz,uOb[i].xy)/uOb[i].z;if(od<1.)kE+=vec3(1.,.77,.5)*uOb[i].w*(1.-smoothstep(.72,1.,od))*sqrt(max(0.,1.-kN.y*kN.y))*(kN.y<.5?1.:.35)*smoothstep(.3,2.6,kh)*(.5*exp(-kh*.09)+.1);}
 totalEmissiveRadiance+=diffuseColor.rgb*kE;}`
 export const patch = m => { m.onBeforeCompile = s => {
-  Object.assign(s.uniforms, { uBend: bend, uNurY: nurY, uNurR: nurR, uTun: kech, uBr: brod })
+  Object.assign(s.uniforms, { uBend: bend, uNurY: nurY, uNurR: nurR, uTun: kech, uBr: brod, uOb: obnur })
   s.vertexShader = 'uniform vec2 uBend;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvTw=transpose(mat3(viewMatrix))*(mvPosition.xyz-viewMatrix[3].xyz);vUy=floor(modelMatrix[3].x*3.+modelMatrix[3].z*7.);\n#ifdef USE_INSTANCING\nvUy+=floor(instanceMatrix[3].x*3.+instanceMatrix[3].z*7.);\n#endif\nfloat bz=max(0.,-mvPosition.z-14.);mvPosition.xy+=vec2(uBend.x,-uBend.y)*bz*bz;vKoz=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;')
-  s.fragmentShader = 'uniform vec3 uNurY;uniform vec4 uNurR,uBr;uniform vec2 uTun;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', TUNF).replace('#include <fog_fragment>', `#ifdef USE_FOG
+  s.fragmentShader = 'uniform vec3 uNurY;uniform vec4 uNurR,uBr;uniform vec4 uOb[3];uniform vec2 uTun;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', TUNF).replace('#include <fog_fragment>', `#ifdef USE_FOG
 float qq=max(dot(normalize(vKoz),(viewMatrix*vec4(uNurY,0.)).xyz),0.),cz=smoothstep(fogNear,fogFar,vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uNurR.rgb,min(1.,qq*qq*uNurR.w)),max(cz,uNurR.w*qq*qq*.3*smoothstep(12.,190.,vFogDepth)));
 #endif`)
 }; return m }
-// Kechasi yonadigan derazalar. tur 0: oyna roughnessMap da qora; 1: oyna rasmda qoramtir-ko'k; 2: butun yuza oyna; 4: ko'k oyna; 3: yozuv, hammasi baravar yonadi
+// Kechasi yonadigan derazalar. tur 0: oyna roughnessMap da qora; 1: oyna rasmda qoramtir-ko'k; 2: butun yuza oyna; 4: ko'k oyna; 5: neon harf; 3: yozuv, hammasi baravar yonadi
 // nx, ny - rasmda nechta deraza bor; ulush - nechtasi yoniq; kuch - ravshanligi
 export const oynaTun = (m, tur, nx = 1, ny = 1, ulush = .42, kuch = 1) => { const eski = m.onBeforeCompile, k0 = m.customProgramCacheKey?.call(m) || ''; m.onBeforeCompile = (s, R) => { eski(s, R); s.uniforms.uOy = { value: new T.Vector4(nx, ny, ulush, kuch) }
-  s.fragmentShader = 'uniform vec4 uOy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(uTun.x>0.){' + (tur === 3 ? 'totalEmissiveRadiance+=diffuseColor.rgb*uOy.w;}' : `vec2 oc=floor(vMapUv*uOy.xy);float os=vUy;
+  s.fragmentShader = 'uniform vec4 uOy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(uTun.x>0.){' + (tur === 3 ? 'totalEmissiveRadiance+=diffuseColor.rgb*uOy.w;}' : tur === 5 ? 'totalEmissiveRadiance+=(diffuseColor.rgb+.02)/(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))+.02)*uOy.w;}' : `vec2 oc=floor(vMapUv*uOy.xy);float os=vUy;
 #ifdef USE_COLOR
-os+=floor(dot(vColor.rgb,vec3(31.,57.,83.)));
+os+=floor(dot(vColor.rgb,vec3(31.,57.,83.))+.37);
 #endif
 float o1=fract(sin(dot(vec3(oc,mod(os,97.)),vec3(12.9898,78.233,37.719)))*43758.5453),o2=fract(o1*91.7);vec3 ot=texture2D(map,vMapUv).rgb;float om=${tur === 0 ? 'step(texture2D(roughnessMap,vMapUv).g,.4)' : tur === 1 ? 'step(ot.r+ot.b*.2,.13)*step(ot.r,ot.b*1.02)' : tur === 4 ? 'step(ot.r*1.5,ot.b)' : '1.'};
-totalEmissiveRadiance+=om*step(o1,uOy.z)*uOy.w*mix(vec3(1.,.5,.16),o2>.9?vec3(.5,.66,.9):vec3(1.,.68,.34),o2)*(.26+.7*dot(ot,vec3(.33)));}`)) }
+totalEmissiveRadiance+=om*${tur === 2 ? 'mix(.17,1.3,o1*o1*o1)' : 'step(o1,uOy.z)'}*uOy.w*mix(vec3(1.,.5,.16),o2>${tur === 2 ? '.97' : '.9'}?vec3(.5,.66,.9):vec3(1.,.68,.34),o2)*(.26+.7*dot(ot,vec3(.33)));}`)) }
   m.customProgramCacheKey = () => k0 + 'oyna' + tur; return m }
 // Barg: quyosh orqasidan o'tib turadi, shabadada sal qimirlaydi
 const barg = m => { patch(m); const eski = m.onBeforeCompile; m.onBeforeCompile = s => { eski(s); s.uniforms.uVaqt = vaqt

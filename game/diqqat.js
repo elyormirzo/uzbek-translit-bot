@@ -2,7 +2,7 @@
 // Shakllar suratlarga qarab chizilgan (advantour.com, uzbekistan.travel, orexca.com, podrobno.uz). Koordinata obida.js dagidek: yo'l chapda, bino yo'lga (-x) qaraydi.
 // Qimirlaydigan qismlari (favvora, kaptar, bayroq, qo'ng'iroq, haykallar) tirik.js da
 import * as T from './vendor/three.module.min.js'
-import { Build, rng, art, grid, chinor, textMat, sifat } from './real.js'
+import { Build, rng, art, grid, chinor, textMat, sifat, oynaTun } from './real.js'
 import { mat, devor, qosh, koshinMat } from './chorsu.js'
 import { canvas } from './real.js'
 import { yordam } from './atrof.js'
@@ -29,6 +29,7 @@ const panT = () => art('tempan', 256, 256, temir, { a: 1, r: .5, m: .5 })
 const panjara = (k, x0, z0, x1, z1, h = 2.2, y = .15) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 6)); k.add(panT(), pl(L, h, L / 2.2, 1), (x0 + x1) / 2, y + h / 2, (z0 + z1) / 2, '#fff', { ry: Math.atan2(-(z1 - z0), x1 - x0) }); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; k.box('granite', x, y + h * .55, z, .6, h * 1.1, .6, '#c9c4bb'); k.box('granite', x, y + h * 1.13, z, .8, .14, .8, '#dcd7cd') } }
 const gulzor = (k, r, x0, x1, z0, z1, C) => { k.box('grass', (x0 + x1) / 2, .22, (z0 + z1) / 2, x1 - x0, .2, z1 - z0, '#5f7f3a'); const n = sifat.q < 1 ? 26 : 60; for (let i = 0; i < n; i++) k.ball('cloth', x0 + .2 + r() * (x1 - x0 - .4), .36 + r() * .1, z0 + .2 + r() * (z1 - z0 - .4), .11 + r() * .05, C[i % C.length], { seg: 6 }) }
 const konus = (k, x, z, h = 2.6) => { k.add('cloth', new T.ConeGeometry(h * .3, h, 12), x, .15 + h / 2, z, '#2f5230'); k.add('cloth', new T.ConeGeometry(h * .24, h * .9, 12), x, .35 + h / 2, z, '#3c6639', { ry: .3 }) }
+const yon = m => { if (!m.userData.tun) { m.userData.tun = 1; oynaTun(m, 5, 1, 1, 1, .9) } return m } // kechasi yonadigan harf
 const yulduz = (k, x, y, z) => { for (let i = 0; i < 3; i++) k.ball('paint', x + Math.cos(i * 2.1) * .55, y + (i ? 0 : .35), z + Math.sin(i * 2.1) * .55, .27, '#f6ecd0', { seg: 12 }) }
 const shamchiroq = (k, x, z) => { k.cyl('paint', x, 2.6, z, .07, .13, 5, '#eceae4', { seg: 8 }); k.cyl('paint', x, .4, z, .2, .3, .7, '#eceae4', { seg: 8 }); for (const e of [-1, 1]) k.tube('paint', [[x, 4.6, z], [x, 4.9, z + e * .5], [x, 5.2, z + e * .72]], .035, '#eceae4', { n: 6, seg: 5 }); yulduz(k, x, 5.4, z) }
 
@@ -141,7 +142,7 @@ const O = {
     k.add('metal', grid(N * 2, kes.length - 1, (u, v) => nq(kes[Math.round(v * (kes.length - 1))], -u * TAU)), 0, 0, 0, K); for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; k.tube('metal', kes.slice(3, 9).map(q => { const p = nq(q, a); p[1] += .06; return p }), .07, i % 4 ? '#8d979e' : '#e4e9ec', { n: 14, seg: 4 }) }
     { const [c, g] = canvas(1024, 64); g.fillStyle = '#1f5f96'; g.fillRect(0, 0, 1024, 64); for (let i = 0; i < 64; i++) { g.fillStyle = i % 2 ? '#3f8fc6' : '#2a72aa'; g.fillRect(i * 16 + 2, 8, 12, 48) } const m = mat(c, { roughness: .15, metalness: .4 }), b = grid(N, 1, (u, v) => { const a = HP + .5 + u * (PI - 1), p = nq([1.012, .1 + v * .13, 2.2], a); return p }); k.add(m, b, 0, 0, 0, '#fff') }
     // yozuv: qobiq oldida egri ip bo'ylab harflar
-    'HUMO ARENA'.split('').forEach((h, i) => { if (h === ' ') return; const a = PI - (i - 4.5) * .052, p = nq([1.03, .32, 1.6], a), ry = -HP + (a - PI) * -1 * (B / A); k.add(art('hh' + h, 128, 160, g => { g.clearRect(0, 0, 128, 160); g.fillStyle = '#f7fbff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 150px "PT Sans", Arial, sans-serif'; g.fillText(h, 64, 88) }, { a: 1 }), new T.PlaneGeometry(2, 2.5), p[0], p[1], p[2], '#fff', { ry }) })
+    'HUMO ARENA'.split('').forEach((h, i) => { if (h === ' ') return; const a = PI - (i - 4.5) * .052, p = nq([1.03, .32, 1.6], a), ry = -HP + (a - PI) * -1 * (B / A); k.add(yon(art('hh' + h, 128, 160, g => { g.clearRect(0, 0, 128, 160); g.fillStyle = '#f7fbff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 150px "PT Sans", Arial, sans-serif'; g.fillText(h, 64, 88) }, { a: 1 })), new T.PlaneGeometry(2, 2.5), p[0], p[1], p[2], '#fff', { ry }) })
     // qanot shaklidagi zina va supalar
     zina(k, 21, 31.5, Z, 44, H - .02, '#cdc7bb'); for (const e of [-1, 1]) for (let i = 0; i < 5; i++) k.add('paint', grid(20, 1, (u, v) => { const a = u * 1.5, R = 13 + i * 2.6 + v * 1.4; return [32 - Math.sin(a) * R * .5, .2 + i * .01, Z + e * (24 + (1 - Math.cos(a)) * R + i * 1.2)] }), 0, 0, 0, i % 2 ? '#8fb7cf' : '#4f93bd')
     k.box('dark', 34.6, 3.2, Z, .3, 3, 14, '#20303a'); for (let i = 0; i < 8; i++) k.box('metal', 34.4, 3.2, Z - 7 + i * 2, .2, 3, .12, '#dfe5e7'); k.box('metal', 33, 4.9, Z, 4.4, .3, 16, '#d6dcdf'); for (const e of [-6, -2, 2, 6]) k.cyl('metal', 31.2, 3.2, Z + e, .12, .12, 3.2, '#eceff0', { seg: 8 })
