@@ -8,6 +8,7 @@ import { jonla, yurgiz } from './jon.js'
 import { Dachchik } from './dachchik.js'
 import { Pult, PULT } from './pult.js'
 import { BozorOvoz } from './bozor-ovoz.js'
+import { Radio } from './radio.js'
 import { buildBozor, bozorOch, bozorYop, bozorYur, bozorEshit } from './bozor.js'
 import { M, nurY, nurR, sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
 import { buildChorsu } from './chorsu.js'
@@ -128,11 +129,11 @@ let qong; function qongiroq(ac) {
   let m = 0; for (let i = 0; i < n; i++) { a[i] = Math.tanh(a[i] * .8); if (i > n * .8) a[i] *= 1 - (i - n * .8) / (n * .2); m = Math.max(m, Math.abs(a[i])) } for (let i = 0; i < n; i++) a[i] *= .5 / m; return b
 }
 const snd = (() => {
-  let ac, out, hum, humG, rainG, nb, next = 0, st = 0, timer, yomV = -1, tur = '', YOZ = {}, yoz = null, kut = [], loop, loopG, shahar, shaharG, dvig, dvigG, kel, boz; const f = n => 440 * 2 ** ((n - 69) / 12)
+  let ac, out, hum, humG, rainG, nb, next = 0, st = 0, timer, yomV = -1, tur = '', YOZ = {}, yoz = null, kut = [], loop, loopG, shahar, shaharG, dvig, dvigG, kel, boz, rad; const f = n => 440 * 2 ** ((n - 69) / 12)
   const MEL = [62, 0, 0, 69, 0, 67, 65, 0, 64, 0, 65, 0, 62, 0, 0, 0, 57, 0, 62, 0, 65, 0, 64, 62, 60, 0, 0, 0, 57, 0, 0, 0, 65, 0, 0, 69, 0, 72, 70, 0, 69, 0, 67, 0, 65, 0, 0, 0, 64, 0, 65, 67, 0, 65, 64, 0, 62, 0, 0, 0, 0, 0, 0, 0]
   const tone = (t, fr, d, v, type = 'sine', to) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(fr, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05) }
   const noise = (t, d, v, fr, q = 1) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + d) }
-  const tick = () => { while (next < ac.currentTime + .2) { const n = MEL[st % 64]; if (n) { tone(next, f(n), 1.5, .075, 'triangle'); tone(next, f(n + 12), .7, .018) } if (st % 16 === 0) { tone(next, f([38, 41, 36, 38][(st / 16 | 0) % 4]), 3.4, .09, 'triangle'); tone(next, f([57, 60, 55, 57][(st / 16 | 0) % 4]), 3.2, .035, 'triangle') } next += .27; st++ } }
+  const tick = () => { if (rad && state === 'shahar' && rad.n) { next = ac.currentTime + .1; return rad.yur() } rad?.jim(); while (next < ac.currentTime + .2) { const n = MEL[st % 64]; if (n) { tone(next, f(n), 1.5, .075, 'triangle'); tone(next, f(n + 12), .7, .018) } if (st % 16 === 0) { tone(next, f([38, 41, 36, 38][(st / 16 | 0) % 4]), 3.4, .09, 'triangle'); tone(next, f([57, 60, 55, 57][(st / 16 | 0) % 4]), 3.2, .035, 'triangle') } next += .27; st++ } }
   // tramvay (ovoz.js), trolleybus (ovoz2.js) va metro (ovoz3.js) yozuvlari: birinchi reysda yuklanadi, yuklanmasa yuqoridagi sun'iy ovozlar qoladi
   const chal = (n, v) => { if (!yoz) return false; if (!yoz[n]) { if (!yoz.tayyor) kut.push([n, v, performance.now()]); return !yoz.tayyor } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = yoz[n]; g.gain.value = v; s.connect(g).connect(out); s.start(); if (n === 'kelish') kel = [s, g]; return true }
   const NOM = { e: ['yurE', 8.4], s: ['yurT', 8], m: ['yurM', 9] }, aylan = (b, l, g) => { const q = ac.createBufferSource(); q.buffer = b; q.loop = true; q.loopStart = .15; q.loopEnd = .15 + l; g.gain.value = 0; q.connect(g).connect(out); q.start(0, .15); return q }
@@ -142,6 +143,8 @@ const snd = (() => {
   return {
     // bozor ovozi: birinchi marta bozorga yaqinlashganda tayyorlanadi
     bozor(o) { if (!ac || !o && !boz) return; boz ||= new BozorOvoz(ac, out, TEL); o ? boz.yur(o) : boz.v && boz.yur({ v: 0, mangal: 0, ochiq: 0, yon: 0, kam: 0 }) }, get boz() { return boz },
+    // shahar radiosi: n - kuy, k - qayerda (radio.js)
+    radio(n, k) { if (!ac || !n && !rad) return; rad ||= new Radio(ac, out); rad.kuy(n); rad.joy(k) }, get rad() { return rad },
     get yoz() { return { tur, dvig: !!dvig, shahar: !!shahar, tayyor: !!yoz?.tayyor, loop: !!loop, g: loopG?.gain.value, r: loop?.playbackRate.value } },
     start(kind) {
       try {
@@ -151,7 +154,7 @@ const snd = (() => {
         ac.resume(); const q = ROUTES[kind]; tur = q?.rails ? kind === 'tram' ? 'e' : kind === 'tatra' ? 't' : 'y' : q?.sim ? 's' : q?.metro ? 'm' : ''; if (tur) yukla(); else yoz = null; yurish(); this.mute(save.mute); yomV = -1; clearInterval(timer); next = ac.currentTime + .1; timer = setInterval(tick, 60)
       } catch { ac = null }
     },
-    stop() { clearInterval(timer); yomV = -1; if (ac) { boz?.jim(); humG.gain.value = 0; jim(); rainG.gain.cancelScheduledValues(0); rainG.gain.value = 0 } }, yomgir(v) { if (ac && v !== yomV) { yomV = v; rainG.gain.setTargetAtTime(v, ac.currentTime, .35) } }, mute(v) { if (out) out.gain.value = v ? 0 : .8 },
+    stop() { clearInterval(timer); yomV = -1; if (ac) { boz?.jim(); rad?.jim(); humG.gain.value = 0; jim(); rainG.gain.cancelScheduledValues(0); rainG.gain.value = 0 } }, yomgir(v) { if (ac && v !== yomV) { yomV = v; rainG.gain.setTargetAtTime(v, ac.currentTime, .35) } }, mute(v) { if (out) out.gain.value = v ? 0 : .8 },
     motor(v, gas) { if (ac) { hum.frequency.setTargetAtTime(38 + v * 8, ac.currentTime, .1); humG.gain.setTargetAtTime(v < 0 ? 0 : (v < .1 ? .02 : .05 + gas * .06) * (loop ? .55 : 1), ac.currentTime, .15); if (loop) { loop.playbackRate.setTargetAtTime(.72 + v * .024, ac.currentTime, .2); loopG.gain.setTargetAtTime(v < .1 ? 0 : Math.min(1, .15 + v / 9) * .55, ac.currentTime, .25) } if (dvig) { dvig.playbackRate.setTargetAtTime(.22 + v * .045, ac.currentTime, .15); dvigG.gain.setTargetAtTime(v < .3 ? 0 : .1 + gas * .16, ac.currentTime, .2); shaharG.gain.setTargetAtTime(v < 1 ? .5 : .06, ac.currentTime, .6) } } },
     fx(n, kind) {
       if (!ac) return; const t = ac.currentTime
@@ -467,7 +470,7 @@ function leave() { if (state !== 'kirish' || leaving) return; leaving = 1; $('fa
 function drawLobby(dt) { const p = lobby.phase, end = lobby.step(dt, CALM); if (p !== lobby.phase) { lobbyHint(); if (lobby.phase === 'ride') snd.fx('kelish') } bend.value.set(0, 0); lobby.cam.aspect = innerWidth / innerHeight; lobby.cam.fov = lobby.cam.aspect > 1 ? 58 : 72; lobby.cam.updateProjectionMatrix(); renderer.toneMappingExposure = .95; renderer.render(lobby.scene, lobby.cam); if (end) leave() }
 function begin(id, k = 0) { snd.start(ROUTES[id].metro ? 'metro' : id); newRun(id); S.at = S.bosh = k; S.d = target().d; state = 'run'; $('say').hidden = true; show(null); arrive(); note(YOM ? 'Yomg‘ir yog‘yapti. Yo‘l ho‘l, tormozni ertaroq bosing' : target().name + '. Yo‘lovchilar chiqyapti', 5) }
 let davom = 'run', qaytish = null
-function pause() { if (state !== 'run' && state !== 'shahar') return; davom = state; state = 'pause'; $('quit').textContent = qaytish ? 'Shaharga qaytish' : 'Menyu'; $('pMatn').textContent = davom === 'shahar' ? 'Klaviatura: WASD yurish, Shift yugurish, E amal, H signal, M xarita. Sichqoncha bilan atrofga qarang.' : 'Klaviatura: ↑ gaz, ↓ tormoz, Probel eshik, B signal, C kamera, E metrodan tushish.'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
+function pause() { if (state !== 'run' && state !== 'shahar') return; davom = state; state = 'pause'; $('quit').textContent = qaytish ? 'Shaharga qaytish' : 'Menyu'; $('pMatn').textContent = davom === 'shahar' ? 'Klaviatura: WASD yurish, Shift yugurish, E amal, H signal, R radio, M xarita. Sichqoncha bilan atrofga qarang.' : 'Klaviatura: ↑ gaz, ↓ tormoz, Probel eshik, B signal, C kamera, E metrodan tushish.'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
 function resume() { state = davom; if (state === 'shahar') { const v = shahar.men.tr; snd.start(!v ? 'shahar' : v.tur === 'tram' ? 'tatra' : v.tur === 'trolleybus' ? 'trol' : 'bus'); show(null); return document.activeElement?.blur() } snd.start(ROUTES[route].metro ? 'metro' : route); show(null); document.activeElement?.blur() }
 for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys[n] = v; b.classList.toggle('on', v) }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true) }); for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(u, () => set(false)); b.addEventListener('contextmenu', e => e.preventDefault()) }
 const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }
