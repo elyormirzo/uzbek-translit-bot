@@ -11,8 +11,12 @@ export const ready = import('./people.js').then(m => open(m, 0))
 export const rest = ready.then(() => import('./people2.js')).then(m => open(m, 12)).catch(() => false)
 export const yosh = rest.then(() => import('./people3.js')).then(m => open(m, 20)).catch(() => false) // 20-23 talaba qizlar, 24-27 bolalar
 // Teri mayin yaltiraydi, ko'z nam: varaqdagi joyiga qarab (tools/people/build.py dagi CELL)
-const teri = m => { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-{vec2 q=vMapUv*vec2(1024.,1280.);if(q.x>768.&&q.y>896.&&q.y<1152.)roughnessFactor=.16;else if(q.x<512.&&q.y>640.&&q.y<1152.||q.x>640.&&q.y<256.||q.x>512.&&q.y>896.&&q.y<1024.)roughnessFactor=.56;}`) }; m.customProgramCacheKey = () => 'odam' }
+const teri = m => { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); for (const [k, c] of [['vertexShader', 'uv_pars_vertex'], ['fragmentShader', 'uv_pars_fragment']]) s[k] = s[k].replace(`#include <${c}>`, T.ShaderChunk[c].replace('varying vec2 vMapUv', 'centroid varying vec2 vMapUv')); /* chetdagi piksel qo'shni katakdan rang olmasin */ s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+{vec2 q=vMapUv*vec2(1024.,1280.);if(q.x>768.&&q.y>896.&&q.y<1152.)roughnessFactor=.16;else if(q.x<512.&&q.y>640.&&q.y<1152.||q.x>640.&&q.y<256.||q.x>512.&&q.y>896.&&q.y<1024.)roughnessFactor=.56;}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+{vec2 q=vMapUv*vec2(1024.,1280.);if(q.x<512.&&q.y>640.&&q.y<1152.||q.x>640.&&q.y<256.||q.x>512.&&q.x<768.&&q.y>896.&&q.y<1024.){ // yorug'lik teri ichiga singadi: soya chegarasi iliq va yumshoq
+float nl=dot(normal,directionalLights[0].direction),nv=saturate(dot(normal,geometryViewDir));reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.04,.017,.011)*smoothstep(-.45,.15,nl)*(1.-smoothstep(.15,.7,nl));reflectedLight.indirectDiffuse*=1.+.22*pow(1.-nv,3.);}}
+#endif`) }; m.customProgramCacheKey = () => 'odam' }
 export function loadPerson(i, patch) {
   if (kit[i]) return kit[i]; const d = PEOPLE[i], q = bin(d.p, Int16Array), pos = new Float32Array(q.length); for (let k = 0; k < q.length; k++) pos[k] = q[k] / 32767 * 2.2
   const at = { position: new T.BufferAttribute(pos, 3), normal: new T.BufferAttribute(bin(d.o, Int8Array), 3, true), uv: new T.BufferAttribute(bin(d.u, Uint16Array), 2, true), skinIndex: new T.BufferAttribute(bin(d.b, Uint8Array), 4), skinWeight: new T.BufferAttribute(bin(d.w, Uint8Array), 4, true) }
