@@ -30,10 +30,10 @@ function qur(t) {
   return kesh[t] = { k, C, J, hx, hz }
 }
 const ODAM = [5, 9, 20, 1, 18, 4, 23, 7, 11, 22, 17, 26]
-// c: oqimdagi avtobus. D.person / qoyib - odam olish va qaytarish
+// c: oqimdagi avtobus yoki izli transport (tramvay, trolleybus: ichi kuzovning o'zida chizilgan, bu yerda faqat odamlar qo'shiladi). D.person / qoyib - odam olish va qaytarish
 export class Salon {
   constructor(c, D, kim) {
-    this.c = c; const { k, C, J, hx, hz } = qur(c.avto), G = this.G = k.make(), n = D.TEL ? 4 : 8; c.m.add(G)
+    this.c = c; if (c.iz) return this.izli(c, D, kim); const { k, C, J, hx, hz } = qur(c.avto), G = this.G = k.make(), n = D.TEL ? 4 : 8; c.m.add(G)
     // o'yinchi joyi: o'ng tomonda, deraza yonida
     const O = J.filter(q => q[0] > .5 && q[1] > -C.L / 2 + 3.2), men = O.sort((a, b) => Math.abs(a[1] - .9) - Math.abs(b[1] - .9))[0] || J[J.length >> 1]; this.men = [men[0] - .02, POL + KOZ, men[1] - .02]
     const B = J.filter(q => q !== men && !(q[0] > .3 && Math.abs(q[1] - men[1]) < .3)); this.L = []; const qoy = (w, x, y, z, ry, o) => { const P = D.person(w); G.add(P.g); P.g.position.set(x, y, z); P.g.rotation.set(0, ry, 0); this.L.push({ P, o, ish: 1 }) }
@@ -42,9 +42,16 @@ export class Salon {
     if (!D.TEL) qoy(W[(s + n) % W.length], .1, POL, -C.L / 2 + 3.3, HP, { tur: 'tel' })
     const m = this.lv = new T.Mesh(new T.PlaneGeometry(1.5, .235), null); m.position.set(.25, C.H - .28, -C.L / 2 + .12); G.add(m); this.yoz(); this.korin(true)
   }
-  yoz() { this.lv.material = lavha(this.c.yo?.no || '', this.c.yo?.nom || 'AVTOSAROYGA') }
+  izli(c, D, kim) {
+    const { J, rul } = c.m.userData, G = this.G = new T.Group(), n = D.TEL ? 4 : 8, o_ = .455; c.m.add(G); this.L = []; const qoy = (w, x, y, z, ry, o) => { const P = D.person(w); G.add(P.g); P.g.position.set(x, y, z); P.g.rotation.set(0, ry, 0); this.L.push({ P, o, ish: 1 }) }
+    const E = c.C.doors, ochiq = z => Math.min(3, ...E.filter(d => d < z).map(d => z - d)) + Math.min(1.2, ...E.filter(d => d > z).map(d => d - z)) - Math.abs(z) * .05, men = J.filter(q => q[0] > 0 && q[2] > -c.L / 2 + 3.2).sort((a, b) => ochiq(b[2]) - ochiq(a[2]))[0]; // oldida eshik ustuni bo'lmagan deraza yoni
+    this.men = [men[0] - .02, men[1] + KOZ + (c.tur === 'tram' ? .09 : 0), men[2] - .02]; qoy(kim === 0 ? 16 : 0, ...rul, Math.PI, { otir: .48, tur: 'rul' })
+    const B = J.filter(q => q !== men && !(q[0] > 0 && Math.abs(q[2] - men[2]) < 1)), W = ODAM.filter(w => w !== kim), s = Math.random() * W.length | 0; for (let i = 0; i < n && B.length; i++) { const old = B.filter(q => q[2] < men[2] - .4), A = i < n * .75 && old.length ? old : B, q = A[Math.random() * A.length | 0]; B.splice(B.indexOf(q), 1); qoy(W[(s + i) % W.length], ...q, Math.PI, { otir: o_, tur: ['', 'gap', '', 'oqi_'][i % 4] }) }
+    this.ichi = true
+  }
+  yoz() { if (this.lv) this.lv.material = lavha(this.c.yo?.no || '', this.c.yo?.nom || 'AVTOSAROYGA') }
   // ichkaridan qaralganda tashqi kuzov, tashqaridan qaralganda salon yashirinadi
-  korin(ichi) { this.ichi = ichi; for (const o of this.c.m.children) o.visible = o === this.G ? ichi : !ichi }
+  korin(ichi) { this.ichi = ichi; if (this.c.iz) return; for (const o of this.c.m.children) o.visible = o === this.G ? ichi : !ichi }
   kadr(t) { if (this.ichi) for (const o of this.L) o.P.jon(t, o.o) }
-  yop(qoyib) { for (const o of this.L) qoyib(o.P); this.G.removeFromParent(); this.lv.geometry.dispose(); for (const o of this.c.m.children) o.visible = true }
+  yop(qoyib) { for (const o of this.L) qoyib(o.P); this.G.removeFromParent(); if (this.c.iz) return; this.lv.geometry.dispose(); for (const o of this.c.m.children) o.visible = true }
 }

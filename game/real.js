@@ -299,7 +299,7 @@ export function buildCar(type, title, mid = false, still = false) { const art = 
   // ichkarisi
   k.box('matte', 0, F - .04, 0, W - .12, .08, L - .5, C.sub ? IN.floor : '#4d4a47'); k.box('matte', 0, (B + F) / 2 - .02, 0, W - .3, F - B - .1, L - .7, '#1d1d1f'); k.box('matte', 0, Tp + .02, 0, W - .2, .03, L - .9, C.sub ? IN.top : '#e2ded2'); if (C.sub !== 'a') for (const s of C.rail && C.sub ? [-.55, .55] : [0]) for (let z = -e + 1; z < e - .6; z += 1.7) k.box('lamp', s, Tp - .005, z, .2, .03, 1.25, '#fff2d8', { glow: 1.1 })
   const seat = C.seat || C.axles ? '#7a2f2a' : '#8b5a33'
-  const chair = (x, z, ry) => { k.box('matte', x, F + .43, z, .43, .08, .42, seat, { ry }); const c = Math.cos(ry), s = Math.sin(ry); k.box('matte', x + s * .2, F + .76, z + c * .2, .43, .6, .06, seat, { ry }); k.box('metal', x, F + .2, z, .05, .4, .3, '#888', { ry }) }
+  const J = [], chair = (x, z, ry) => { J.push([x, F, z]); k.box('matte', x, F + .43, z, .43, .08, .42, seat, { ry }); const c = Math.cos(ry), s = Math.sin(ry); k.box('matte', x + s * .2, F + .76, z + c * .2, .43, .6, .06, seat, { ry }); k.box('metal', x, F + .2, z, .05, .4, .3, '#888', { ry }) }
   const blocked = (z, s) => (s > 0 || C.both) && C.doors.some(d => Math.abs(d - z) < C.dw / 2 + .3)
   if (!C.sub) {
   for (const s of [-1, 1]) for (let z = -e + (mid ? .8 : 2.1); z < e - .5; z += .82) if (!blocked(z, s)) chair(s * (w2 - .34), z, 0)
@@ -338,7 +338,7 @@ export function buildCar(type, title, mid = false, still = false) { const art = 
   }
   const out = k.make(); for (const g of [...mov, ...art]) out.add(g)
   for (const z of C.axles || []) for (const s of [-1, 1]) { const g = wheel().make(); g.position.set(s * 1.06, .5, z); if (s < 0) g.rotation.y = Math.PI; const h = new T.Group(); h.add(g); out.add(h); wheels.push(g) }
-  out.userData = { doors, wheels, C, art }; return out
+  out.userData = { doors, wheels, C, art, J, rul: [-.62, F, -L / 2 + 1.33] }; return out
 }
 let WH; function wheel(R = .5) { if (WH) return WH; const k = WH = new Build(); k.add('matte', new T.LatheGeometry([[.29, -.14], [.44, -.15], [.49, -.12], [.5, -.05], [.5, .05], [.49, .12], [.44, .15], [.29, .14]].map(p => new T.Vector2(...p)), 32), 0, 0, 0, '#19191b', { rz: HP }); k.cyl('metal', .06, 0, 0, .3, .3, .04, '#a9a9a6', { rz: HP, seg: 28 }); k.cyl('matte', .1, 0, 0, .13, .15, .14, '#6f6f6d', { rz: -HP, seg: 18 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; k.cyl('matte', .085, Math.cos(a) * .22, Math.sin(a) * .22, .035, .035, .03, '#2d2d2f', { rz: HP, seg: 8 }) } return k }
 

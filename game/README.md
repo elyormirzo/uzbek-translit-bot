@@ -20,6 +20,8 @@ Metrodan istalgan bekatda “Tushish” tugmasi (yoki E) bilan chiqsa bo‘ladi:
 
 `salon.js`: avtobus ichi. Bekatda “Avtobusga chiqish” bosilsa, qahramon yo‘lovchi bo‘lib o‘tiradi (1 000 so‘m, puli yo‘q bo‘lsa tekin), ichkaridan yoki tashqaridan qaraydi va bekatda yoki, bekat uzoq bo‘lsa, yo‘l chetida tushadi. Bekatda kutib turilsa, shu yerdan o‘tadigan avtobus keladi. Avtobus to‘xtaydigan bekatlar xaritada yashil belgi bilan ko‘rsatiladi.
 
+Tramvay va trolleybusga ham xuddi shunday chiqiladi (`izli`, `relBek`, `relKut`): vagon ichi kuzovning o‘zida chizilgan, `userData.J` o‘rindiqlar joyi. Yonma-yon turganda ikkinchi “Haydash” tugmasi uni haydashga beradi. Xaritada tramvay bekati qizil, trolleybusniki ko‘k.
+
 Odamlar, yegulik rastasi, bozor aravachasi va hovli daraxtlari ham to‘siq (`shahar.js`: `tegish`, `gandir`): turtilgan odam gandiraklab, o‘girilib qaraydi. Piyodalar bir-birini aylanib o‘tadi.
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
