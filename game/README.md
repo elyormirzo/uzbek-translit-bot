@@ -34,7 +34,7 @@ To‘rt xil poyezd: yangi oq-ko‘k, eski moviy 81-717, oq-to‘q ko‘k va Chil
 
 Boshqaruv: ekrandagi pedallar yoki ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera, P pauza.
 
-`dachchik.js`: tezlik dachchiklari, har transportga o‘z davridagi uslubda. `pult.js`: “Kabina” ko‘rinishidagi pultlar, foydalanuvchi yuborgan suratlarga qarab chizilgan: 71-619 lar (71-412 kabinasi, tagiltram.ru), Vario (uch ekranli zamonaviy pult), Tatra (pult chizmasi: A, km/soat, V), ZiU-9, qora panelli trolleybus (Škoda uchun) va avtobus. Boshqa asboblarning shkala va ranglari taxminiy.
+`dachchik.js`: tezlik dachchiklari, har transportga o‘z davridagi uslubda. `pult.js`: “Kabina” ko‘rinishidagi pultlar, foydalanuvchi yuborgan suratlarga qarab chizilgan: 71-619 lar (71-412 kabinasi, tagiltram.ru), Vario (uch ekranli zamonaviy pult), Tatra T3 (transphoto.org/photo/503890 va pult chizmasi: A, km/soat, V), ZiU-9, ZiU-682 (qora panel, Škoda uchun) va AKSM-321 ga o‘xshash qora plastik kabina (sariq avtobus uchun); trolleybus suratlari pikabu.ru/story/kabina_voditelya_trolleybusa_6201376. Boshqa asboblarning shkala va ranglari taxminiy.
 
 ## Qoch, Jasur! (`index.html`)
 
