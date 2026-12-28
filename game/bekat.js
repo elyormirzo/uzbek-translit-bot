@@ -5,6 +5,7 @@ import { Lobby, platformEnd, endOf, climb } from './kirish.js'
 import { hol, osmon, vaqt, tomchilar, oynaTomchi, soyabon, chegara, surish } from './yomgir.js'
 import { mashina, TURLAR } from './mashina.js'
 import { jonla, yurgiz } from './jon.js'
+import { Dachchik } from './dachchik.js'
 import { BozorOvoz } from './bozor-ovoz.js'
 import { buildBozor, bozorOch, bozorYop, bozorYur, bozorEshit } from './bozor.js'
 import { M, nurY, nurR, sifat, LEN, ROADX, TX, CARS, bend, makeMaterials, buildCar, patch, buildStreet, buildStation, buildTunnel, HALLS, buildViaduct, UP, parkedAt, makeSky, skyEnv, hallEnv, buildFar, buildLight, buildMark } from './real.js'
@@ -311,7 +312,7 @@ function boarding(dt) {
     else { const used = S.pax.filter(q => q.seat != null).map(q => q.seat); let s = 0; while (used.includes(s)) s++; if (s >= SEATS) continue; p.seat = s; const c = seatOf(s); p.P.soya(); p.path = [[X + C.W / 2 + .7, SIDE, dz], [X + .5, FZ(dz), dz], [X + c.x, FZ(c.z), c.z]]; p.st = 'move'; p.then = 'in'; S.served++ }
   }
   if (S.phase === 'board' && S.q.every(o => o.done) && !S.pax.some(p => p.st === 'move')) {
-    if (S.at === S.stops.length - 1) return finish(); S.phase = 'ready'; note('Eshikni yoping', 99)
+    if (S.at === S.stops.length - 1) return finish(); S.phase = 'ready'; note('')
     const l = S.lines.shift(); if (l && S.pax.some(p => p.st === 'in')) { const p = S.pax.find(p => p.st === 'in' && p.w === l[0]); say(l[0], l[1]); S.want = l[2] ? 1 : 0; if (p) p.talk = 7 }
   }
 }
@@ -410,9 +411,11 @@ function draw(dt) {
   else { v1.set(X + (R.rails ? .75 : -2.9), 4.4, HALF + (wide ? 6.8 : 9.5)); v2.set(X - .3, wide ? 1.5 : 1, -9) }
   const kk = snap ? 1 : 1 - Math.exp(-kf * dt); snap = false; cp.lerp(v1, kk); cl.lerp(v2, kk); cam.position.copy(cp); cam.lookAt(cl); if (YOM) yom.userData.u.kam.value.copy(cp); if (oyna) oyna.visible = cab && !stopView && state !== 'menu'; sky.position.copy(cam.position); renderer.render(scene, cam)
 }
+let dach
 function hud() {
-  const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'} · ${Math.round(S.v * 3.6)} km/soat` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
-  const d = $('door'), open = canOpen(), rdy = S.phase === 'ready'; d.disabled = !open && !rdy; d.textContent = rdy ? 'Yopish' : open ? 'Ochish' : 'Eshik'; $('bell').hidden = !($('tush').hidden = !tushsaBoladi())
+  const R = ROUTES[route], e = -err(), t = S.phase === 'drive' ? target() : S.stops[S.at + 1] || target(); $('next').textContent = t.name; $('info').textContent = S.phase === 'drive' ? `${e > .5 ? Math.round(e) + ' m' : e < -1.2 ? 'biroz o‘tdik' : 'shu yerda'}` : 'Keyingi bekat'; $('mood').style.transform = `scaleX(${S.mood / 100})`
+  const d = $('door'), open = canOpen(), rdy = S.phase === 'ready'; d.disabled = !open && !rdy; d.textContent = rdy ? 'Eshikni yopish' : open ? 'Eshikni ochish' : S.phase === 'board' ? 'Odamlar chiqyapti' : 'Eshik'; $('hud').classList.toggle('bekatda', S.phase !== 'drive'); for (const n of ['gas', 'brake']) $(n).classList.toggle('on', !!keys[n]); $('bell').hidden = !($('tush').hidden = !tushsaBoladi())
+  ;(dach ||= new Dachchik($('dach'))).chiz(R.car || route, S.v * 3.6, { lim: S.phase !== 'drive' ? 0 : e < 130 ? 40 : 70, gaz: keys.gas && S.phase === 'drive', tormoz: keys.brake })
 }
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run'; $('shud').hidden = state !== 'shahar'; if (state === 'shahar') { $('chap').append($('say')); $('shud').querySelector('.foot').prepend($('note')) } else $('hud').querySelector('.foot').prepend($('say'), $('note')) }
 const havo = () => { $('havo').textContent = save.yomgir ? 'Ob-havo: yomg‘irli' : 'Ob-havo: ochiq'; $('havo').setAttribute('aria-pressed', !!save.yomgir) }
@@ -461,7 +464,7 @@ function leave() { if (state !== 'kirish' || leaving) return; leaving = 1; $('fa
 function drawLobby(dt) { const p = lobby.phase, end = lobby.step(dt, CALM); if (p !== lobby.phase) { lobbyHint(); if (lobby.phase === 'ride') snd.fx('kelish') } bend.value.set(0, 0); lobby.cam.aspect = innerWidth / innerHeight; lobby.cam.fov = lobby.cam.aspect > 1 ? 58 : 72; lobby.cam.updateProjectionMatrix(); renderer.toneMappingExposure = .95; renderer.render(lobby.scene, lobby.cam); if (end) leave() }
 function begin(id, k = 0) { snd.start(ROUTES[id].metro ? 'metro' : id); newRun(id); S.at = S.bosh = k; S.d = target().d; state = 'run'; $('say').hidden = true; show(null); arrive(); note(YOM ? 'Yomg‘ir yog‘yapti. Yo‘l ho‘l, tormozni ertaroq bosing' : target().name + '. Yo‘lovchilar chiqyapti', 5) }
 let davom = 'run', qaytish = null
-function pause() { if (state !== 'run' && state !== 'shahar') return; davom = state; state = 'pause'; $('quit').textContent = qaytish ? 'Shaharga qaytish' : 'Menyu'; $('pMatn').textContent = davom === 'shahar' ? 'Klaviatura: WASD yurish, Shift yugurish, E amal, H signal, M xarita. Sichqoncha bilan atrofga qarang.' : 'Klaviatura: ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera, E metrodan tushish.'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
+function pause() { if (state !== 'run' && state !== 'shahar') return; davom = state; state = 'pause'; $('quit').textContent = qaytish ? 'Shaharga qaytish' : 'Menyu'; $('pMatn').textContent = davom === 'shahar' ? 'Klaviatura: WASD yurish, Shift yugurish, E amal, H signal, M xarita. Sichqoncha bilan atrofga qarang.' : 'Klaviatura: ↑ gaz, ↓ tormoz, Probel eshik, B signal, C kamera, E metrodan tushish.'; snd.stop(); keys.gas = keys.brake = false; $('mute').textContent = save.mute ? 'Ovozni yoqish' : 'Ovozni o‘chirish'; show('pause'); $('resume').focus() }
 function resume() { state = davom; if (state === 'shahar') { const v = shahar.men.tr; snd.start(!v ? 'shahar' : v.tur === 'tram' ? 'tatra' : v.tur === 'trolleybus' ? 'trol' : 'bus'); show(null); return document.activeElement?.blur() } snd.start(ROUTES[route].metro ? 'metro' : route); show(null); document.activeElement?.blur() }
 for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys[n] = v; b.classList.toggle('on', v) }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true) }); for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(u, () => set(false)); b.addEventListener('contextmenu', e => e.preventDefault()) }
 const KEY = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' }

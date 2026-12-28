@@ -34,6 +34,8 @@ To‘rt xil poyezd: yangi oq-ko‘k, eski moviy 81-717, oq-to‘q ko‘k va Chil
 
 Boshqaruv: ekrandagi pedallar yoki ↑ yurish, ↓ tormoz, Probel eshik, B signal, C kamera, P pauza.
 
+`dachchik.js`: tezlik dachchiklari, har transportga o‘z davridagi uslubda (strelkali, 81-717 dagi raqamli panel, yangi poyezd ekrani). Shkala va ranglar taxminiy: aniq kabina suratlari topilmagan, surat bo‘lsa `Q` jadvalidan to‘g‘rilanadi.
+
 ## Qoch, Jasur! (`index.html`)
 
 Toshkent haqidagi 3D yugurish o‘yini (Subway Surfers janrida). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas.
