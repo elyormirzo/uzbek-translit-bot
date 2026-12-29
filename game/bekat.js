@@ -14,6 +14,7 @@ import { M, nurY, nurR, kech, brod, obnur, sifat, LEN, ROADX, TX, CARS, bend, ma
 import { buildChorsu } from './chorsu.js'
 import { joy, TUR, KADR, buildAtrof, buildMinora } from './atrof.js'
 import { buildTram } from './tramvay.js'
+import { Hisob } from './hisob.js'
 import { Shahar, QAHRAMON, JOYLAR, METROLAR } from './shahar.js'
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
@@ -119,7 +120,7 @@ for (const [id, R] of Object.entries(ROUTES)) if (R.metro) Object.defineProperty
 const teskari = id => id.endsWith('~') ? id.slice(0, -1) : id + '~'
 let save = { best: {}, mute: false }; try { save = { ...save, ...JSON.parse(localStorage.getItem('oxirgi-bekat') || '{}') } } catch { }
 if (save.kim === 11) save.kim = 5 // Aziz endi qora kostyumda
-const store = () => { try { localStorage.setItem('oxirgi-bekat', JSON.stringify(save)) } catch { } }
+let hisob; const store = () => { if (hisob?.yopiq) return; try { localStorage.setItem('oxirgi-bekat', JSON.stringify(save)) } catch { } hisob?.belgi() }
 
 // ---------------------------------------------------------------- Ovoz: motor, rels taqillashi, yomg'ir, sokin tor kuyi
 // tramvay qo'ng'irog'i: po'lat kosaning garmonik bo'lmagan obertonlari, elektr bolg'acha ketma-ket uradi
@@ -429,7 +430,7 @@ function hud() {
 }
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run'; $('shud').hidden = state !== 'shahar'; if (state === 'shahar') { $('chap').append($('say')); $('shud').querySelector('.foot').prepend($('note')) } else $('hud').querySelector('.foot').prepend($('say'), $('note')) }
 const havo = () => { $('havo').textContent = save.yomgir ? 'Ob-havo: yomg‘irli' : 'Ob-havo: ochiq'; $('havo').setAttribute('aria-pressed', !!save.yomgir); $('vaqt').textContent = save.kech ? 'Shahar: kechqurun' : 'Shahar: kunduz'; $('vaqt').setAttribute('aria-pressed', !!save.kech) }
-function menu() { if (shahar?.P) shahar.yop(); qaytish = null; havo(); state = 'menu'; snd.stop(); newRun('ktm'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
+function menu() { setTimeout(() => hisob?.menyuda()); if (shahar?.P) shahar.yop(); qaytish = null; havo(); state = 'menu'; snd.stop(); newRun('ktm'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
   fill('tickets', [['sayr', { name: 'Shahar bo‘ylab', sub: 'Qahramon tanlang, shaharni aylaning, odamlarga yordam berib pul ishlang', note: `Joylar ${(save.joylar || []).length}/${JOYLAR.length}, yordam ${save.yordam || 0}` }], ['tramlar', { name: 'Tramvay', sub: '9, 13, 17, 26-yo‘nalish va yashil Tatra', note: '7 ta yo‘l' }], ['trollar', { name: 'Trolleybus', sub: 'Škoda 14Tr va ZiU-9, simlar ostida', note: '2 ta yo‘l' }], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }], ['tram', ROUTES.tram]]) }
 function lines(t) { show('lines'); $('lT').textContent = t === 2 ? 'Trolleybuslar' : t ? 'Tramvaylar' : 'Metro yo‘llari'; $('lS').style.display = t ? 'none' : ''; $('lines').classList.toggle('ochiq', !!t); fill('lineList', t ? (t === 2 ? ['trol', 'ziu'] : NAV).map(n => [n, ROUTES[n]]) : Object.entries(ROUTES).filter(([, r]) => r.metro)) }
 function fill(box, list) {
@@ -507,7 +508,7 @@ function frame(t) {
 async function start(d) {
   try { await Promise.race([document.fonts.load('700 60px "PT Sans"'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   makeMaterials(); far = buildFar().make(false); far.position.set(0, 0, -520); scene.add(far); { const k = buildMinora(); minora = k.make(false); const t = minora.userData.tun = k.tun.make(false); t.visible = false; minora.add(t) } scene.add(minora)
-  size(); menu(); $('load').remove(); const r = d?.run; if (r && ROUTES[r.id] && r.at > 0) { begin(r.id); S.at = clamp(r.at | 0, 0, S.stops.length - 1); S.d = target().d; S.mood = +r.mood || 80; S.served = r.served | 0; S.good = r.good | 0; arrive(); pause() }
+  size(); menu(); $('load').remove(); hisob = new Hisob({ olish: () => save, bosh: () => state === 'menu' }); const r = d?.run; if (r && ROUTES[r.id] && r.at > 0) { begin(r.id); S.at = clamp(r.at | 0, 0, S.stops.length - 1); S.d = target().d; S.mood = +r.mood || 80; S.served = r.served | 0; S.good = r.good | 0; arrive(); pause() }
   requestAnimationFrame(t => { last = t; frame(t) })
 }
 window.claude?.hot?.snapshot(() => state === 'run' || state === 'pause' ? { run: { id: route, at: Math.max(0, S.at - (S.phase === 'drive' ? 1 : 0)), mood: S.mood, served: S.served, good: S.good } } : {})
