@@ -159,4 +159,4 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mualliflar”).
 
-Tramvay yo‘nalishlari dasta bilan haydaladi (`bekat.js`: `dastaQoy`, `keys.n`): yuqoriga 3 pog‘ona yurish, pastga 4 pog‘ona tormoz, qo‘yib yuborilsa joyida qoladi. Tatra T3, avtobus va trolleybus pedalli, chunki asli ham shunday. Klaviaturada ↑ va ↓ avvalgidek.
+Tramvay va metro yo‘nalishlari dasta bilan haydaladi (`bekat.js`: `dastaQoy`, `keys.n`): yuqoriga 3 pog‘ona yurish, pastga 4 pog‘ona tormoz, qo‘yib yuborilsa joyida qoladi. Tatra T3, avtobus va trolleybus pedalli, chunki asli ham shunday. Klaviaturada ↑ va ↓ avvalgidek.
