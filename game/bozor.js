@@ -1,7 +1,7 @@
 // Bozor hayoti: mangal, qozon, tandir, choyxona, rastalar va ulardagi odamlar, aravakash, kaptarlar, tutun
 // Koordinata: bekat o'rtasi 0, o'ng tomon +x, oldinga -z
 import * as T from './vendor/three.module.min.js'
-import { Build, M, canvas, tex, patch, rng, sifat, nur } from './real.js'
+import { Build, M, canvas, tex, patch, rng, sifat, nur, yogdu } from './real.js'
 import { RASTA } from './chorsu.js'
 import { tayyorla } from './uylar.js'
 const HP = Math.PI / 2, TAU = HP * 4, YOL = -HP, ICH = HP // qarash: yo'lga, ichkariga
@@ -45,7 +45,13 @@ export function buildBozor(tur, tun) {
   // rasta yonidagi mollar: qoplar, yashiklar, tarozi
   for (const [i, [x, z]] of (tur === 'chorsu' ? RASTA : RASTA2).entries()) { if (i % 2) { qutiMeva(k, r, x - 1.05, .27, z - .7, ['#c9362b', '#e8952c', '#8aa83a', '#7a2340'][i % 4], q1 ? 9 : 6); qutiMeva(k, r, x - 1.05, .27, z + .05, ['#e8c22e', '#c9362b', '#d8552a'][i % 3], q1 ? 9 : 6) } else for (let j = 0; j < 2; j++) { k.cyl('cloth', x - 1.05, .42, z + .3 + j * .55, .23, .21, .54, '#cbb68c', { seg: 10 }); k.ball('matte', x - 1.05, .68, z + .3 + j * .55, .2, ['#c9a24a', '#efe6d0', '#8a5a2c'][(i + j) % 3], { seg: 10, s: [1, .4, 1] }) } if (i % 3 === 1) { k.box('paint', x + .45, 1.13, z + 1.25, .26, .16, .34, '#3f7f9c'); k.box('metal', x + .45, 1.25, z + 1.25, .3, .02, .4, '#d5d8da') } }
   if (J.savat) k.cyl('bark', J.savat[0], .25, J.savat[1], .2, .15, .3, '#a9825a', { seg: 10 })
-  if (tun) { const [a, b, c, d] = J.halqa; for (let i = 0; i < 4; i++) { const z = d + (c - d) * (i + .5) / 4; k.tube('dark', [[a - .6, 4.2, z], [(a + b) / 2, 3.5, z], [b + 2.4, 4.2, z]], .012, '#222', { n: 10, seg: 3 }); for (let j = 0; j < 9; j++) { const u = (j + .5) / 9 * 2 - 1; k.ball('lamp', a - .6 + (b - a + 3) * (j + .5) / 9, 3.46 + .7 * u * u, z, .055, '#ffc978', { seg: 6, glow: 1.6 }) } for (const x of [a - .6, b + 2.4]) k.cyl('metal', x, 2.2, z, .03, .03, 4.1, '#6e767a', { seg: 5 }) } for (const [x, z] of RASTA2) { k.ball('lamp', x, 2.72, z, .07, '#ffd08a', { seg: 7, glow: 1.6 }); nur(k, x - .1, 1.32, z, 1.5, 3.2, '#8a6030'); nur(k, x - 1.6, .24, z, 5, 5, '#6a4a26') } nur(k, (a + b) / 2, .235, (c + d) / 2, 15, 20, '#94683a'); nur(k, J.mangal[0], 1.05, J.mangal[1], 1.6, 3.4, '#c4521c') }
+  { // kechki chiroqlar: tungi yo'nalishda doim, shaharda faqat kechasi ko'rinadigan qatlamda (k.tun)
+    const Q = tun ? k : k.tun = new Build(), [a, b, c, d] = J.halqa, ch = tur === 'chorsu', soz = (x, y, z, w = 1.7) => { Q.cyl('dark', x, y + .13, z, .006, .006, .2, '#222', { seg: 3 }); Q.cyl('dark', x, y + .05, z, .02, .09, .06, '#2f4a3c', { seg: 8 }); Q.ball('lamp', x, y, z, .058, '#ffd08a', { seg: 7, glow: 1.7 }); yogdu(Q, x - .02, y - .05, z, w, w, '#7a4a1c', -HP) }
+    for (let i = 0; i < 4; i++) { const z = d + (c - d) * (i + .5) / 4; Q.tube('dark', [[a - .6, 4.2, z], [(a + b) / 2, 3.5, z], [b + 2.4, 4.2, z]], .012, '#222', { n: 10, seg: 3 }); for (let j = 0; j < 9; j++) { const u = (j + .5) / 9 * 2 - 1; Q.ball('lamp', a - .6 + (b - a + 3) * (j + .5) / 9, 3.46 + .7 * u * u, z, .055, '#ffc978', { seg: 6, glow: 1.6 }) } for (const x of [a - .6, b + 2.4]) Q.cyl('metal', x, 2.2, z, .03, .03, 4.1, '#6e767a', { seg: 5 }) }
+    for (const [x, z] of ch ? RASTA : RASTA2) { soz(x - .2, 2.36, z); nur(Q, x - .1, 1.32, z, 1.5, 3.2, '#8a6030'); nur(Q, x - 1.6, .24, z, 5, 5, '#6a4a26') }
+    for (const [n, dx, y, dz, en] of [['mangal', 1.5, 2.5, -.8, 5], ['qozon', 1.3, 2.5, .9, 5], ['tandir', -.55, 2.4, 2.3, 4.5], ['choy', 1.4, 2.6, -1.4, 6], ['ziravor', .55, 2.1, 0, 4], ['doppi', .4, 2.1, 0, 4], ['gilam', -.5, 2.7, 0, 5]]) A(n, (x, z) => { soz(x + dx, y, z + dz, 2); nur(Q, x + dx - .4, .25, z + dz, en, en, '#6a4524') })
+    nur(Q, (a + b) / 2, .235, (c + d) / 2, 15, 20, '#94683a'); const [mx, mz] = J.mangal, [qx, qz] = J.qozon; nur(Q, mx, 1.05, mz, 1.6, 3.4, '#c4521c'); yogdu(Q, mx - .24, 1, mz, 3, 1.3, '#8a3410', -HP); nur(Q, qx - 1.2, .25, qz, 3, 3, '#a8481a'); yogdu(Q, qx - .8, .42, qz, 1.3, .9, '#b0501c', -HP)
+  }
   return k
 }
 // ------------------------------------------------ qo'ldagi buyumlar
@@ -61,7 +67,7 @@ export const Q = {
 }
 // ------------------------------------------------ odamlar: [kim, x, z, ry, holat, kam (telefonda qolmaydi)]
 const SOT = [19, 2, 10, 15, 16, 14, 11], XAR = [14, 8, 0, 5, 12, 17, 4, 9, 6, 13, 7, 18, 1, 21], YURAR = [12, 8, 0, 20, 17, 5, 22, 9, 13, 3]
-export function bozorOch(tur, d, { person, put, tel, tun, yom, soy }) {
+export function bozorOch(tur, d, { person, put, tel, tun, kech, yom, soy }) {
   const J = JOY[tur], L = []; let n = 0
   const odam = (w, x, z, ry, o, q, kam) => { if (kam && (tel || tun)) return; const P = person(w); if (q) P.buyum(q); const c = { P, x, z, ry, y: o.y ?? .15, o, z0: z }; L.push(c); return c }
   const tas = i => i * 7 % 5 / 5; (tur === 'chorsu' ? RASTA : RASTA2).forEach(([x, z], i) => {
@@ -83,11 +89,12 @@ export function bozorOch(tur, d, { person, put, tel, tun, yom, soy }) {
   const H1 = hal(0, 0), H2 = hal(.95, 1), N1 = tun || tel ? 3 : 5, N2 = tun || tel ? 2 : 4; for (let i = 0; i < N1; i++) { const ar = i === 1 && !yom, pt = i === 3 && !yom, P = person(ar ? 11 : pt ? 2 : YURAR[i]), m = ar ? put(Q.arava()) : 0; if (pt) P.buyum(Q.patnis()); else if (!ar) { P.buyum(Q.sumka(i % 3)); if (yom) soy(P) } L.push({ P, m, H: H1, s: H1.L * i / N1, v: .92, y: .15, ry: 0, o: { tur: ar ? 'itar' : pt ? 'bosh' : 'yuk', walk: 1 } }) }
   for (let i = 0; i < N2; i++) { const P = person(YURAR[5 + i]); P.buyum(Q.sumka((i + 1) % 3)); if (yom) soy(P); L.push({ P, H: H2, s: H2.L * i / N2, v: 1.05, y: .15, ry: 0, o: { tur: 'yuk', walk: 1 } }) }
   if (J.zina) [-27, -34, -42, -49].forEach((z, i) => { if (i > 1 && tel) return; const P = person([1, 18, 4, 7][i]); if (i % 2) P.buyum(Q.sumka(i % 3)); if (yom) soy(P); L.push({ P, zina: 1, s: i * 5.3, v: .62, z0: z, ry: 0, y: .15, o: { tur: 'yuk', walk: 1 } }) })
-  const tut = put(tutun([[mx, 1.05, mz, 1], [mx, 1.05, mz - .7, 1], [mx, 1.05, mz + .7, 1], [qx, 1.1, qz, .7], [tx + .3, 1.6, tz, .55], [cx - .2, 1.75, cz - 2.1, .3]], tun)), qush = !tun && !yom ? kaptar(J.kaptar, tel ? 9 : 16) : 0; if (qush) for (const m of qush.m) put(m)
+  const tut = put(tutun([[mx, 1.05, mz, 1], [mx, 1.05, mz - .7, 1], [mx, 1.05, mz + .7, 1], [qx, 1.1, qz, .7], [tx + .3, 1.6, tz, .55], [cx - .2, 1.75, cz - 2.1, .3]], tun || kech)), qush = !tun && !kech && !yom ? kaptar(J.kaptar, tel ? 9 : 16) : 0; if (qush) for (const m of qush.m) put(m)
   if (qush) { const [kx, kz] = J.kaptar; odam(25, kx + 1.6, kz - .9, YOL - .5, { tur: 'tanla' }); odam(24, kx + 1.7, kz + .5, YOL + .3, { tur: 'gap' }, 0, 1) }
+  if (kech || tun) tut.add(uchqun(tut, [[mx, 1, mz, 1.15], [qx - .72, .3, qz, .2]], tel ? 14 : 26))
   return { L, J, d, tut, qush }
 }
-export function bozorYop(B, { letGo, olib }) { for (const c of B.L) { letGo(c.P); if (c.m) olib(c.m) } olib(B.tut); B.tut.geometry.dispose(); B.tut.material.dispose(); if (B.qush) for (const m of B.qush.m) { olib(m); m.dispose() } }
+export function bozorYop(B, { letGo, olib }) { for (const c of B.L) { letGo(c.P); if (c.m) olib(c.m) } olib(B.tut); for (const o of B.tut.children) { o.geometry.dispose(); o.material.dispose() } B.tut.geometry.dispose(); B.tut.material.dispose(); if (B.qush) for (const m of B.qush.m) { olib(m); m.dispose() } }
 // ovoz uchun: bozor qanchalik yaqin, mangal qayerda (tinglovchi yo'lda turibdi)
 export function bozorEshit(B, Sd, tel) { const z = B.d - Sd, [mx, mz] = B.J.mangal, u = Math.max(0, z - 42, -58 - z); return { v: 1 / (1 + (u / 24) ** 2) * Math.max(0, Math.min(1, (150 - u) / 60)), mangal: 1 / (1 + ((mz - z) ** 2 + (mx - 8) ** 2) / 260), uch: !!B.qush && B.qush.uch >= 0, qush: !!B.qush } }
 export function bozorYur(B, t, dt, Sd, bal) {
@@ -108,6 +115,11 @@ export function bozorYur(B, t, dt, Sd, bal) {
 export function tutun(M, tun, n = 16) {
   const p = [], s = []; for (const [x, y, z, k] of M) for (let i = 0; i < n; i++) { p.push(x, y, z); s.push(i / n + Math.random() * .04, k) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('s', new T.Float32BufferAttribute(s, 2))
   const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, h: { value: 700 }, c: { value: new T.Color(tun ? '#4a4038' : '#cfd0ce') } }, vertexShader: 'attribute vec2 s;uniform float t,h;varying float a;void main(){float u=fract(s.x+t*.17),q=s.x*40.;vec3 p=position+vec3(sin(q+t*.7)*.14*(1.+u*2.)+u*u*.9,u*3.1*(.6+.4*s.y),cos(q*1.7+t*.6)*.16*(1.+u*2.)+u*u*.5);vec4 v=modelViewMatrix*vec4(p,1.);a=s.y*.34*smoothstep(0.,.12,u)*(1.-u)*(1.-u);gl_PointSize=(.35+u*1.5)*h*.5*projectionMatrix[1][1]/-v.z;gl_Position=projectionMatrix*v;}', fragmentShader: 'uniform vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c,a*smoothstep(1.,0.,d));}' })); m.frustumCulled = false; m.renderOrder = 4; return m
+}
+// kechasi: cho'g' uchqunlari va o'choq olovi. [x, y, z, yarim uzunlik]
+function uchqun(tut, L, n) {
+  const p = [], s = [], u = tut.material.uniforms; for (const [i, [x, y, z, w]] of L.entries()) for (let j = 0; j < n; j++) { p.push(x + (Math.random() - .5) * .22, y, z + (Math.random() * 2 - 1) * w); s.push(Math.random(), j % 3 ? 0 : 1 + i * .4) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('s', new T.Float32BufferAttribute(s, 2))
+  const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, uniforms: { t: u.t, h: u.h }, vertexShader: 'attribute vec2 s;uniform float t,h;varying vec4 c;void main(){float o=step(.5,s.y),u=fract(s.x*7.+t*mix(.42+s.x*.3,1.5,o)),q=s.x*50.;vec3 p=position+mix(vec3(sin(q+t*2.)*.16*u+u*u*.35,u*(1.1+s.x*.7),cos(q+t*1.6)*.14*u),vec3(0.,u*.3*s.y,sin(q+t*9.)*.03),o);vec4 v=modelViewMatrix*vec4(p,1.);c=mix(vec4(1.,.5,.14,1.-u),vec4(1.,.34,.07,.42*(1.-u)*smoothstep(0.,.2,u)),o);gl_PointSize=max(1.4,mix(.026,.3*(1.-u*.6),o)*h*.5*projectionMatrix[1][1]/-v.z);gl_Position=projectionMatrix*v;}', fragmentShader: 'varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,c.a*smoothstep(1.,.1,d));}' })); m.frustumCulled = false; m.renderOrder = 5; return m
 }
 // kaptarlar: yerda don cho'qiydi, kimdir yaqin kelsa yoki vaqti-vaqti bilan gur etib uchib, aylanib qaytadi
 let kG = 0
