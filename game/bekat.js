@@ -1,4 +1,4 @@
-// Oxirgi bekat: tramvay, avtobus va metro haydovchisi haqidagi sokin o'yin.
+// Tashkent Vibe (avvalgi nomi "Oxirgi bekat"): tramvay, avtobus va metro haydovchisi haqidagi sokin o'yin.
 import * as T from './vendor/three.module.min.js'
 import { Person, ready as peopleReady } from './people-kit.js'
 import { Lobby, platformEnd, endOf, climb } from './kirish.js'

@@ -1,6 +1,8 @@
-# Ikki o‘yin: “Oxirgi bekat” va “Qoch, Jasur!”
+# Ikki o‘yin: “Tashkent Vibe” va “Qoch, Jasur!”
 
-## Oxirgi bekat (`bekat.html`)
+## Tashkent Vibe (`bekat.html`)
+
+Avvalgi nomi “Oxirgi bekat”. Saqlangan yutuq yo‘qolmasligi uchun fayl nomi va xotira kalitlari (`oxirgi-bekat…`) eskicha qoldirilgan.
 
 Yetti tramvay yo‘li (yashil, oq, sariq va krem 71-619, Vario LF, Tatra T6B5 kunduzi va kechqurun), alohida “Retro reys” (RVZ-6: qizil-sariq 2275, qarshidan ko‘k-oq 2277; `rvz.js`, suratlar uz-electro.narod.ru), sariq avtobus va metro (yer osti, yer usti) haydovchisi haqidagi sokin 3D o‘yin. Bekatda aniq to‘xtash, eshik ochish, yo‘lovchilar hikoyasi.
 
@@ -107,7 +109,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`people.js` 
 
 **Litsenziya:** Sound Ideas tijorat kutubxonasi, qolganlarining muallifi va sharti noma’lum. O‘yinni ommaga chiqarishdan oldin litsenziya olish yoki erkin yozuvlarga almashtirish kerak.
 
-## Oxirgi bekat: xizmatlar va turmush
+## Tashkent Vibe: xizmatlar va turmush
 
 - `yhx.js`: YPX xodimi (qizil chiroq, 60 km/soatdan tez, qarama-qarshi tomon, yo‘lka, urilish). Birinchisi ogohlantirish, keyin jarima; to‘xtamasa patrul quvadi va jarima ikki baravar bo‘ladi. Pul yetmasa, qarz keyingi ish haqidan ushlanadi. Shu faylda `Ppx`: juft yuradigan PPX xodimlari va ularning UAZi.
 - `patrul.js`: YPX Lasettisi, PPX UAZi, tez yordam mashinasi. `yopish()` yozuvli tasmani kuzov sirtiga yopishtiradi.
