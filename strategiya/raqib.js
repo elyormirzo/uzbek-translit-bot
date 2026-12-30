@@ -5,6 +5,7 @@ const hyp = Math.hypot, JOYLAR = [[-34, -14], [36, 6], [-26, 14], [10, 26], [36,
 export class Raqib {
   constructor(S, j = 1) { this.S = S; this.j = j; this.t = 0; this.hujum = S.daraja.birinchi; this.guruh = S.daraja.guruh; this.tolqin = new Set() }
   yur(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = this.S, j = this.j, J = S.jam[j], D = S.daraja, men = S.Q.filter(u => u.jamoa === j), jang = men.filter(u => u.tur !== 'yuk'), shtab = S.B.find(b => b.jamoa === j && b.tur === 'shtab'); if (!shtab) return
+    if (S.qayta && !this.chekindi) this.chekin()
     // 1. binolar: yo'qotilgani qayta quriladi, elektr yetmasa stansiya
     const bor = t => S.B.filter(b => b.jamoa === j && b.tur === t).length, qur = t => { if (J.pul < BINO[t].narx) return true; for (const [a, b] of JOYLAR) if (S.qur(j, t, BAZA[1].x + a, BAZA[1].z + b)) return true; return false }
     let tejash = false; if (!bor('elektr') || J.kerak > J.bor) tejash = qur('elektr'); else if (!bor('zavod')) tejash = qur('zavod'); else if (!bor('kazarma')) tejash = qur('kazarma')
@@ -22,5 +23,9 @@ export class Raqib {
         this.hujum = S.vaqt + D.oraliq; this.guruh = Math.min(D.max - 4, this.guruh + D.osish); for (const u of L) this.tolqin.add(u); this.yolla(L); S.xabar('tolqin', { n: L.length }) } }
     // to'lqindagilar ishini bitirib to'xtasa, keyingi nishonga
     const bosh = [...this.tolqin].filter(u => u.ord.t === 'qoriq' && !u.nish); if (bosh.length && bosh.length >= this.tolqin.size * .6) this.yolla(bosh) }
-  yolla(L) { const S = this.S, x = L.reduce((s, u) => s + u.x, 0) / L.length, z = L.reduce((s, u) => s + u.z, 0) / L.length, N = []; for (const n of S.nuqta) if (n.ega === 0 && S.daraja.guruh > 4) N.push([n, hyp(n.x - x, n.z - z) * .9]); for (const b of S.B) if (!b.jamoa) N.push([b, hyp(b.x - x, b.z - z)]); N.sort((a, b) => a[1] - b[1]); if (N[0]) S.yubor(L, N[0][0].x, N[0][0].z + (N[0][0].rz ? N[0][0].rz + 6 : 0), 'hujum') }
+  // o'yinchi binosi qolmagan bo'lsa, robotlar yutdik deb uyiga qaytadi: xarobani qaytarib olish imkoni shundan
+  // shtab qulaganda ham shunday: hamma to'lqin orqaga qaytadi, keyingisi kechikadi
+  chekin() { this.chekindi = true; this.hujum = Math.max(this.hujum, this.S.vaqt + 100); this.uyga(this.S.Q.filter(u => u.jamoa === this.j && u.tur !== 'yuk'), 'yur') }
+  uyga(L, tur = 'hujum') { for (const u of L) this.tolqin.delete(u); this.S.yubor(L, BAZA[1].x, BAZA[1].z + 34, tur) }
+  yolla(L) { const S = this.S, x = L.reduce((s, u) => s + u.x, 0) / L.length, z = L.reduce((s, u) => s + u.z, 0) / L.length, N = []; for (const n of S.nuqta) if (n.ega === 0 && S.daraja.guruh > 4) N.push([n, hyp(n.x - x, n.z - z) * .9]); for (const b of S.B) if (!b.jamoa) N.push([b, hyp(b.x - x, b.z - z)]); N.sort((a, b) => a[1] - b[1]); if (N[0]) S.yubor(L, N[0][0].x, N[0][0].z + (N[0][0].rz ? N[0][0].rz + 6 : 0), 'hujum'); else this.uyga(L) }
 }

@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>Toshkent Qalqoni</title>
+<title>Toshkent Qalqoni: O‘n Ikki Darvoza</title>
 <meta name="claude:search" content="Toshkent ko‘chalarida o‘tadigan real vaqtli strategiya (RTS) o‘yini. O‘yinchi Chorsu atrofida baza quradi, yuk tashib pul topadi, askar, razvedka mashinasi va tank tayyorlab, xayoliy robotlar qo‘shinining shtabini topadi va yengadi. Tepadan qiya 3D ko‘rinish, tuman, kichik xarita. Klassik baza quriladigan strategiyalar uslubida.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Unbounded:wght@800&display=swap">
@@ -35,18 +35,22 @@
 
 <div id="bosh" class="oyna">
   <div class="ichi">
-    <h1>Toshkent<br>Qalqoni</h1>
-    <p class="gap">Temir to‘da robotlari shaharga kirdi. Chorsu yonidagi bazangizdan boshlang: quring, yuk tashing, qo‘shin to‘plang va ularning shtabini toping.</p>
+    <h1>Toshkent<br>Qalqoni<span>O‘n Ikki Darvoza</span></h1>
+    <p class="gap">Temir to‘da shaharning o‘n ikki darvozasini egalladi. Chorsudan boshlang: qo‘rg‘onni saqlang, qo‘shin to‘plang va ularning shtabini toping.</p>
     <div id="daraja" role="radiogroup" aria-label="Qiyinlik"></div>
     <button id="boshla" disabled>Yuklanyapti…</button>
+    <button id="voqeaB" class="ikkinchi">Voqeani ko‘rish</button>
+    <details id="darvozaD"><summary>O‘n ikki darvoza</summary><div id="darvozalar"></div><p id="darvozaGap"></p></details>
     <details><summary>Boshqaruv</summary>
       <div class="ikki"><div><h3>Telefonda</h3><p>Barmoq bilan suring, ikki barmoq bilan yaqinlashtiring. Qo‘shinni bosib tanlang, keyin borar joyini yoki dushmanni bosing. “Ramka” yoqilsa, surish to‘dani tanlaydi. Ikki marta bossangiz, o‘sha turdagi hammasi tanlanadi.</p></div>
       <div><h3>Kompyuterda</h3><p>Chap tugma tanlaydi, surilsa ramka chizadi. O‘ng tugma yuboradi yoki hujum qiladi. G‘ildirak yaqinlashtiradi, strelkalar va ekran cheti suradi. A hujum, G qo‘riqlash, S to‘xta, H baza, Probel oxirgi voqea, Ctrl+1–9 guruh.</p></div></div>
     </details>
     <details><summary>Kim kimdan ustun</summary><p class="uchlik">Raketachi askar tankni yengadi. Tank razvedka mashinasini yengadi. Razvedka mashinasi askarni yengadi.</p></details>
+    <details><summary>Shtab qulasa</summary><p>Jang tugamaydi. 3 daqiqa ichida xaroba yonidagi dushmanni quvib, u yerda jangovar qo‘shin bilan 10 soniya turing: qo‘rg‘on yarim kuchda tiklanadi. Robotlar yutdik deb bazasiga qaytadi, qo‘shiningiz esa tezroq yuradi. Shahar ikki guruh ko‘ngilli yuboradi, egallagan har bir joyingiz yana bittadan. Ikkinchi marta qulasa, mag‘lubiyat.</p></details>
     <details><summary>Mualliflar</summary><div class="mualliflar"><p>Xarita: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Ko‘chalar, uylar va daraxtlar shundan, masofalar qisqartirilgan. 3D dvigatel: three.js (MIT).</p><p>Shahar, obidalar va transport “Tashkent Vibe” o‘yinidan. Qo‘shin, binolar, tovush va musiqa shu o‘yin uchun koddan yasalgan.</p><p>“Tashkent Vibe” dagi tayyor mashina modellari (Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, o‘zgartirilgan): <span id="mualliflar"></span>. Ular hozircha bu o‘yinda ko‘rsatilmaydi.</p></div></details>
   </div>
 </div>
+<div id="voqea" class="oyna" hidden><div class="ichi"><div id="voqeaIch" aria-live="polite"></div><div class="qator"><button id="voqeaOrt" aria-label="Oldingi">Ortga</button><span id="voqeaSon"></span><button id="voqeaKey">Keyingi</button></div><button id="voqeaOt" class="ikkinchi">O‘tkazib yuborish</button></div></div>
 <div id="pauza" class="oyna" hidden><div class="ichi kichikO"><h2>Pauza</h2><button id="davom">Davom etish</button><button id="menyuga" class="ikkinchi">Bosh menyu</button></div></div>
 <div id="yakun" class="oyna" hidden><div class="ichi kichikO"><h2 id="yakunNom"></h2><p id="yakunGap"></p><dl id="yakunSon"></dl><button id="yana">Yana o‘ynash</button><button id="menyuga2" class="ikkinchi">Bosh menyu</button></div></div>
 <script type="module" src="oyin.js"></script>

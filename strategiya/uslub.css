@@ -36,3 +36,7 @@ details{margin-top:10px;border-top:1px solid #ffffff30;padding-top:8px}summary{c
 @media(max-width:640px){#xabarlar{top:calc(max(10px,env(safe-area-inset-top)) + 108px)}.tel #tanlov{flex:1 0 100%;justify-content:center;min-height:32px;font-size:13px}.tel #buyruqlar{gap:5px}.tel #buyruqlar{gap:4px}.tel #buyruqlar button{flex:1 1 auto;padding:4px 5px;font-size:12px}}
 @media(min-width:641px) and (max-width:1100px){#xabarlar{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;justify-items:end;width:min(360px,50vw)}}
 @media(prefers-reduced-motion:reduce){#xabarlar button{animation:none}}
+h1 span{display:block;font-size:.36em;line-height:1.3;color:#5fd6c8;margin-top:12px}
+#voqea{background:#070c0ee8}#voqea .ichi{width:min(560px,100%);margin:auto}#voqeaIch{min-height:min(430px,62vh);display:flex;flex-direction:column;justify-content:flex-end}.devor{display:block;width:100%;max-height:46vh;margin-bottom:14px}.devor text{font:700 13px var(--matn);fill:var(--krem)}.devor circle+text{fill:inherit}
+.yillar{list-style:none;margin:8px 0 18px;padding:0;display:grid;gap:14px}.yillar li{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:16px}.yillar b{font:800 18px/1.3 var(--nom);color:#ffd98a}
+.qator{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:center}#voqeaKey{background:var(--zar);color:#2a1c02;min-height:52px;min-width:170px}#voqeaOrt:disabled{opacity:.4;cursor:default}
