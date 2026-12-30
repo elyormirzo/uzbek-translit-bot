@@ -2,7 +2,8 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<title>Toshkent Qalqoni: O‘n Ikki Darvoza</title>
+<title>Tashkent Gates</title>
+<meta name="claude:search" content="Tashkent Gates: brauzer uchun real vaqtli strategiya (RTS) o‘yini. Toshkent ko‘chalarida qo‘rg‘on qurib, askar va tank yig‘iladi, Chorsu va Labzak janglarida robotlardan shahar darvozalari ozod qilinadi. Ichida eski Toshkentning o‘n ikki darvozasi haqida 3D suratli ko‘rgazma bor. Real-time strategy game, base building, 3D.">
 <meta name="claude:search" content="Toshkent ko‘chalarida o‘tadigan real vaqtli strategiya (RTS) o‘yini. O‘yinchi Chorsu atrofida baza quradi, yuk tashib pul topadi, askar, razvedka mashinasi va tank tayyorlab, xayoliy robotlar qo‘shinining shtabini topadi va yengadi. Tepadan qiya 3D ko‘rinish, tuman, kichik xarita. Klassik baza quriladigan strategiyalar uslubida.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Unbounded:wght@800&display=swap">
@@ -35,12 +36,12 @@
 
 <div id="bosh" class="oyna">
   <div class="ichi">
-    <h1>Toshkent<br>Qalqoni<span>O‘n Ikki Darvoza</span></h1>
-    <p class="gap">Temir to‘da shaharning o‘n ikki darvozasini egalladi. Chorsudan boshlang: qo‘rg‘onni saqlang, qo‘shin to‘plang va ularning shtabini toping.</p>
+    <h1>Tashkent<br>Gates<span>O‘n ikki darvoza uchun jang</span></h1>
+    <p class="gap" id="boshGap">Temir to‘da shaharning o‘n ikki darvozasini egalladi. Chorsudan boshlang: qo‘rg‘onni saqlang, qo‘shin to‘plang va ularning shtabini toping.</p>
+    <div id="xarita" role="radiogroup" aria-label="Jang joyi"></div>
     <div id="daraja" role="radiogroup" aria-label="Qiyinlik"></div>
     <button id="boshla" disabled>Yuklanyapti…</button>
-    <button id="voqeaB" class="ikkinchi">Voqeani ko‘rish</button>
-    <details id="darvozaD"><summary>O‘n ikki darvoza</summary><div id="darvozalar"></div><p id="darvozaGap"></p></details>
+    <div class="juft"><button id="korgazmaB" class="ikkinchi">12 darvoza</button><button id="voqeaB" class="ikkinchi">Voqea</button></div>
     <details><summary>Boshqaruv</summary>
       <div class="ikki"><div><h3>Telefonda</h3><p>Barmoq bilan suring, ikki barmoq bilan yaqinlashtiring. Qo‘shinni bosib tanlang, keyin borar joyini yoki dushmanni bosing. “Ramka” yoqilsa, surish to‘dani tanlaydi. Ikki marta bossangiz, o‘sha turdagi hammasi tanlanadi.</p></div>
       <div><h3>Kompyuterda</h3><p>Chap tugma tanlaydi, surilsa ramka chizadi. O‘ng tugma yuboradi yoki hujum qiladi. G‘ildirak yaqinlashtiradi, strelkalar va ekran cheti suradi. A hujum, G qo‘riqlash, S to‘xta, H baza, Probel oxirgi voqea, Ctrl+1–9 guruh.</p></div></div>
@@ -51,8 +52,9 @@
   </div>
 </div>
 <div id="voqea" class="oyna" hidden><div class="ichi"><div id="voqeaIch" aria-live="polite"></div><div class="qator"><button id="voqeaOrt" aria-label="Oldingi">Ortga</button><span id="voqeaSon"></span><button id="voqeaKey">Keyingi</button></div><button id="voqeaOt" class="ikkinchi">O‘tkazib yuborish</button></div></div>
+<div id="korgazma" class="oyna" hidden><div class="ichi"><button id="korgazmaYop">Ortga</button><h2>O‘n ikki darvoza</h2><p class="gap">1864-yilda Toshkentning o‘n ikki darvozasi bor edi. Oxirgilari 1890-yilda buzilgan. Tadqiqotchilarga ko‘ra, birortasining surati saqlanmagan. Bizga kalitlari qolgan: har birida darvozaning nomi o‘yib yozilgan.</p><p class="gap">Bular aniq nusxa emas, ramziy tiklash. Paxsa devor, kungura, temir bilan bog‘langan qarag‘ay eshik, darvozabon va zakotchi xonalari manbalarda bor. Har darvozaning alohida belgisi esa nomi yoki o‘rnidan olingan talqinimiz.</p><div id="darvozalar"></div><ol id="darvozaRoyxat"></ol><p>O‘rinlari: K. Fayzullayev, <a href="https://www.gazeta.uz/oz/2021/06/12/ancient-gates/" target="_blank" rel="noopener">Gazeta.uz, 2021</a>, 1865–1866-yil xaritasi asosida. Ko‘rinishi: <a href="https://ru.wikipedia.org/wiki/Ворота_Ташкента" target="_blank" rel="noopener">Vikipediya</a>, <a href="https://mytashkent.uz/2024/06/09/starye-istorii-na-novyj-lad/" target="_blank" rel="noopener">“Toshkent haqida xatlar”</a>.</p></div></div>
 <div id="pauza" class="oyna" hidden><div class="ichi kichikO"><h2>Pauza</h2><button id="davom">Davom etish</button><button id="menyuga" class="ikkinchi">Bosh menyu</button></div></div>
-<div id="yakun" class="oyna" hidden><div class="ichi kichikO"><h2 id="yakunNom"></h2><p id="yakunGap"></p><dl id="yakunSon"></dl><button id="yana">Yana o‘ynash</button><button id="menyuga2" class="ikkinchi">Bosh menyu</button></div></div>
+<div id="yakun" class="oyna" hidden><div class="ichi kichikO"><h2 id="yakunNom"></h2><p id="yakunGap"></p><dl id="yakunSon"></dl><button id="keyingi" hidden></button><button id="yana">Yana o‘ynash</button><button id="menyuga2" class="ikkinchi">Bosh menyu</button></div></div>
 <script type="module" src="oyin.js"></script>
 </body>
 </html>

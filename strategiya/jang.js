@@ -1,5 +1,5 @@
 // Jang qoidalari: binolar, qo'shin, pul, elektr, tuman, otishma. Chizmaydi va tovush chiqarmaydi: bo'lgan ishlarni `voqea` ro'yxatiga yozadi.
-import { X0, Z0, KAT, NX, NZ, X1, Z1, N, kat, markaz, TUR, HIMOYA, YUR, BAZA, OMBORLAR, NUQTALAR, maydon, eng, ochiq, otsaBoladi, keyingi, safla, tozalaKesh } from './dunyo.js'
+import { X0, Z0, KAT, NX, NZ, X1, Z1, N, kat, markaz, TUR, HIMOYA, YUR, BAZA, YORDAM, OMBORLAR, NUQTALAR, maydon, eng, ochiq, otsaBoladi, keyingi, safla, tozalaKesh } from './dunyo.js'
 const hyp = Math.hypot, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2
 export const farq = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a }
 
@@ -30,14 +30,14 @@ export const FX = Math.ceil(NX / 2), FZ = Math.ceil(NZ / 2), FK = KAT * 2 // tum
 export class Jang {
   constructor(daraja = 'orta') {
     this.daraja = DARAJA[daraja]; this.vaqt = 0; this.id = 1; this.B = []; this.Q = []; this.oqlar = []; this.voqea = []; this.tugadi = null; this.qayta = null; this.turgan = false; this.hisob = { yengdi: 0, yoqotdi: 0, topdi: 0 }
-    this.jam = [0, 1].map(j => ({ j, pul: j ? this.daraja.pul : 1300, navbat: { kazarma: [], zavod: [] }, yig: null, bor: 0, kerak: 0, kuch: 1 }))
-    this.ombor = OMBORLAR.map(o => ({ ...o, bor: OMBORSIG })); this.nuqta = NUQTALAR.map(n => ({ ...n, ega: -1, kim: -1, foiz: 0 }))
+    this.jam = [0, 1].map(j => ({ j, pul: j ? this.daraja.pul : 1300 + YORDAM.pul, navbat: { kazarma: [], zavod: [] }, yig: null, bor: 0, kerak: 0, kuch: 1 }))
+    this.ombor = OMBORLAR.map(o => ({ ...o, bor: OMBORSIG })); this.nuqta = NUQTALAR.map(n => ({ ...n, ega: n.ega ?? -1, kim: n.ega ?? -1, foiz: n.ega === undefined ? 0 : 1 }))
     this.kor = new Uint8Array(FX * FZ); this.ochil = new Uint8Array(FX * FZ); this.tK = 0; this.tE = 0; this.band = new Uint8Array(N);
     if (!Jang.asl) Jang.asl = YUR.map(y => y.slice()); else YUR.forEach((y, i) => y.set(Jang.asl[i])); tozalaKesh()
     const [a, b] = BAZA; this.qoy(0, 'shtab', a.x - 8, a.z + 6, true); this.qoy(1, 'shtab', b.x + 6, b.z - 14, true)
     this.qoy(1, 'elektr', b.x - 34, b.z - 14, true); this.qoy(1, 'elektr', b.x + 36, b.z + 6, true); this.qoy(1, 'kazarma', b.x - 26, b.z + 14, true); this.qoy(1, 'zavod', b.x + 10, b.z + 26, true)
     const boshla = (j, L, m) => L.forEach((t, i) => this.tug(j, t, m.x - 14 + i % 4 * 9, m.z + 32 - (i / 4 | 0) * 8))
-    boshla(0, ['yuk', 'yuk', 'askar', 'askar', 'razvedka'], a); boshla(1, ['yuk', 'yuk', 'askar', 'askar', 'askar', 'razvedka'], { x: b.x - 8, z: b.z + 14 })
+    boshla(0, ['yuk', 'yuk', 'askar', 'askar', 'razvedka', ...YORDAM.askar], a); boshla(1, ['yuk', 'yuk', 'askar', 'askar', 'askar', 'razvedka'], { x: b.x - 8, z: b.z + 14 })
     this.panja(); this.korish()
   }
   xabar(t, o) { this.voqea.push({ t, ...o }) }
@@ -96,7 +96,9 @@ export class Jang {
     if (q.bor >= QAYTA.kerak && !q.xavf) q.foiz += dt / QAYTA.ushla; else q.foiz = Math.max(0, q.foiz - dt / QAYTA.ushla / 2)
     if (q.foiz >= 1) { this.qayta = null; this.tiklandi = true; const b = this.qoy(0, 'shtab', q.x, q.z, true); b.hp = b.max * QAYTA.hp; this.xabar('turdi', { b }) } else if (q.t <= 0 || !this.umid()) { this.tugadi = 'maglub'; this.xabar('tugadi', { r: 'maglub' }) } }
   nuqtalar(dt) { for (const n of this.nuqta) { const S = [0, 0]; for (const u of this.Q) if (u.tur !== 'yuk' && hyp(u.x - n.x, u.z - n.z) < n.r) S[u.jamoa]++
-      const k = S[0] && !S[1] ? 0 : S[1] && !S[0] ? 1 : -1; if (k >= 0 && n.ega !== k) { if (n.kim !== k) { n.foiz -= dt / 4; if (n.foiz <= 0) { n.foiz = 0; n.kim = k } } else if ((n.foiz += dt / 8) >= 1) { const e = n.ega; n.foiz = 1; n.ega = k; this.xabar('egalladi', { n, j: k, eski: e }) } } else if (k < 0 && !S[0] && !S[1] || k === n.ega && k >= 0) { if (n.ega < 0) n.foiz = Math.max(0, n.foiz - dt / 12); else { n.kim = n.ega; n.foiz = Math.min(1, n.foiz + dt / 8) } }
+      const k = S[0] && !S[1] ? 0 : S[1] && !S[0] ? 1 : -1; if (k >= 0 && n.ega !== k) { if (n.kim !== k) { n.foiz -= dt / 4; if (n.foiz <= 0) { n.foiz = 0; n.kim = k } } else if ((n.foiz += dt / 8) >= 1) { const e = n.ega; n.foiz = 1; n.ega = k; n.t = 0; this.xabar('egalladi', { n, j: k, eski: e }) } } else if (k < 0 && !S[0] && !S[1] || k === n.ega && k >= 0) { if (n.ega < 0) n.foiz = Math.max(0, n.foiz - dt / 12); else { n.kim = n.ega; n.foiz = Math.min(1, n.foiz + dt / 8) } }
+      // darvozabonlar: darvozani ushlab turgan tomonga vaqti-vaqti bilan bir guruh askar
+      if (n.foyda === 'askar' && n.ega >= 0 && (n.t = (n.t || 0) + dt) > (n.ega ? 80 : 50)) { n.t = 0; if (!n.ega || this.Q.filter(u => u.jamoa && u.tur !== 'yuk').length < this.daraja.max) { const u = this.tug(n.ega, 'askar', n.x, n.z); if (!n.ega) this.xabar('tayyor', { u }) } }
       if (n.ega >= 0) { if (n.pul) { this.jam[n.ega].pul += n.pul * dt * (n.ega ? this.daraja.kirim : 1); if (!n.ega) this.hisob.topdi += n.pul * dt } if (n.foyda === 'dam') for (const u of this.Q) if (u.jamoa === n.ega && u.hp < u.max && hyp(u.x - n.x, u.z - n.z) < 42) u.hp = Math.min(u.max, u.hp + u.max * .035 * dt) } } }
   // ---------------- bitta birlik
   panja() { const P = this.P = new Map(); for (const u of this.Q) { const k = (Math.floor(u.x / 40) + 500) * 1000 + Math.floor(u.z / 40) + 500; let L = P.get(k); if (!L) P.set(k, L = []); L.push(u) } }

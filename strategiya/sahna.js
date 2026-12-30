@@ -1,8 +1,9 @@
 // Sahna: kamera, yorug'lik, tuman (fog of war), qo'shin va binolarning ko'rinishi, otishma effektlari
 import * as T from '../game/vendor/three.module.min.js'
-import { X0, Z0, X1, Z1, KAT, OMBORLAR } from './dunyo.js'
+import { X0, Z0, X1, Z1, KAT, OMBORLAR, KAMERA } from './dunyo.js'
+import { DARVOZALAR } from './darvoza.js'
 import { FX, FZ, FK, QOSHIN, BINO, farq } from './jang.js'
-import { qoshin, bino, ombor, sandiqlar, ustun, RANG } from './shakl.js'
+import { darvoza, qoshin, bino, ombor, sandiqlar, ustun, RANG } from './shakl.js'
 import { shaharQur } from './shahar.js'
 import { Pardoz } from './pardoz.js'
 import { Izlar, zarraMat } from './effekt.js'
@@ -28,7 +29,7 @@ const yoylar = (a, b) => { const P = []; for (let i = 0; i < 4; i++) { const g =
 export class Sahna {
   constructor(tuval, tel) {
     this.tel = tel; const R = this.R = new T.WebGLRenderer({ canvas: tuval, antialias: false, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio || 1, tel ? 1.6 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .92
-    const S = this.S = new T.Scene(); S.background = new T.Color('#0a0f12'); this.kam = new T.PerspectiveCamera(34, 1, 5, 1200); this.x = -1500; this.z = -520; this.d = tel ? 190 : 230; this.dk = this.d
+    const S = this.S = new T.Scene(); S.background = new T.Color('#0a0f12'); this.kam = new T.PerspectiveCamera(34, 1, 5, 1200); this.x = KAMERA[0]; this.z = KAMERA[1]; this.d = tel ? 190 : 230; this.dk = this.d
     S.add(new T.HemisphereLight('#a9c8ea', '#6d6248', .95)); const q = this.quyosh = new T.DirectionalLight('#ffd9a3', 4.3); q.castShadow = true; q.shadow.mapSize.setScalar(tel ? 1024 : 2048); q.shadow.bias = -.0006; q.shadow.normalBias = .5; S.add(q, q.target)
     { const s = new T.Scene(); s.add(new T.Mesh(new T.SphereGeometry(10, 16, 12), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 v;void main(){float h=normalize(v).y;gl_FragColor=vec4(mix(vec3(1.1,.86,.6),vec3(.2,.42,.78),smoothstep(0.,.45,h))*(.55+.45*smoothstep(-.1,.1,h)),1.);}' }))); const m = new T.Mesh(new T.BoxGeometry(20, .1, 20), new T.MeshBasicMaterial({ color: '#8a7c5e' })); m.position.y = -3; s.add(m); const y = new T.Mesh(new T.SphereGeometry(2, 12, 8), new T.MeshBasicMaterial({ color: '#fff' })); y.material.color.multiplyScalar(14); y.position.set(-5, 6, 4); s.add(y); const g = new T.PMREMGenerator(R); S.environment = g.fromScene(s, .04).texture; S.environmentIntensity = .5; g.dispose() }
     this.K = new Map(); this.nurC = new T.Raycaster(); this.tK = new Float32Array(FX * FZ); this.belgi = new T.Group(); S.add(this.belgi); this.v = new T.Vector3(); this.qiya = QIYA; this.pardoz = new Pardoz(R, tel); this.effekt()
@@ -88,4 +89,8 @@ export class Sahna {
   // tugmalar uchun kichik suratlar: modelning o'zidan
   suratlar() { const R = this.R, S = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 200), O = {}, pr = R.getPixelRatio(); S.environment = this.S.environment; S.add(new T.HemisphereLight('#fff', '#4a5a60', 1.1)); const q = new T.DirectionalLight('#ffe2b0', 3.6); q.position.set(-7, 7, 3); S.add(q); R.setPixelRatio(1); R.setSize(300, 300, false); R.setClearColor(0, 0)
     const ol = (k, G, h) => { S.add(G); const b = new T.Box3().setFromObject(G), m = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()).length(); const a = h; c.position.set(m.x + Math.sin(a) * s * 1.75, m.y + s * 1.15, m.z + Math.cos(a) * s * 1.75); c.lookAt(m); c.updateMatrixWorld(); R.clear(); R.render(S, c); O[k] = R.domElement.toDataURL('image/png'); S.remove(G) }; for (const t in QOSHIN) ol(t, qoshin(t, 0), Math.PI - .7); for (const t in BINO) ol(t, bino(t, 0), .5); R.setPixelRatio(pr); return O }
+  // 12 darvoza ko'rgazmasi: birinchi ochilganda chiziladi. Keyin olcham() chaqirilishi kerak
+  darvozaRasm() { const R = this.R, S = new T.Scene(), c = new T.PerspectiveCamera(26, 1.5, .1, 300), O = {}, pr = R.getPixelRatio(); S.environment = this.S.environment; S.add(new T.HemisphereLight('#fff', '#4a5a60', .9)); const W = new T.Group(), q = new T.DirectionalLight('#ffe2b0', 3.4); W.position.set((X0 + X1) / 2, 0, (Z0 + Z1) / 2); S.add(W); W.add(c, q, q.target); q.position.set(-8, 8, 9); uTk.value = 0; // xarita o'rtasida: tashqarisini tuman qoraytiradi
+    R.setRenderTarget(null); R.setPixelRatio(1); R.setSize(720, 480, false); R.setClearColor(0, 0); c.position.set(-15, 13, 46); W.updateMatrixWorld(true); c.lookAt(W.position.x, 7, W.position.z)
+    for (const d of DARVOZALAR) { const G = darvoza(d); c.fov = d.r === 'qora' ? 33 : 26; c.updateProjectionMatrix(); W.add(G); R.clear(); R.render(S, c); O[d.id] = R.domElement.toDataURL('image/webp', .86); W.remove(G) } R.setPixelRatio(pr); return O }
 }

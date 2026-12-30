@@ -1,9 +1,12 @@
-# Toshkent Qalqoni: O‘n Ikki Darvoza
+# Tashkent Gates
+
+Ishchi nom. Oldingi nomi: Toshkent Qalqoni.
 
 Toshkent ko‘chalaridagi real vaqtli strategiya (RTS). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas.
 
     python3 -m http.server 8000        # loyiha ildizidan: http://localhost:8000/strategiya/
-    node strategiya/sinov.mjs          # brauzersiz sinov: balans, yo‘l topish, obidalar himoyasi (yoki: sinov.mjs oson)
+    node strategiya/sinov.mjs          # (Labzak xaritasi: XARITA=labzak node strategiya/sinov.mjs)
+                                       # brauzersiz sinov: balans, yo‘l topish, obidalar himoyasi (yoki: sinov.mjs oson)
 
 `game/` dagi fayllar faqat o‘qiladi, o‘zgartirilmaydi.
 
@@ -18,13 +21,16 @@ Chorsu atrofi (740 × 690 m), 4 bino (shtab, elektr stansiya, kazarma, zavod), 3
 
 ## Mazmuni
 
-Bosh g‘oya: shahar yengilsa ham qayta turadi. Temir to‘da eski Toshkentning o‘n ikki darvozasini egallagan, o‘yinchi Chorsudan boshlab ularni ozod qiladi. Hozir faqat Chorsu jangi bor, darvoza xaritalari keyin qo‘shiladi.
+Bosh g‘oya: shahar yengilsa ham qayta turadi. Temir to‘da eski Toshkentning o‘n ikki darvozasini egallagan, o‘yinchi Chorsudan boshlab ularni ozod qiladi. Hozir ikki jang bor: Chorsu va Labzak (`dunyo.js`: `XARITA`, menyudan yoki `?xarita=labzak` bilan tanlanadi). Qolgan darvozalarning xaritalari keyin qo‘shiladi.
+
+Labzak jangi: Labzak darvozasi egasiga har 50 soniyada bir guruh askar (robotlarga 80 soniyada), Taxtapul darvozasi +3 so‘m/s beradi. Ikkalasi ham boshida robotlarniki. O‘yinchiga boshlang‘ich yordam: `YORDAM`.
 
 Qayta turish (`jang.js`: `QAYTA`): shtab birinchi marta qulasa, 3 daqiqa ichida xaroba yonida jangovar qo‘shin dushmansiz 10 soniya tursa, u yarim chidam bilan tiklanadi. Robotlar bazasiga qaytadi (`raqib.js`: `chekin`), shahar 2 guruh askar, egallangan har joy yana bittadan yuboradi. `sinov.mjs` bot necha marta tiklay olganini ko‘rsatadi (`qayta`).
 
 Tarixiy gaplar manbasi (`voqea.js`):
 
-- Darvozalar: [Toshkent shahar hokimiyati](https://tashkent.uz/en/projects/digital/10), [Gates of Tashkent](https://en.wikipedia.org/wiki/Gates_of_Tashkent). Chizmada faqat tartibi, aniq joyi emas.
+- O‘n ikki darvoza (`darvoza.js`): o‘rinlari va nomlari [Gazeta.uz, 1](https://www.gazeta.uz/oz/2021/05/28/ancient-maps/), [2](https://www.gazeta.uz/oz/2021/06/12/ancient-gates/) (K. Fayzullayev, 1865–1866-yil xaritasi asosida); eshigi, xonalari, kalitlari, 1890-yilda buzilgani [Vikipediya](https://ru.wikipedia.org/wiki/Ворота_Ташкента); darvozaxona [uzbekistan.travel](https://uzbekistan.travel/uz/o/qadimiy-toshkentning-darvozasi/); surati saqlanmagani [mytashkent.uz, 2013](https://mytashkent.uz/2013/08/30/istoriya-o-gorodskih-vorotah/); 8 m gacha paxsa devor va Qashqar karvonlari [mytashkent.uz, 2024](https://mytashkent.uz/2024/06/09/starye-istorii-na-novyj-lad/). Modellar aniq nusxa emas, talqin: har darvozaning alohida belgisi (`r`) nomi yoki o‘rnidan olingan. Nomlarning kelib chiqishi (Kamolon, Sag‘bon, Chig‘atoy) bahsli.
+- Darvozalar tartibi: [Toshkent shahar hokimiyati](https://tashkent.uz/en/projects/digital/10), [Gates of Tashkent](https://en.wikipedia.org/wiki/Gates_of_Tashkent). Chizmada faqat tartibi, aniq joyi emas.
 - Loy jangi, 1365: [historyofwar.org](https://www.historyofwar.org/articles/battles_the_mire.html), [Wikipedia](https://en.wikipedia.org/wiki/Battle_of_Tashkent). Natijasi bahsli, shuning uchun “omadsizlik” deyilgan.
 - Jaloliddin, 1221: [Battle of the Indus](https://en.wikipedia.org/wiki/Battle_of_the_Indus), [Iranica](https://iranicaonline.org/articles/jalal-al-din-kvarazmsahi-mengbirni).
 - “Rosti rasti”: [Daryo](https://daryo.uz/VDDAkBJY). “Kuch adolatdadir” tarjimasi bahsli, ishlatilmagan.
@@ -39,6 +45,7 @@ Shtab: Buxoro Arki uslubidagi qo‘rg‘on-saroy. Elektr stansiya: Kalta Minor s
 - `jang.js`: qoidalar va narxlar (`BINO`, `QOSHIN`, `DARAJA`); `raqib.js`: dushmanni boshqaradigan kompyuter. Uchalasi 3D siz ishlaydi
 - `pardoz.js`: rasmga yakuniy ishlov (HDR, burchak soyasi, porlash, rang); `effekt.js`: olov, tutun, kuyik va zanjir izlari. Kompyuter yoki telefon qiynalsa, avval burchak soyasi, keyin aniqlik o‘zi kamayadi
 - `sahna.js`: kamera, tuman, effektlar; `shahar.js`: yer, ko‘p qavatli uylar, obidalar; `tabiat.js`: mahalla uylari, hovlilar va daraxtlar; `shakl.js`: qo‘shin va bino modellari; `memor.js`: milliy memorchilik bo‘laklari (peshtoq, gumbaz, burj, ravoq, girih koshin)
+- `darvoza.js`: 12 darvozaning tarixiy ma’lumoti; modellari `memor.js` dagi `darvozaYasa` da
 - `oyin.js`: boshqaruv, panel, kichik xarita; `voqea.js`: kirish voqeasi va darvozalar chizmasi; `ovoz.js`: tovushlar (WebAudio, yozuvsiz)
 
 `shahar.js` (game) import qilinmaydi: u butun Tashkent Vibe’ni yuklab yuboradi. `JOYLAR` ning nomi va joylashuvi o‘sha `joylash()` dan olinadi.

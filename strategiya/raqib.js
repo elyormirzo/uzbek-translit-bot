@@ -1,9 +1,9 @@
 // Raqib: "Temir to'da" robotlarini boshqaradigan kompyuter. O'yinchi bilan bir xil qoidada o'ynaydi (qurish, buyurtma, buyruq), farqi faqat darajada
 import { QOSHIN, BINO } from './jang.js'
-import { BAZA } from './dunyo.js'
+import { BAZA, YORDAM } from './dunyo.js'
 const hyp = Math.hypot, JOYLAR = [[-34, -14], [36, 6], [-26, 14], [10, 26], [36, -26], [-14, -40], [16, -42], [-40, 34], [38, 34]]
 export class Raqib {
-  constructor(S, j = 1) { this.S = S; this.j = j; this.t = 0; this.hujum = S.daraja.birinchi; this.guruh = S.daraja.guruh; this.tolqin = new Set() }
+  constructor(S, j = 1) { this.S = S; this.j = j; this.t = 0; this.hujum = S.daraja.birinchi + YORDAM.kech; this.guruh = S.daraja.guruh; this.tolqin = new Set() }
   yur(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = this.S, j = this.j, J = S.jam[j], D = S.daraja, men = S.Q.filter(u => u.jamoa === j), jang = men.filter(u => u.tur !== 'yuk'), shtab = S.B.find(b => b.jamoa === j && b.tur === 'shtab'); if (!shtab) return
     if (S.qayta && !this.chekindi) this.chekin()
     // 1. binolar: yo'qotilgani qayta quriladi, elektr yetmasa stansiya

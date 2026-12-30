@@ -1,7 +1,7 @@
 // Qo'shin va binolar shakli: hammasi shu yerda koddan yasaladi, tashqi model yo'q. Oldi -Z tomonda.
 // 0 - Shahar himoyasi (feruza, sutrang), 1 - Temir to'da robotlari (to'q kulrang, binafsha ko'z)
 import * as T from '../game/vendor/three.module.min.js'
-import { ravoq, hoshiya, toldirma, gumbaz, boyin, guldasta, kungura, peshtoq, ustunYogoch, ravoqlar, burj, TOMI, GISHT, GISHT2, FERUZA, LOJUVARD, OQ, YOGOCH, TILLA } from './memor.js'
+import { darvozaYasa, ravoq, hoshiya, toldirma, gumbaz, boyin, guldasta, kungura, peshtoq, ustunYogoch, ravoqlar, burj, TOMI, GISHT, GISHT2, FERUZA, LOJUVARD, OQ, YOGOCH, TILLA } from './memor.js'
 const HP = Math.PI / 2, TAU = Math.PI * 2, M4 = new T.Matrix4(), Q4 = new T.Quaternion(), E3 = new T.Euler(), C = new T.Color()
 // a - jamoa rangi, b - zirh, c - to'q zirh, d - qora metall, e - jez, k - beton, t - tom, m - ochiq metall
 export const RANG = [{ a: '#0f9d90', b: '#8c957f', c: '#626c5e', d: '#2b3032', e: '#b98a3c', k: '#b5ad9c', t: '#48575a', m: '#8b9494', nur: '#ffd98a' }, { a: '#7a2c76', b: '#686773', c: '#504f5a', d: '#1f1e25', e: '#9a93a8', k: '#4a4853', t: '#2e2c36', m: '#7d7889', nur: '#d23cc0' }]
@@ -150,3 +150,5 @@ export function ombor() { const k = new Yig('tosh'); k.b(0, .15, 0, 17, .3, 15, 
 export function sandiqlar() { const k = new Yig('yog'), L = [[-5, 1.1, -3], [-3, 1.1, -3.4], [-4.2, 2.9, -3.1], [4.6, 1.1, -3.6], [2.6, 1.1, -3.2], [0, 1.1, -4], [5, 1.1, -1.4], [3.8, 2.9, -3.3]]; for (const [i, [x, y, z]] of L.entries()) k.b(x, y, z, 1.8, 1.7, 1.8, i % 3 ? '#8f6a41' : '#77552f', { ry: i * .3, e: .08 }); for (let i = 0; i < 5; i++) k.s(-5.5 + i * 1.3, .8, 1.2 + i % 2, .75, '#e2d4b0'); for (let i = 0; i < 7; i++) k.s(3 + i % 4 * 1.1, .75 + (i > 3) * .9, 1.6 + (i % 4 > 1 ? 1 : 0) * .6, .6, i % 2 ? '#4d8f3c' : '#6fae4e'); return mesh(k.tay()) }
 // egallanadigan joy bayrog'i: gazlamasi alohida, rangi egasiniki
 export function ustun() { const k = new Yig('tosh'); k.c(0, .3, 0, 1.6, 1.9, .6, '#d9cdb4', { n: 8, silliq: 0 }); k.c(0, 7, 0, .16, .24, 13, '#e8e2d2', { n: 8 }); k.s(0, 13.7, 0, .42, '#e9b23c'); const G = mesh(k.tay()), g = new T.PlaneGeometry(5.6, 3.2, 8, 1); g.translate(2.9, 0, 0); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#e8e2d2', side: T.DoubleSide })); m.position.y = 11.6; G.add(m); G.userData.mato = m; return G }
+// shahar darvozasi: 12 tasining har biri bir marta yig'iladi
+export function darvoza(d) { const k = kesh['d' + d.id] ||= (() => { const k = new Yig('tosh'); darvozaYasa(k, d); return k.tay() })(); return mesh(k) }
