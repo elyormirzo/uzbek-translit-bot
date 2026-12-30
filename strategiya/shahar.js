@@ -3,11 +3,12 @@ import * as T from '../game/vendor/three.module.min.js'
 import { Build, M as MAT, makeMaterials, rng, sifat, kech } from '../game/real.js'
 import { tayyorla, apartment, house } from '../game/uylar.js'
 import { buildChorsu } from '../game/chorsu.js'
-import { buildAtrof } from '../game/atrof.js'
+import { buildMinora, buildAtrof } from '../game/atrof.js'
 import { mashina } from '../game/mashina.js'
 import { buildTram } from '../game/tramvay.js'
 import { avtobus } from '../game/avtobus.js'
 import { joyla } from '../game/tarmoq.js'
+import { buildOsh } from '../game/oshmarkazi.js'
 import { buildObida } from '../game/obida.js'
 import { buildDiqqat } from '../game/diqqat.js'
 import { buildYangi } from '../game/yangi.js'
@@ -83,9 +84,10 @@ export function shaharQur(tel, dona) {
   for (const I of daraxtlar(D, tel)) S.add(I)
   // obidalar: o'yinning himoyalangan joylari
   const qur = { chorsu: buildChorsu, eskijova: () => buildAtrof(['bozor', 'ESKI JO‘VA BOZORI'], false), sirk: () => buildAtrof(['sirk'], false), qodiriy: () => buildAtrof(['qodiriy'], false) }
-  for (const id of ['shayx', 'jasorat', 'dostlik', 'humo', 'siti']) qur[id] = () => buildDiqqat(id); qur.ippodrom = () => buildYangi('ippodrom')
+  for (const id of ['shayx', 'jasorat', 'dostlik', 'humo', 'siti']) qur[id] = () => buildDiqqat(id); qur.ippodrom = () => buildYangi('ippodrom'); qur.minora = buildMinora; qur.beshqozon = buildOsh
   for (const n of NUQTALAR) { const d = n.darvoza && DARVOZALAR.find(d => d.id === n.id), m = d ? darvoza(d) : qur[n.id]?.().make(!tel); if (!m) continue; if (n.id === 'ippodrom') m.traverse(o => { if (o.material?.emissiveIntensity === .42) o.geometry.computeVertexNormals() }) // bozor tomining normallari nol: qayta hisoblanmasa qora chiqadi
     m.position.set(n.J.X, 0, n.J.Z); m.rotation.y = n.J.a; if (d) m.scale.setScalar(1.28); S.add(m) }
+  if (XARITA === 'boshliq') { const j = JOYLAR.find(j => j.id === 'minor'), m = buildAtrof(['minor'], false).make(!tel); m.position.set(j.X, 0, j.Z); m.rotation.y = j.a; S.add(m) } // Minor masjidi: faqat himoyalangan
   if (XARITA === 'shimol') { const j = JOYLAR.find(j => j.id === 'imom'), m = buildObida('imom').make(!tel); m.position.set(j.X, 0, j.Z); m.rotation.y = j.a; S.add(m) } // Hazrati Imom: egallanmaydi, faqat himoyalangan
   // to'xtab qolgan tramvay va avtobuslar, yo'l chetidagi mashinalar
   for (const t of TOSIQ) { const m = t.tur === 'tram' ? buildTram('ktm', ...(XARITA === 'labzak' ? ['LABZAK', 'XADRA', '10'] : ['CHORSU', 'XADRA', '10'])) : t.tur === 'tram2' ? buildTram('tatra', 'CHORSU', 'BERUNIY', '28') : avtobus(t.tur === 'avtobus' ? 'konekto' : 'o405'); const G = new T.Group(); G.add(m.g || m.G || m); G.position.set(t.x, 0, t.z); G.rotation.y = t.h; S.add(G) }
