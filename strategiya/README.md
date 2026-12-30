@@ -1,6 +1,6 @@
 # Toshkent Qalqoni
 
-Toshkent ko‘chalaridagi real vaqtli strategiya (RTS). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas. Nomi vaqtincha.
+Toshkent ko‘chalaridagi real vaqtli strategiya (RTS). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas.
 
     python3 -m http.server 8000        # loyiha ildizidan: http://localhost:8000/strategiya/
     node strategiya/sinov.mjs          # brauzersiz sinov: balans, yo‘l topish, obidalar himoyasi (yoki: sinov.mjs oson)
