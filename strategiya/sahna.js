@@ -10,15 +10,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2, QIYA 
 
 // Tuman hamma materialga bitta joyda qo'shiladi: ko'rilmagan joy qorong'i, ko'rilgani xira, ayni ko'rinib turgani tiniq
 const tumT = new T.DataTexture(new Uint8Array(FX * FZ * 4), FX, FZ); tumT.minFilter = tumT.magFilter = T.LinearFilter
-const uTum = { value: tumT }, uTq = { value: new T.Vector4(X0, Z0, 1 / (FX * FK), 1 / (FZ * FK)) }, uTk = { value: 0 }
+const uTum = { value: tumT }, uTq = { value: new T.Vector4(X0, Z0, 1 / (FX * FK), 1 / (FZ * FK)) }, uTk = { value: 0 }, uBv = { value: 0 }
 const qilingan = new WeakSet()
 export function tumanla(o) { for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || qilingan.has(m)) continue; qilingan.add(m); const e = m.onBeforeCompile, k = m.customProgramCacheKey(); m.customProgramCacheKey = () => k + 'tuman'
-    m.onBeforeCompile = function (s, R) { e.call(this, s, R); Object.assign(s.uniforms, { uTum, uTq, uTk }); s.vertexShader = 'varying vec2 vTu;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    m.onBeforeCompile = function (s, R) { e.call(this, s, R); Object.assign(s.uniforms, { uTum, uTq, uTk, uBv }); s.vertexShader = 'varying vec2 vTu;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
 vec4 tw=vec4(transformed,1.);
 #ifdef USE_INSTANCING
 tw=instanceMatrix*tw;
 #endif
-vTu=(modelMatrix*tw).xz;`); s.fragmentShader = 'uniform sampler2D uTum;uniform vec4 uTq;uniform float uTk;varying vec2 vTu;\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+vTu=(modelMatrix*tw).xz;`); s.fragmentShader = 'uniform sampler2D uTum;uniform vec4 uTq;uniform float uTk,uBv;varying vec2 vTu;\nfloat bh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+1.),f.x),f.y);}\n' + s.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+vec2 bp=vTu*.0062+vec2(uBv*.012,uBv*.005);gl_FragColor.rgb*=mix(vec3(1.),vec3(.60,.68,.82),smoothstep(.52,.72,bn(bp)*.68+bn(bp*2.7)*.32));
 vec2 tq=(vTu-uTq.xy)*uTq.zw;float tf=texture2D(uTum,tq).r;vec2 tc=smoothstep(vec2(-.004),vec2(.02),tq)*smoothstep(vec2(-.004),vec2(.02),1.-tq);float tch=.16+.84*min(tc.x,tc.y);
 float tl=dot(gl_FragColor.rgb,vec3(.3,.59,.11));vec3 tx=mix(vec3(tl)*vec3(.7,.86,1.1),gl_FragColor.rgb,.3)*.2,tz=vec3(tl)*vec3(.022,.030,.042)+vec3(.0022,.0034,.005);
 gl_FragColor.rgb=mix(gl_FragColor.rgb,tf<.5?mix(tz,tx,smoothstep(0.,.5,tf)):mix(tx,gl_FragColor.rgb,smoothstep(.5,1.,tf)),uTk)*tch;`) }; m.needsUpdate = true } }
@@ -47,7 +48,7 @@ export class Sahna {
       this.tK[i] += (m - this.tK[i]) * k; D[i * 4] = this.tK[i] } tumT.needsUpdate = true }
   // ---------------- har kadr: J holatidan sahnaga. a - ikki qadam orasidagi ulush
   chiz(dt, a, ochiq) {
-    const J = this.J, bor = new Set(), vaqt = this.vaqt = (this.vaqt || 0) + dt
+    const J = this.J, bor = new Set(), vaqt = this.vaqt = (this.vaqt || 0) + dt; uBv.value = vaqt
     for (const u of J.Q) { bor.add(u.id); let g = this.K.get(u.id); if (!g) { const G = qoshin(u.tur, u.jamoa); G.scale.setScalar(u.tur === 'askar' ? 1 : .92); G.traverse(m => m.isMesh && tumanla(m)); this.S.add(G); this.K.set(u.id, g = { G, yol: 0 }) } const G = g.G, D = G.userData; G.visible = ochiq || J.korinadi(u); if (!G.visible) continue
       const x = u._x === undefined ? u.x : u._x + (u.x - u._x) * a, z = u._z === undefined ? u.z : u._z + (u.z - u._z) * a, h = u._h === undefined ? u.h : u._h + farq(u.h - u._h) * a; G.position.set(x, 0, z); G.rotation.y = h; u.ex = x; u.ez = z; const y = (u.yol || 0) - g.yol; g.yol = u.yol || 0
       if (D.burj) { D.burj.rotation.y = farq(u.th - h); const t = u.nish ? Math.max(0, (u.otT || 0) / QOSHIN[u.tur].qurol.tez - .75) : 0; D.burj.position.z = (D.bz ??= D.burj.position.z) + t * (u.tur === 'tank' ? 1.6 : .4) } if (D.oyoq) { g.s = (g.s || 0) + y * .85; const q = Math.min(1, u.v / 4) * .7; D.oyoq[0].rotation.x = Math.sin(g.s) * q; D.oyoq[1].rotation.x = -Math.sin(g.s) * q; G.position.y = Math.abs(Math.cos(g.s)) * q * .25; if (u.nish && u.v < 1) G.rotation.y = u.th } for (const w of D.g) w.rotation.x -= y / D.gr; if (u.tur !== 'askar' && y > 0) { g.iz = (g.iz || 0) + y; if (g.iz > 1.6) { g.iz = 0; this.iz.iz(x, z, h, u.tur === 'tank' ? 1.95 : 1.4, u.tur === 'tank' ? 1 : .5); if (Math.random() < .75) this.zarraQosh(x + Math.sin(h) * 3 + Math.random() * 2 - 1, .7, z + Math.cos(h) * 3 + Math.random() * 2 - 1, 0, .9, 0, 1.3, 4.4, '#a99a7c', .24, 1.1) } } if (D.yuk) { D.yuk.visible = u.yuk > 4; D.yuk.scale.setScalar(.55 + .45 * Math.min(1, u.yuk / 120)); D.yuk.position.y = 1.1 * (1 - D.yuk.scale.x) * 1.4 }

@@ -1,6 +1,6 @@
 // Shahar ko'rinishi: yer (haqiqiy ko'chalar), uylar, obidalar, transport. Obidalar, uylar va tramvay-avtobuslar game/ dagi quruvchilardan olinadi.
 import * as T from '../game/vendor/three.module.min.js'
-import { Build, M as MAT, makeMaterials, tree, rng, sifat, kech } from '../game/real.js'
+import { Build, M as MAT, makeMaterials, rng, sifat, kech } from '../game/real.js'
 import { tayyorla, apartment, house } from '../game/uylar.js'
 import { buildChorsu } from '../game/chorsu.js'
 import { buildAtrof } from '../game/atrof.js'
@@ -8,6 +8,7 @@ import { mashina } from '../game/mashina.js'
 import { buildTram } from '../game/tramvay.js'
 import { avtobus } from '../game/avtobus.js'
 import { joyla } from '../game/tarmoq.js'
+import { mahalla, daraxtlar } from './tabiat.js'
 import { X0, Z0, X1, Z1, KAT, NX, NZ, KATTA, YOLLAR, BAZA, OMBORLAR, NUQTALAR, UYLAR, QATOR, DARAXTLAR, TOSIQ, himoyaTor, kat, TUR } from './dunyo.js'
 const HP = Math.PI / 2, TAU = Math.PI * 2, CH = 70 // CH - yer rasmining xaritadan tashqari chekkasi
 
@@ -18,7 +19,7 @@ export function yerRasm(q) {
   g.fillStyle = '#8f8467'; g.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) dog(X0 - CH + r() * (X1 - X0 + CH * 2), Z0 - CH + r() * (Z1 - Z0 + CH * 2), 5 + r() * 24, ['#6f733f99', '#5c6b3599', '#a5977566', '#75664788'][r() * 4 | 0])
   for (const [x, z] of DARAXTLAR) dog(x, z, 9, '#4d6630cc'); for (const [x, z, w, d] of UYLAR) dog(x, z, Math.max(w, d) * .9, '#8d826c99')
   g.lineCap = g.lineJoin = 'round'
-  for (const [i, P] of himoyaTor.entries()) kop(P, i === 3 || i === 4 ? '#6c7d42' : '#a89d85') // planetariy bog'i va Hazrati Imom oldi ko'kalamzor
+  g.shadowBlur = 5 * q; for (const [i, P] of himoyaTor.entries()) { g.shadowColor = i === 3 || i === 4 ? '#6c7d42' : '#a89d85'; kop(P, i === 3 || i === 4 ? '#6c7d42' : '#a89d85') } g.shadowBlur = 0; g.shadowColor = 'transparent' // planetariy bog'i va Hazrati Imom oldi ko'kalamzor
   for (const [w, P] of YOLLAR) if (w < 5) { yol(P, 5.6, '#7d735c'); yol(P, 4, '#958b75') }
   for (const [w, P] of YOLLAR) if (w >= 5) yol(P, 13, '#a0957e'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2 + 13, '#a39985')
   for (const [w, P] of YOLLAR) if (w >= 5) yol(P, 10.6, '#515252'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2 + 1, '#cfc8b8'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2, '#46484a')
@@ -38,15 +39,15 @@ export function yerRasm(q) {
   return c }
 
 // yer materiali: yaqinda don, tosh, o't va asfalt g'adir-budurligi (rangiga qarab tanlanadi)
-const yerMat = map => { const m = new T.MeshStandardMaterial({ map, roughness: .95 }); m.onBeforeCompile = s => { s.vertexShader = 'varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;'); s.fragmentShader = `varying vec2 vW;
+const yerMat = map => { const m = new T.MeshStandardMaterial({ map, roughness: .95 }); m.onBeforeCompile = s => { s.uniforms.uYo = { value: new T.Vector2(1 / (X1 - X0 + CH * 2), 1 / (Z1 - Z0 + CH * 2)) }; s.vertexShader = 'varying vec2 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;'); s.fragmentShader = `varying vec2 vW;uniform vec2 uYo;
 float yh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float yn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(yh(i),yh(i+vec2(1,0)),f.x),mix(yh(i+vec2(0,1)),yh(i+1.),f.x),f.y);}
 float yb;
 ` + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-vec3 yc=diffuseColor.rgb;float mx=max(yc.r,max(yc.g,yc.b)),mn=min(yc.r,min(yc.g,yc.b)),toy=(mx-mn)/max(mx,.001);float asf=smoothstep(.2,.1,toy),ot=smoothstep(.0,.06,yc.g-yc.r+.035)*(1.-asf);
+vec3 yc=diffuseColor.rgb;{vec2 w=vec2(yn(vW*.22),yn(vW*.22+31.))-.5;w+=(vec2(yn(vW*.9+5.),yn(vW*.9+47.))-.5)*.5;vec3 y2=texture2D(map,vMapUv+w*vec2(7.,-7.)*uYo).rgb;float m1=max(yc.r,yc.g),m2=max(y2.r,y2.g),g1=(min(yc.r,yc.g)-yc.b)/max(m1,.01),g2=(min(y2.r,y2.g)-y2.b)/max(m2,.01);yc=mix(yc,y2,smoothstep(.34,.42,min(g1,g2))*smoothstep(.42,.34,max(m1,m2)));}float mx=max(yc.r,max(yc.g,yc.b)),mn=min(yc.r,min(yc.g,yc.b)),toy=(mx-mn)/max(mx,.001);float asf=smoothstep(.2,.1,toy),ot=smoothstep(.0,.06,yc.g-yc.r+.035)*(1.-asf);
 float uz=1.-smoothstep(.12,.5,fwidth(vW.x)),n1=yn(vW*.13),n2=yn(vW*.7+n1*2.),n3=yn(vW*3.1),n4=yn(vW*9.);
 float don=mix(.5,n4*.55+n3*.45,uz);vec3 tup=yc*(.72+n1*.32+n2*.26);tup*=mix(.86+don*.28,.93+don*.14,asf);
 float ut=smoothstep(.45,.75,n2*.6+n3*.4)*(1.-asf);tup=mix(tup,vec3(.10,.125,.045)*(.6+don*.9),ut*(.22+ot*.5));tup=mix(tup,tup*vec3(1.16,1.05,.88),(1.-asf)*(1.-ot)*n1*.7);
-float tosh=step(.86,yh(floor(vW*2.3)))*uz*(1.-asf)*smoothstep(.5,.2,length(fract(vW*2.3)-.5));tup*=1.+tosh*.45;diffuseColor.rgb=tup;yb=(n2*.10+n3*.022+ut*n3*.03)*uz;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+vec2 tk=floor(vW*1.7);float th=yh(tk);vec2 ts=fract(vW*1.7)-.5-(vec2(yh(tk+7.),yh(tk+19.))-.5)*.6;float tosh=step(.9,th)*uz*(1.-asf)*smoothstep(.2,.08,length(ts*vec2(1.,1.3)));tup*=1.+tosh*(th*6.-5.5);diffuseColor.rgb=tup;yb=(n2*.10+n3*.022+ut*n3*.03)*uz;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec3 R1=cross(q1,normal),R2=cross(normal,q0);float dt=dot(q0,R1);vec3 gr=sign(dt)*(dFdx(yb)*R1+dFdy(yb)*R2);normal=normalize(abs(dt)*normal-gr);}`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.97,.72+don*.2,asf);') }; return m }
 
 // ---------------- hammasini yig'ish
@@ -58,19 +59,18 @@ export function shaharQur(tel, dona) {
   // atrofdagi shahar: Tashkent Vibe xaritasi (xarita.webp, 1 piksel = 1 m, chap yuqori burchagi -1770, -1750)
   new T.TextureLoader().load(new URL('../game/xarita.webp', import.meta.url).href, t => { t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(2315, 2990).rotateX(-HP), new T.MeshBasicMaterial({ map: t, color: '#4a4840' })); m.position.set(-1770 + 1157.5, -.6, -1750 + 1495); dona(m); S.add(m) })
   // katta uylar: haqiqiy fasad (uylar.js materiallari)
-  const kichik = [[], [], []]; for (const [i, [x, z, w, d, n, a]] of UYLAR.entries()) { if (n < 3) { const b = Math.max(1, Math.round(w / Math.max(5.5, d))), e = w / b; for (let q = 0; q < b; q++) { const o = (q + .5) * e - w / 2; kichik[i * 5 % 3].push([x + o * Math.cos(a), z - o * Math.sin(a), e, d, n, a]) } continue }
+  const kichik = []; for (const [i, [x, z, w, d, n, a]] of UYLAR.entries()) { if (n < 3) { const b = Math.max(1, Math.round(w / Math.max(5.5, d))), e = w / b; for (let q = 0; q < b; q++) { const o = (q + .5) * e - w / 2; kichik.push([x + o * Math.cos(a), z - o * Math.sin(a), e, d, n, a, b > 1]) } continue }
     const k = new Build(), h = n * 3.2, H = Math.abs(Math.sin(x * 12.9 + z * 78.2) * 4375.5) % 1, F = H < .42 ? 'ghisht' : H < .74 ? 'panhouse' : 'oqhouse', dv = F === 'ghisht' ? 'ghdevor' : 'devor', c = ['#ffffff', '#fff1d6', '#f8cfb2', '#cbe0ee', '#d2e6cc'][H * 50 % 5 | 0]; k.box(dv, 0, h / 2, 0, w, h, d, c); for (const [ox, oz, ry, l] of [[0, d / 2 + .05, 0, w], [0, -d / 2 - .05, Math.PI, w], [w / 2 + .05, 0, HP, d], [-w / 2 - .05, 0, -HP, d]]) { const g = new T.PlaneGeometry(l, h), u = g.attributes.uv, m = Math.max(1, Math.round(l / 3.2)); for (let j = 0; j < u.count; j++) u.setXY(j, u.getX(j) * m / 2, u.getY(j) * h / 6.4); k.add(F, g, ox, h / 2, oz, c, { uv: 1, ry }) }
     k.box('devor', 0, h + .2, 0, w + .5, .5, d + .7, '#c9c0b0'); k.box('devor', w * .2, h + 1, 0, 2.6, 1.4, 2.4, '#d5cdbd'); k.box('plaster', -w * .2, h + .5, 0, w * .3, .12, d * .5, '#a9a294'); qosh(k, x, z, a) }
   // ko'cha bo'yidagi qator: ko'pi bilan 3 qavat, aks holda uylar ko'chani to'sib qo'yadi
   for (const [i, { k: b, s, t }] of QATOR.entries()) { const k = new Build(), q = rng(i + 3), y = s ? 1 : -1; if (t === 'm') { let z = 0; for (const w of [11, 14, 15]) if (z + w <= b.l + 1) { house(k, q, y, y * (b.e.c + 13), z, w); z += w } } else apartment(k, q, y, y * (b.e.c + 13), 2, Math.min(37, b.l - 1), 3, false); qosh(k, b.X, b.Z, b.h) }
   for (const b of BL.values()) for (const [m, L] of b) { let n = 0; for (const g of L) n += g.attributes.position.count; const G = new T.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = new Float32Array(n * s); let i = 0; for (const g of L) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length } G.setAttribute(k, new T.BufferAttribute(a, s)) } const x = new T.Mesh(G, typeof m === 'string' ? MAT[m] : m); x.castShadow = !tel && m !== 'glass'; x.receiveShadow = true; S.add(x) }
-  // mahalla uylari: tunuka tomli, bitta shakl minglab marta
-  kichik.forEach((L, t) => { if (!L.length) return; const I = new T.InstancedMesh(uyShakl(), new T.MeshStandardMaterial({ map: uyRasm(t), roughness: .9 }), L.length), c = new T.Color(); L.forEach(([x, z, w, d, n, a], i) => { I.setMatrixAt(i, M.compose(V.set(x, 0, z), W.setFromAxisAngle(Y, a), O.set(w, 2.9 * n + (i % 5) * .15, d))); I.setColorAt(i, c.set(['#d8cfbd', '#c9b999', '#bfc4b8', '#d1b9a2'][i * 7 % 4])) }); O.set(1, 1, 1); I.castShadow = I.receiveShadow = true; S.add(I) })
+  for (const m of mahalla(kichik, tel)) S.add(m)
   // daraxtlar: haqiqiy joyida va ko'cha bo'ylab
-  const D = [...DARAXTLAR]; for (const e of KATTA) for (let u = 14; u < e.L - 10; u += 15) for (const s of [-1, 1]) { const [x, z] = joyla(e, u + r() * 4, s * (e.c + 5.2)), k = kat(x, z); if (k < 0 || TUR[k] || OMBORLAR.some(o => Math.hypot(o.x - x, o.z - z) < 14) || r() < .3) continue; D.push([x, z]) }
-  for (let i = 3; i < UYLAR.length; i += tel ? 9 : 4) { const [x, z, w, d] = UYLAR[i], a = r() * TAU, R = Math.max(w, d) * .5 + 3.5, X = x + Math.cos(a) * R, Y = z + Math.sin(a) * R, k = kat(X, Y); if (k >= 0 && !TUR[k] && !BAZA.some(b => Math.hypot(b.x - X, b.z - Y) < b.r + 6)) D.push([X, Y]) }
-  if (MAT.leaf?.color) { MAT.leaf.color.setRGB(1.75, 1.7, 1.15); MAT.leaf.alphaTest = .26; MAT.leaf.roughness = .9 }
-  [0, 1].forEach(t => { const k = new Build(); tree(k, rng(31 + t * 7), 0, 0, 9); const G = k.geos(), KV = new Map(); D.forEach((d, i) => { if (i % 2 !== t) return; const q = Math.floor((d[0] - X0) / 130) + '/' + Math.floor((d[1] - Z0) / 130); KV.has(q) ? KV.get(q).push(d) : KV.set(q, [d]) }); /* kvartal bo'yicha: ekrandan tashqaridagisi chizilmaydi */ for (const L of KV.values()) for (const [m, g] of G) { const I = new T.InstancedMesh(g, typeof m === 'string' ? MAT[m] : m, L.length); L.forEach(([x, z], i) => I.setMatrixAt(i, M.compose(V.set(x, 0, z), W.setFromAxisAngle(Y, i * 2.4), O.setScalar(.62 + (i * 37 % 10) / 28)))); O.set(1, 1, 1); I.castShadow = !tel; I.receiveShadow = !tel; I.computeBoundingSphere(); S.add(I) } })
+  const D = [...DARAXTLAR]; for (const e of KATTA) for (let u = 14; u < e.L - 10; u += 15) for (const s of [-1, 1]) { const [x, z] = joyla(e, u + r() * 4, s * (e.c + 5.2)), k = kat(x, z), nTer = r() < .22 ? 1 : 0; if (k < 0 || TUR[k] || OMBORLAR.some(o => Math.hypot(o.x - x, o.z - z) < 14) || r() < .3) continue; D.push([x, z, nTer]) }
+  for (let i = 3; i < UYLAR.length; i += tel ? 9 : 4) { const [x, z, w, d] = UYLAR[i], a = r() * TAU, R = Math.max(w, d) * .5 + 3.5, X = x + Math.cos(a) * R, Y = z + Math.sin(a) * R, k = kat(X, Y); if (k >= 0 && !TUR[k] && !BAZA.some(b => Math.hypot(b.x - X, b.z - Y) < b.r + 6)) D.push([X, Y, r() < .16 ? 1 : 2]) }
+  if (MAT.leaf?.color) { MAT.leaf.color.setRGB(2.3, 2.5, 1.5); MAT.leaf.alphaTest = .24; MAT.leaf.roughness = .9 }
+  for (const I of daraxtlar(D, tel)) S.add(I)
   // obidalar: o'yinning himoyalangan joylari
   const qur = { chorsu: buildChorsu, eskijova: () => buildAtrof(['bozor', 'ESKI JO‘VA BOZORI'], false), sirk: () => buildAtrof(['sirk'], false), qodiriy: () => buildAtrof(['qodiriy'], false) }
   for (const n of NUQTALAR) { const m = qur[n.id]().make(!tel); m.position.set(n.J.X, 0, n.J.Z); m.rotation.y = n.J.a; S.add(m) }
@@ -78,9 +78,3 @@ export function shaharQur(tel, dona) {
   for (const t of TOSIQ) { const m = t.tur === 'tram' ? buildTram('ktm', 'CHORSU', 'XADRA', '10') : t.tur === 'tram2' ? buildTram('tatra', 'CHORSU', 'BERUNIY', '28') : avtobus(t.tur === 'avtobus' ? 'konekto' : 'o405'); const G = new T.Group(); G.add(m.g || m.G || m); G.position.set(t.x, 0, t.z); G.rotation.y = t.h; S.add(G) }
   const MT = ['kobalt', 'lasetti', 'jentra', 'desyatka', 'neksiya2'], MR = ['#ecebe7', '#ecebe7', '#a9afb3', '#26292d', '#b3262a', '#ecebe7']; let nm = 0; for (const e of KATTA) for (let u = 30; u < e.L - 26 && nm < (tel ? 10 : 22); u += 47) { const s = nm % 2 ? 1 : -1, [x, z] = joyla(e, u, s * (e.c + 3.1)), k = kat(x, z); if (k < 0 || TUR[k] === 2 || TUR[k] === 4 || NUQTALAR.some(n => Math.hypot(n.x - x, n.z - z) < 30) || OMBORLAR.some(o => Math.hypot(o.kx - x, o.kz - z) < 22)) continue; const m = mashina(MT[nm % MT.length], MR[nm % MR.length]); m.position.set(x, .05, z); m.rotation.y = e.h + (s < 0 ? Math.PI : 0); S.add(m); nm++ }
   S.traverse(o => { if (o.isMesh) dona(o) }); S.updateMatrixWorld(true); S.traverse(o => { o.matrixAutoUpdate = false }); return { S, yer } }
-const TOM = ['#82888a', '#85483a', '#5b7383']
-const uyRasm = t => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'), r = rng(t + 5); g.fillStyle = '#efe8da'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#8f8577'; g.fillRect(0, 114, 128, 14); const R = ['#3f7fa6', '#4d8a5f', '#6e4a30'][t]; for (const x of [12, 90]) { g.fillStyle = '#fbf7ee'; g.fillRect(x - 4, 36, 34, 48); g.fillStyle = R; g.fillRect(x - 1, 39, 28, 42); g.fillStyle = '#27333b'; g.fillRect(x + 2, 42, 22, 36); g.fillStyle = R; g.fillRect(x + 11.5, 42, 3, 36) } g.fillStyle = R; g.fillRect(52, 40, 25, 74); g.fillStyle = TOM[t]; g.fillRect(128, 0, 128, 128); for (let x = 128; x < 256; x += 5) { g.fillStyle = '#0002'; g.fillRect(x, 0, 2, 128); g.fillStyle = '#fff2'; g.fillRect(x + 2.5, 0, 1, 128) } for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(60,40,25,${r() * .16})`; g.fillRect(128 + r() * 128, r() * 128, 4 + r() * 14, 2 + r() * 8) } const q = new T.CanvasTexture(c); q.colorSpace = T.SRGBColorSpace; q.anisotropy = 4; return q }
-const uyShakl = () => { const p = [], u = [], q = (A, B) => { for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...A[i]); u.push(...B[i]) } }, D = [[0, 0], [.5, 0], [.5, 1], [0, 1]], N = [[.02, .2], [.03, .2], [.03, .95], [.02, .95]], O = [[.5, 0], [1, 0], [1, 1], [.5, 1]], t = 1.42, e = .54
-  q([[-.5, 0, .5], [.5, 0, .5], [.5, 1, .5], [-.5, 1, .5]], D); q([[.5, 0, -.5], [-.5, 0, -.5], [-.5, 1, -.5], [.5, 1, -.5]], D); q([[.5, 0, .5], [.5, 0, -.5], [.5, 1, -.5], [.5, 1, .5]], N); q([[-.5, 0, -.5], [-.5, 0, .5], [-.5, 1, .5], [-.5, 1, -.5]], N)
-  for (const s of [1, -1]) { const A = [[s * .5, 1, .5], [s * .5, 1, -.5], [s * .5, t, 0]]; if (s < 0) A.reverse(); p.push(...A.flat()); u.push(.02, .8, .03, .8, .025, .95) } q([[-.52, .96, e], [.52, .96, e], [.52, t, 0], [-.52, t, 0]], O); q([[.52, .96, -e], [-.52, .96, -e], [-.52, t, 0], [.52, t, 0]], O)
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.computeVertexNormals(); return g }
