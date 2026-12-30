@@ -7,6 +7,7 @@ import { buildDiqqat } from '../game/diqqat.js'
 import { daraxtlar } from './tabiat.js'
 import { X0, Z0, X1, Z1, XARITA } from './dunyo.js'
 import { DARVOZALAR } from './darvoza.js'
+import { tuya } from './karvon.js'
 import { darvoza, qoshin, ustun, RANG } from './shakl.js'
 const HP = Math.PI / 2
 // darvoza va orqadagi binolar: [quruvchi, x, z, o'lcham]
@@ -14,8 +15,9 @@ const MINORA = [() => buildMinora(), -46, -215, .74], UZB = [() => buildAtrof(['
 const TUR = {
   chorsu: ['kokcha', [[() => buildChorsu(), 30, -62, .8], MINORA, [UZB[0], 95, -150, .9]]],
   labzak: ['labzak', [[() => buildAtrof(['sirk'], false), 34, -62, .85], MINORA, [UZB[0], 100, -150, .9]]],
-  samarqand: ['samarqand', [[() => buildDiqqat('dostlik'), 36, -66, .85], MINORA, [SITI[0], 95, -190, .8]]],
-  beshyogoch: ['beshyogoch', [[() => buildDiqqat('humo'), 36, -62, .85], MINORA, [SITI[0], 80, -170, .85]]]
+  samarqand: ['samarqand', [[() => buildChorsu(), 30, -62, .8], MINORA, [SITI[0], 95, -190, .8]]],
+  beshyogoch: ['beshyogoch', [[() => buildDiqqat('humo'), 36, -62, .85], MINORA, [SITI[0], 80, -170, .85]]],
+  qashqar: ['qashqar', [[() => buildAtrof(['teatr'], false), 36, -66, .85], MINORA, [UZB[0], 98, -150, .9]], 1]
 }
 const osmon = () => new T.Mesh(new T.SphereGeometry(900, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
@@ -54,16 +56,17 @@ export class Menyu {
     const S = this.S = new T.Scene(), G = new T.Group(); G.position.set((X0 + X1) / 2, 0, (Z0 + Z1) / 2 + 60); S.add(G); this.G = G; S.environment = env; S.environmentIntensity = .42; S.fog = new T.Fog('#8d6a68', 110, 520)
     this.kam = new T.PerspectiveCamera(34, 1, 1, 2000); S.add(new T.HemisphereLight('#8fb0d8', '#6b5136', .8)); const q = new T.DirectionalLight('#ffb877', 4.6); q.position.set(-70, 52, 62); q.castShadow = true; q.shadow.mapSize.setScalar(tel ? 1024 : 2048); Object.assign(q.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 5, far: 260 }); q.shadow.bias = -.0006; q.shadow.normalBias = .4; q.shadow.autoUpdate = false; q.shadow.needsUpdate = true; G.add(q, q.target)
     G.add(osmon(), yer()); const u = new T.Mesh(new T.CircleGeometry(880, 40).rotateX(-HP), new T.MeshStandardMaterial({ color: '#7d6c4c', roughness: 1 })); u.position.y = -.25; G.add(u)
-    const [id, L] = TUR[XARITA], qoy = (o, x, z, h = 0, s = 1) => { o.position.set(x, 0, z); o.rotation.y = h; o.scale.setScalar(s); G.add(o); return o }
+    const [id, L, tuyalar] = TUR[XARITA], qoy = (o, x, z, h = 0, s = 1) => { o.position.set(x, 0, z); o.rotation.y = h; o.scale.setScalar(s); G.add(o); return o }
     qoy(darvoza(DARVOZALAR.find(d => d.id === id)), 0, 0, 0, 1.5).traverse(m => m.isMesh && (m.castShadow = m.receiveShadow = true)); const n = new T.PointLight('#ffb35c', 260, 40, 1.8); n.position.set(0, 6, -5); G.add(n)
     for (const [f, x, z, s] of L) { const o = f().make(false); qoy(o, x, z, HP, s) }
     // ufq bo'sh qolmasin: bog'lar
     { const D = [], P = G.position; for (let i = 0; i < (tel ? 130 : 260); i++) { const x = (Math.random() - .5) * 420, z = -40 - Math.random() * 230; if (Math.abs(x) < 12 || L.some(([, a, b, s]) => Math.abs(x - a + 16) < 86 * s && z < b + 16 && z > b - 104 * s)) continue; D.push([P.x + x, P.z + z, i % 5 ? 0 : 1]) } for (let i = 0; i < 9; i++) for (const s of [-1, 1]) D.push([P.x + s * (34 + i * 9), P.z - 6 + (i * 7 % 5) * 4, i % 3 ? 0 : 1]); for (const I of daraxtlar(D, tel)) S.add(I) }
     // qo'shin: darvozadan chiqib kelyapti
-    for (const [t, x, z, h] of [['tank', -11, 21, .16], ['tank', 11.5, 19, -.2], ['razvedka', 0, 25, .05], ['raketali', 21, 9, -.3], ['raketali', -21, 11, .28], ['askar', -4.4, 33, 0], ['askar', 4.6, 32, 0], ['askar', -13, 33, .1], ['askar', 13.4, 31, -.12], ['askar', 0, 14, 0], ['askar', 0, 7, 0]]) qoy(qoshin(t, 0), x, z, Math.PI + h, t === 'askar' ? 1.12 : 1).traverse(m => m.isMesh && (m.castShadow = m.receiveShadow = true))
+    for (const [t, x, z, h] of [['tank', -11, 21, .16], ['tank', 11.5, 19, -.2], ['razvedka', 0, 25, .05], ['raketali', 21, 9, -.3], ['raketali', -21, 11, .28], ['askar', -4.4, 33, 0], ['askar', 4.6, 32, 0], ['askar', -13, 33, .1], ['askar', 13.4, 31, -.12], ['askar', 0, 14, 0], ['askar', 0, 7, 0]]) if (!tuyalar || x < 5) qoy(qoshin(t, 0), x, z, Math.PI + h, t === 'askar' ? 1.12 : 1).traverse(m => m.isMesh && (m.castShadow = m.receiveShadow = true))
     const U = this.U = ulkan(); U.G.position.set(21, -8, -178); U.G.rotation.y = -.1; G.add(U.G); G.add(U.nur)
     // havoda uchqun va chang
     { const n = this.n = tel ? 70 : 150, p = new Float32Array(n * 3); this.u = Array.from({ length: n }, () => [Math.random() * 110 - 55, Math.random() * 46, Math.random() * 70 - 24, .4 + Math.random()]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); this.uch = new T.Points(g, new T.PointsMaterial({ color: new T.Color('#ffb45a').multiplyScalar(3), size: .32, transparent: true, opacity: .8, depthWrite: false, blending: T.AdditiveBlending, fog: false })); this.uch.frustumCulled = false; G.add(this.uch) }
+    if (tuyalar) for (const [i, x, z, h] of [[0, 9.5, 29, .25], [1, 14, 20.5, .45], [2, 18.5, 12, .45]]) qoy(tuya(i), x, z, Math.PI + h, 1.25).traverse(m => m.isMesh && (m.castShadow = m.receiveShadow = true)) // Qashqar yo'li karvoni
     this.B = [[-8.5, 9], [8.5, 9]].map(([x, z]) => { const o = qoy(ustun(), x, z, 0, .95); o.userData.mato.material.color.set(RANG[0].a); return o.userData.mato })
     G.updateMatrixWorld(true); G.traverse(o => { o.matrixAutoUpdate = false }); for (const o of [U.G, U.B, U.k, U.nur]) o.matrixAutoUpdate = true
   }

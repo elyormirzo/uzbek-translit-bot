@@ -30,7 +30,7 @@ const TUSH = { tosh: [0, .9, 2.4], temir: [.75, .38, 0], zirh: [.35, .5, 1.5], m
 // faqat ingichka qirra yeyiladi, katta qiya yuza emas
 const ingichka = (P, i) => { let m = 9; for (let a = 0; a < 3; a++) { const b = i + a, c = i + (a + 1) % 3; m = Math.min(m, Math.hypot(P.getX(b) - P.getX(c), P.getY(b) - P.getY(c), P.getZ(b) - P.getZ(c))) } return m < .42 }
 // Yig: bo'laklarni bitta geometriyaga yig'adi. nur - o'zi yonadigan bo'laklar alohida, x - material turi
-class Yig {
+export class Yig {
   constructor(x = 'zirh') { this.L = [[], []]; this.x = x }
   q(g, x, y, z, c, o = {}) { g = g.index ? g.toNonIndexed() : g; const UV = g.attributes.uv; g.deleteAttribute('uv'); if (!g.attributes.normal || !o.silliq) g.computeVertexNormals(); const N = g.attributes.normal, n = N.count, X = new Float32Array(n * 4), t = TUSH[o.x || this.x]; for (let i = 0; i < n; i++) { const e = !o.nur && o.qirra && ingichka(g.attributes.position, i - i % 3) && Math.max(Math.abs(N.getX(i)), Math.abs(N.getY(i)), Math.abs(N.getZ(i))) < .95 ? 1 : 0; X[i * 4] = t[0]; X[i * 4 + 1] = t[1]; X[i * 4 + 2] = e; X[i * 4 + 3] = o.ch ?? t[2] } g.setAttribute('xil', new T.BufferAttribute(X, 4)); { const P = g.attributes.position, U = new Float32Array(n * 2); for (let i = 0; i < n; i += 3) { const ax = Math.abs(N.getX(i)), ay = Math.abs(N.getY(i)), az = Math.abs(N.getZ(i)); for (let j = i; j < i + 3; j++) { if (o.uv && UV) { U[j * 2] = UV.getX(j) * o.uv[0]; U[j * 2 + 1] = UV.getY(j) * o.uv[1] } else { U[j * 2] = ay > ax && ay > az ? P.getX(j) : ax > az ? P.getZ(j) : P.getX(j); U[j * 2 + 1] = ay > ax && ay > az ? P.getZ(j) : P.getY(j) } } } g.setAttribute('ux', new T.BufferAttribute(U, 2)) }
     g.applyMatrix4(M4.compose(new T.Vector3(x, y, z), Q4.setFromEuler(E3.set(o.rx || 0, o.ry || 0, o.rz || 0)), new T.Vector3(1, 1, 1))); C.set(c); const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.toArray(a, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); this.L[+!!o.nur].push(g); return this }
@@ -44,7 +44,7 @@ class Yig {
   s(x, y, z, r, c, o = {}) { return this.q(new T.SphereGeometry(r, o.n || 14, 10, 0, TAU, 0, o.yarim ? HP : Math.PI), x, y, z, c, { silliq: 1, ch: 0, ...o }) }
   tay() { return this.L.map(L => { if (!L.length) return null; let n = 0; for (const g of L) n += g.attributes.position.count; const G = new T.BufferGeometry(); for (const [k, q] of [['position', 3], ['normal', 3], ['color', 3], ['xil', 4], ['ux', 2]]) { const a = new Float32Array(n * q); let i = 0; for (const g of L) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length } G.setAttribute(k, new T.BufferAttribute(a, q)) } return G }) }
 }
-const mesh = P => { const G = new T.Group(); P.forEach((g, i) => { if (!g) return; const m = new T.Mesh(g, i ? nurli : jism); m.castShadow = !i; m.receiveShadow = !i; G.add(m) }); return G }
+export const mesh = P => { const G = new T.Group(); P.forEach((g, i) => { if (!g) return; const m = new T.Mesh(g, i ? nurli : jism); m.castShadow = !i; m.receiveShadow = !i; G.add(m) }); return G }
 // koshin naqshi: yon tomonga qator romblar
 const naqsh = (k, x, y, z0, z1, s, c) => { for (let z = z0; z <= z1 + .01; z += s * 1.5) k.b(x, y, z, .08, s * .72, s * .72, c, { rx: Math.PI / 4, e: 0, ch: 0 }) }
 

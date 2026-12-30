@@ -5,7 +5,7 @@ Ishchi nom. Oldingi nomi: Toshkent Qalqoni.
 Toshkent ko‘chalaridagi real vaqtli strategiya (RTS). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas.
 
     python3 -m http.server 8000        # loyiha ildizidan: http://localhost:8000/strategiya/
-    node strategiya/sinov.mjs          # (boshqa xarita: XARITA=labzak, samarqand yoki beshyogoch)
+    node strategiya/sinov.mjs          # (boshqa xarita: XARITA=labzak, samarqand, beshyogoch yoki qashqar)
                                        # brauzersiz sinov: balans, yo‘l topish, obidalar himoyasi (yoki: sinov.mjs oson)
 
 `game/` dagi fayllar faqat o‘qiladi, o‘zgartirilmaydi.
@@ -24,13 +24,15 @@ Chorsu atrofi (740 × 690 m), 6 bino (shtab, elektr stansiya, kazarma, zavod, om
 
 ## Mazmuni
 
-Bosh g‘oya: shahar yengilsa ham qayta turadi. Temir to‘da eski Toshkentning o‘n ikki darvozasini egallagan, o‘yinchi Chorsudan boshlab ularni ozod qiladi. Hozir to‘rt jang bor: Chorsu, Labzak, Samarqand va Beshyog‘och (`dunyo.js`: `XARITA`, menyudan yoki `?xarita=samarqand` bilan tanlanadi). Qolgan darvozalarning xaritalari keyin qo‘shiladi.
+Bosh g‘oya: shahar yengilsa ham qayta turadi. Temir to‘da eski Toshkentning o‘n ikki darvozasini egallagan, o‘yinchi Chorsudan boshlab ularni ozod qiladi. Hozir besh jang bor: Chorsu, Labzak, Samarqand, Beshyog‘och va Qashqar (`dunyo.js`: `XARITA`, menyudan yoki `?xarita=samarqand` bilan tanlanadi). Qolgan darvozalarning xaritalari keyin qo‘shiladi.
 
 Labzak jangi: Labzak darvozasi egasiga har 50 soniyada bir guruh askar (robotlarga 80 soniyada), Taxtapul darvozasi +3 so‘m/s beradi. Ikkalasi ham boshida robotlarniki. O‘yinchiga boshlang‘ich yordam: `YORDAM`.
 
 Samarqand jangi: Samarqand darvozasi +4 so‘m/s, Kamolon darvozasi har 50 soniyada bir guruh askar beradi (nomi kamonsozlardan degan talqinga ishora). O‘yin ko‘chalari siyrak: Samarqand darvozasi Qoratosh ko‘chasiga, Kamolon Bunyodkor ko‘chasiga taxminan qo‘yilgan, haqiqiy o‘rni ko‘rgazma matnida.
 
 Beshyog‘och jangi: Anhor (`dunyo.js`: `SUV`, `suv.js`) maydonni ikkiga bo‘ladi, undan faqat to‘rt ko‘prikdan o‘tiladi. Uchtasi haqiqiy katta ko‘chalarda, to‘rtinchisi o‘yin uchun kengaytirilgan mahalla yo‘li. Beshyog‘och darvozasi har 50 soniyada bir guruh askar, Qo‘ymas +4 so‘m/s beradi. Darvozalar o‘rni taxminiy: Beshyog‘och Furqat ko‘chasida, Qo‘ymas Anhorning chap qirg‘og‘ida, Islom Karimov ko‘chasida (haqiqiysi shimolroqda, Senat yaqinida).
+
+Qashqar jangi: Qashqar darvozasidan vaqti-vaqti bilan tuyali karvon chiqadi (`dunyo.js`: `KARVON`, `jang.js`: `karvonYur`, `karvon.js`). Yonida qaysi tomon qo‘shini 3 soniya yolg‘iz tursa, karvon o‘sha tomon qo‘rg‘oniga buriladi va yetib borsa 400 so‘m beradi. Karvonga o‘q uzilmaydi. Darvozalar o‘rni taxminiy: Qashqar Amir Temur shoh ko‘chasida, Qo‘qon Navoiy ko‘chasining janubida. Karvonlar aynan Qashqar darvozasidan kirgani manbada bor, Qo‘qon darvozasigacha yurishi o‘yin uchun o‘ylangan. Mustaqillik maydoni ataylab maydondan tashqarida qoldirilgan.
 
 Bosh ekran (`menyu.js`): tanlangan jangning darvozasi, qo‘shin, orqada teleminora va boshqa taniqli binolar, Temir to‘da boshlig‘i va u olib qo‘ygan darvoza kaliti. Joylashuvi haqiqiy emas, yig‘ma tasvir.
 

@@ -1,7 +1,7 @@
-// Brauzersiz sinov: node strategiya/sinov.mjs (boshqa jang: XARITA=labzak, samarqand yoki beshyogoch). sinov.mjs orta yangi - bot faqat yangi qurollar bilan (eski - ularsiz). Har darajada bir necha partiya: o'yinchi o'rnida oddiy bot o'ynaydi
+// Brauzersiz sinov: node strategiya/sinov.mjs (boshqa jang: XARITA=labzak, samarqand, beshyogoch yoki qashqar). sinov.mjs orta yangi - bot faqat yangi qurollar bilan (eski - ularsiz). Har darajada bir necha partiya: o'yinchi o'rnida oddiy bot o'ynaydi
 import { Jang, QOSHIN, QAYTA } from './jang.js'
 import { Raqib } from './raqib.js'
-import { BAZA, YUR, kat, HIMOYA, otsaBoladi, XARITA, OMBORLAR, NUQTALAR, maydon, eng } from './dunyo.js'
+import { BAZA, YUR, kat, HIMOYA, otsaBoladi, XARITA, OMBORLAR, NUQTALAR, KARVON, maydon, eng } from './dunyo.js'
 const xato = []; const tek = (s, m) => { if (!s && !xato.includes(m)) xato.push(m) }
 function partiya(daraja, bot, yangi, maxT = 1500) {
   const S = new Jang(daraja), R = new Raqib(S); let t = 0, eng = 0, bosh = performance.now(), n = 0, tuzoq = 0, guruh = 10
@@ -24,6 +24,12 @@ console.table(D.flatMap(d => [...Array.from({ length: 8 }, (_, i) => partiya(d, 
   S = yangi(); qula(S); for (const u of S.jangchi()) u.hp = 0; yurit(S, 1); tek(S.tugadi === 'maglub', 'qo‘shinsiz ham davom etdi'); S = yangi(); qula(S); for (const u of S.jangchi()) { u.x = OMBORLAR[4].kx; u.z = OMBORLAR[4].kz; u.ord = { t: 'qoriq', x: u.x, z: u.z, r: 0 } } yurit(S, QAYTA.muddat + 5); tek(S.tugadi === 'maglub', 'muddat tugasa ham davom etdi'); S = yangi(); qula(S); qula(S, 1); tek(S.tugadi === 'galaba', 'chekinishda yutib bo‘lmadi') }
 // hamma ombor va joyga bazalardan yetib bo'ladimi
 for (const [n, b] of BAZA.entries()) for (const o of [...OMBORLAR.map(o => [o.nom, o.kx, o.kz]), ...NUQTALAR.map(q => [q.nom, q.x, q.z])]) { const d = maydon(0, o[1], o[2])[eng(YUR[0], b.x, b.z)]; tek(d < 1e8, `${o[0]} ga ${n}-bazadan yo‘l yo‘q`) }
+for (const o of [...OMBORLAR.map(o => [o.nom, o.kx, o.kz]), ...NUQTALAR.map(q => [q.nom, q.x, q.z])]) tek(kat(o[1], o[2]) >= 0, `${o[0]} xaritadan tashqarida`)
+// karvon: egasiz bo'lsa Qo'qonga ketadi, yonida turgan tomon qo'rg'oniga olib boradi, dushman tortib oladi
+if (KARVON) { const yangi = () => { const S = new Jang('oson'); S.Q = []; S.jam[1].pul = -1e9; for (let i = 0; i < 2400 && !S.karvon; i++) S.yur(.05); S.voqea.length = 0; return S }, kut = (S, t, s) => { for (let i = 0; i < s * 20; i++) { S.yur(.05); if (S.voqea.some(v => v.t === t)) return true } return false }
+  let S = yangi(); tek(S.karvon, 'karvon chiqmadi'); tek(kut(S, 'karvonKetdi', 160), 'egasiz karvon Qo‘qonga yetmadi'); tek(!S.karvon && kut(S, 'karvon', KARVON.oraliq + 5), 'keyingi karvon chiqmadi')
+  S = yangi(); let k = S.karvon; const u = S.tug(0, 'razvedka', k.x, k.z + 8); u.hp = u.max = 1e6; S.qoriqla([u], k); tek(kut(S, 'karvonOldi', 20) && k.ega === 0, 'karvon olinmadi'); const p = S.jam[0].pul; for (const b of S.B) if (b.jamoa) b.otT = 1e9; tek(kut(S, 'karvonKeldi', 220), 'karvon qo‘rg‘onga yetmadi'); tek(S.jam[0].pul - p >= KARVON.pul, 'karvon puli tushmadi')
+  S = yangi(); k = S.karvon; const a = S.tug(0, 'razvedka', k.x, k.z + 8); S.qoriqla([a], k); kut(S, 'karvonOldi', 20); a.hp = 0; S.voqea.length = 0; const y = S.tug(1, 'razvedka', k.x, k.z + 8); S.qoriqla([y], k); tek(kut(S, 'karvonOldi', 10) && k.ega === 1, 'dushman karvonni ololmadi'); tek(kut(S, 'karvonKeldi', 220), 'karvon dushmanga yetmadi') }
 // uchlik: teng pulga jang, ochiq ko'chada
 const duel = (a, b) => { let y = 0; for (let k = 0; k < 6; k++) { const S = new Jang('oson'); S.Q = []; S.jam[1].pul = -1e9; const P = 3000, q = (t, j, x) => { const L = []; for (let i = 0; i < P / QOSHIN[t].narx; i++) L.push(S.tug(j, t, x + (i % 3) * 7 * (j ? 1 : -1), -495 + (i / 3 | 0) * 6 % 18)); return L }; const A = q(a, 0, -1390), B = q(b, 1, -1330); S.yubor(A, -1330, -486, 'hujum'); S.yubor(B, -1390, -486, 'hujum'); for (let i = 0; i < 2400 && S.Q.some(u => u.jamoa) && S.Q.some(u => !u.jamoa); i++) S.yur(.05); y += S.Q.some(u => !u.jamoa) && !S.Q.some(u => u.jamoa) } return y }
 if (XARITA === 'chorsu') for (const [a, b] of [['askar', 'tank'], ['tank', 'razvedka'], ['razvedka', 'askar']]) { const y = duel(a, b), z = 6 - duel(b, a); console.log(`${a} > ${b}: chapdan ${y}/6, o‘ngdan ${z}/6`); tek(y + z >= 9, `${a} ${b} dan ustun emas`) }

@@ -1,5 +1,5 @@
 // Jang qoidalari: binolar, qo'shin, pul, elektr, tuman, otishma. Chizmaydi va tovush chiqarmaydi: bo'lgan ishlarni `voqea` ro'yxatiga yozadi.
-import { X0, Z0, KAT, NX, NZ, X1, Z1, N, kat, markaz, TUR, HIMOYA, YUR, BAZA, YORDAM, OMBORLAR, NUQTALAR, maydon, eng, ochiq, otsaBoladi, keyingi, safla, tozalaKesh } from './dunyo.js'
+import { X0, Z0, KAT, NX, NZ, X1, Z1, N, kat, markaz, TUR, HIMOYA, YUR, BAZA, YORDAM, OMBORLAR, NUQTALAR, KARVON, maydon, eng, ochiq, otsaBoladi, keyingi, safla, tozalaKesh } from './dunyo.js'
 const hyp = Math.hypot, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2
 export const farq = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a }
 
@@ -88,6 +88,7 @@ export class Jang {
     for (const o of this.ombor) o.bor = Math.min(OMBORSIG, o.bor + 3 * dt)
     for (const b of this.B) { const J = this.jam[b.jamoa], S = BINO[b.tur]; if (!b.bitdi) { b.foiz += dt / S.vaqt * J.kuch; b.hp = Math.min(b.max, b.hp + S.hp * .85 * dt / S.vaqt * J.kuch); if (b.foiz >= 1) { b.foiz = 1; b.bitdi = true; this.elektr(); this.xabar('bitdi', { b }) } } else if (S.qurol) this.binoOt(b, S.qurol, b.tur === 'minora' ? dt * J.kuch : dt) }
     for (const J of this.jam) for (const joy in J.navbat) { const L = J.navbat[joy], U = this.B.filter(b => b.jamoa === J.j && b.tur === joy && b.bitdi); if (!L.length || !U.length) continue; const q = L[0]; q.t += dt * J.kuch * (1 + (U.length - 1) * .6) / QOSHIN[q.tur].vaqt; if (q.t >= 1) { L.shift(); const b = U[J.ch = ((J.ch || 0) + 1) % U.length], u = this.tug(J.j, q.tur, b.x + (Math.random() - .5) * 8, b.z + b.rz + 5); if (q.tur !== 'yuk' && !J.j) { const y = J.yig || { x: b.x, z: b.z + b.rz + 13 }; this.yubor([u], y.x + (Math.random() - .5) * 12, y.z + (Math.random() - .5) * 8) } this.xabar('tayyor', { u }) } }
+    if (KARVON) this.karvonYur(dt)
     this.nuqtalar(dt); for (const u of this.Q) this.birlik(u, dt); this.itar(dt); this.uchir(dt)
     if (this.B.some(b => b.hp <= 0) || this.Q.some(u => u.hp <= 0)) this.tozala()
     if (this.qayta && !this.tugadi) this.tikla(dt)
@@ -110,6 +111,13 @@ export class Jang {
       // darvozabonlar: darvozani ushlab turgan tomonga vaqti-vaqti bilan bir guruh askar
       if (n.foyda === 'askar' && n.ega >= 0 && (n.t = (n.t || 0) + dt) > (n.ega ? 80 : 50)) { n.t = 0; if (!n.ega || this.Q.filter(u => u.jamoa && qurolli(u)).length < this.daraja.max) { const u = this.tug(n.ega, 'askar', n.x, n.z); if (!n.ega) this.xabar('tayyor', { u }) } }
       if (n.ega >= 0) { if (n.pul) { this.jam[n.ega].pul += n.pul * dt * (n.ega ? this.daraja.kirim : 1); if (!n.ega) this.hisob.topdi += n.pul * dt } if (n.foyda === 'dam') for (const u of this.Q) if (u.jamoa === n.ega && u.hp < u.max && hyp(u.x - n.x, u.z - n.z) < 42) u.hp = Math.min(u.max, u.hp + u.max * .035 * dt) } } }
+  // ---------------- karvon: unga o'q uzilmaydi. Yonida bir tomonning qo'shini 3 soniya yolg'iz tursa, o'sha tomon qo'rg'oniga buriladi, yetib borsa pul beradi
+  karvonYur(dt) { const K = KARVON; let k = this.karvon; if (!k) { if ((this.karT = (this.karT ?? K.birinchi) - dt) > 0) return; const n = this.nuqta.find(q => q.id === K.dan), m = markaz(eng(YUR[0], n.x, n.z)); k = this.karvon = { id: this.id++, tur: 'karvon', hp: 1, max: 1, x: m[0], z: m[1], h: 0, v: 0, r: 3, ega: -1, kim: -1, foiz: 0, tiq: 0, yol: 0 }; this.xabar('karvon', { k }); return }
+    const S = [0, 0]; if (k.yol > K.chiqish) for (const u of this.Q) if (qurolli(u) && hyp(u.x - k.x, u.z - k.z) < K.r) S[u.jamoa]++; const j = S[0] && !S[1] ? 0 : S[1] && !S[0] ? 1 : -1
+    if (j >= 0 && j !== k.ega) { if (k.kim !== j) { k.kim = j; k.foiz = 0 } if ((k.foiz += dt / 3) >= 1) { const e = k.ega; k.ega = j; k.foiz = 0; k.yp = null; this.xabar('karvonOldi', { k, j, eski: e }) } } else k.foiz = Math.max(0, k.foiz - dt / 3)
+    const b = k.ega < 0 ? this.nuqta.find(q => q.id === K.ga) : this.B.find(q => q.jamoa === k.ega && q.tur === 'shtab') || BAZA[k.ega], x = b.x, z = b.z + (b.bino ? b.rz + 5 : 0), D = maydon(0, x, z)[kat(k.x, k.z)]
+    if (D < 3 || k.tiq > 12) { if (k.ega >= 0 && D < 12) { const p = Math.round(K.pul * (k.ega ? this.daraja.kirim : 1)); this.jam[k.ega].pul += p; if (!k.ega) this.hisob.topdi += p; this.xabar('karvonKeldi', { k, p }) } else this.xabar('karvonKetdi', { k }); k.hp = 0; this.karvon = null; this.karT = K.oraliq; return }
+    this.bor(k, { yer: 0, tez: 7.5, bur: 2.4 }, x, z, dt) }
   // ---------------- bitta birlik
   panja() { const P = this.P = new Map(); for (const u of this.Q) { const k = (Math.floor(u.x / 40) + 500) * 1000 + Math.floor(u.z / 40) + 500; let L = P.get(k); if (!L) P.set(k, L = []); L.push(u) } }
   *atrof(x, z, r) { const a = Math.floor((x - r) / 40) + 500, b = Math.floor((x + r) / 40) + 500, c = Math.floor((z - r) / 40) + 500, d = Math.floor((z + r) / 40) + 500; for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const L = this.P.get(i * 1000 + j); if (L) yield* L } }
@@ -147,7 +155,7 @@ export class Jang {
     if (o.t === 'nishon') o = u.ord = { t: 'qoriq', x: u.x, z: u.z, r: 45 }
     if (u.qT <= 0) { u.qT = .4; let m = 1e9; u.tz = null; if (o.t === 'tuzat') u.tz = o.n; else for (const L of [this.Q, this.B]) for (const n of L) { if (n.jamoa !== u.jamoa || !kerak(n)) continue; const d = masofa(u, n) + (n.bino ? 6 : 0); if (d < Math.max(W.uzoq + 6, o.t === 'qoriq' && o.r ? o.r + 15 : 0) && d < m) { m = d; u.tz = n } } }
     const n = u.tz && kerak(u.tz) ? u.tz : null, d = n ? masofa(u, n) : 1e9; u.ish = d < W.uzoq; if (u.ish) n.hp = Math.min(n.max, n.hp + (n.bino ? W.bino : W.mashina) * dt); u.th = burnol(u.th, n ? Math.atan2(u.x - n.x, u.z - n.z) : u.h, dt * 4)
-    let x = null, z; if (o.t === 'yur' || o.t === 'hujum') { if (hyp(u.x - o.x, u.z - o.z) < 1.6 || u.tiq > 1.4) u.ord = { t: 'qoriq', x: u.x, z: u.z, r: 45 }; else { x = o.x; z = o.z } }
+    let x = null, z; if (o.t === 'yur' || o.t === 'hujum') { const d = hyp(u.x - o.x, u.z - o.z); if (d < 9) o.y = (o.y || 0) + dt /* manzilni boshqa mashina egallagan bo'lsa, itarishib turmaydi */; if (d < 1.6 || u.tiq > 1.4 || o.y > 3) u.ord = { t: 'qoriq', x: u.x, z: u.z, r: 45 }; else { x = o.x; z = o.z } }
     else if (o.t === 'kuzat') { if (o.n.hp <= 0) { const q = this.Q.filter(w => w.jamoa === u.jamoa && qurolli(w) && w.hp > 0 && hyp(w.x - u.x, w.z - u.z) < 90)[0]; u.ord = q ? { t: 'kuzat', n: q } : { t: 'qoriq', x: u.x, z: u.z, r: 45 } } else if (n && d > 8 && d < 30) { x = n.x; z = n.z } else if (hyp(u.x - o.n.x, u.z - o.n.z) > 14 + u.r) { x = o.n.x; z = o.n.z } }
     else if (n && (o.t === 'tuzat' || o.r && hyp(n.x - o.x, n.z - o.z) < o.r + 20)) { if (d > 8) { x = n.x; z = n.z + (n.bino ? n.rz + 3 : 0) } } else if (o.t === 'qoriq' && o.r && hyp(u.x - o.x, u.z - o.z) > 7) { x = o.x; z = o.z }
     if (x === null) { this.sekin(u, dt); u.tiq = 0 } else this.bor(u, S, x, z, dt, u.ord) }

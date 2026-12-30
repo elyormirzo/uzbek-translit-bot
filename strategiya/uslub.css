@@ -56,3 +56,5 @@ h1 span{display:block;font-size:.36em;line-height:1.3;color:#5fd6c8;margin-top:1
 #daraja button[aria-checked=true]{background:none;color:#ffd98a;font-weight:700;border-bottom-color:var(--zar)}
 #daraja svg{width:17px;height:14px;fill:currentColor;flex:none}#daraja svg .yoq{opacity:.28}
 @media(max-width:640px){#bosh h1{margin-bottom:max(150px,27vh)}#xarita button{padding:7px 9px;column-gap:8px;min-height:52px}#xarita i{font-size:20px}#xarita b{font-size:15px}.darajaQ{margin:8px 0 10px}}
+#xarita button:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:640px){#bosh h1 span{color:#a6fff0;text-shadow:0 0 3px #04181a,0 1px 10px #04181a,0 0 18px #04181a}}

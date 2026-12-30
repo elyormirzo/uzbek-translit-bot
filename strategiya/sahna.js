@@ -6,6 +6,7 @@ import { DARVOZALAR } from './darvoza.js'
 import { FX, FZ, FK, QOSHIN, BINO, farq } from './jang.js'
 import { darvoza, qoshin, bino, ombor, sandiqlar, ustun, RANG } from './shakl.js'
 import { shaharQur } from './shahar.js'
+import { KarvonK } from './karvon.js'
 import { Menyu } from './menyu.js'
 import { Pardoz } from './pardoz.js'
 import { Izlar, zarraMat } from './effekt.js'
@@ -60,6 +61,7 @@ export class Sahna {
     for (const b of J.B) { bor.add(b.id); let g = this.K.get(b.id); if (!g) { const G = bino(b.tur, b.jamoa); G.position.set(b.x, 0, b.z); G.traverse(m => m.isMesh && tumanla(m)); this.S.add(G); this.K.set(b.id, g = { G, b, y: 0 }) } const G = g.G; if (ochiq || J.korinadi(b)) g.kord = true; G.visible = !!g.kord; g.y += ((b.bitdi ? 1 : .12 + b.foiz * .8) - g.y) * Math.min(1, dt * 6); G.scale.y = g.y; if (G.userData.burj) G.userData.burj.rotation.y = b.th
       const kr = ochiq || J.korinadi(b); if (!kr) continue; if (!b.bitdi && Math.random() < dt * 9) this.tutun(b.x + (Math.random() - .5) * b.rx * 2, 1 + Math.random() * 4, b.z + b.rz * Math.random(), 1.3, '#cdbf9d', 1); if (b.hp < b.max * .55 && b.bitdi && Math.random() < dt * 8) this.tutun(b.x + Math.sin(b.id) * b.rx * .5, G.userData.h * .6, b.z, 2, '#262423', 3); if (b.tur === 'elektr' && b.bitdi && !b.jamoa && Math.random() < dt * 5) this.tutun(b.x - 1 + (Math.random() < .5 ? 3.6 : -3.6), 11, b.z - 1.7, 1.1, '#d5d8d6', 3) }
     for (const [id, g] of this.K) if (!bor.has(id)) { if (g.b && !ochiq && !J.korinadi(g.b)) continue; this.S.remove(g.G); this.K.delete(id) }
+    { const k = J.karvon; if (k && !this.karvon) this.S.add((this.karvon = new KarvonK(tumanla)).G); if (this.karvon) this.karvon.G.visible = !!k; if (k) { k.ex = k._x === undefined ? k.x : k._x + (k.x - k._x) * a; k.ez = k._z === undefined ? k.z : k._z + (k.z - k._z) * a; this.karvon.yur(k, k.ex, k.ez, vaqt, (x, z) => ochiq || J.korinadi({ jamoa: 1, x, z })) } }
     J.nuqta.forEach((n, i) => { const m = this.nuq[i].userData.mato, p = m.geometry.attributes.position; m.material.color.set(n.ega < 0 ? '#efe7d3' : RANG[n.ega].a); m.position.y = 11.6 - (n.ega < 0 ? 0 : (1 - n.foiz) * 6); for (let j = 0; j < p.count; j++) { const x = p.getX(j); p.setZ(j, Math.sin(vaqt * 5 - x * 1.4 + i) * .12 * x) } p.needsUpdate = true })
     J.ombor.forEach((o, i) => { const s = this.omb[i], k = .25 + .75 * o.bor / 1500; s.scale.y += (k - s.scale.y) * .1 })
     this.oqlar(J, a, ochiq); this.zarra(dt); this.iz.yur(dt)
