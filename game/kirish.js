@@ -245,8 +245,10 @@ export class Lobby {
   open(name, up, chiq = false) {
     if (this.body) this.scene.remove(...this.body); const sg = this.sg = up ? 1 : -1, s = STY[name] || DEF, [a, c, e] = s.light; this.stairs = !!s.zina; this.hemi.color.set(c); this.hemi.intensity = a; this.sun.color.set(c); this.sun.intensity = a; this.scene.environmentIntensity = e
     const tri = Array.isArray(s.tn); for (const l of this.leaf) l.visible = !tri; for (const g of this.arm) g.visible = tri; this.leaf[0].material.color.set(s.tn === 2 ? '#e8b9b4' : '#a9d8e4')
-    this.st = s.zina ? [] : ESC.map(x => new Steps(x, 0, EZ, RISE, sg, s.old)); this.body = [(shell[name + up] ||= hall(name, up)).make(false), ...this.st.map(s => s.m)]; this.scene.add(...this.body); this.t = 0; this.z = 4.6; this.x = 0; this.phase = 'walk'; this.tap = 0; this.h = 0; this.done = false; this.v = 0; this.r = this.nr = 0; this.chiq = chiq; if (chiq) { this.phase = 'qayt'; this.h = H + .4; this.z = EZ - this.h }
+    this.st = s.zina ? [] : ESC.map(x => new Steps(x, 0, EZ, RISE, sg, s.old)); this.body = [(shell[name + up] ||= hall(name, up)).make(false), ...this.st.map(s => s.m)]; this.scene.add(...this.body); this.t = 0; this.z = 4.6; this.x = 0; this.phase = 'walk'; this.tap = 0; this.h = 0; this.done = this.otgan = false; this.v = 0; this.r = this.nr = 0; this.chiq = chiq; if (chiq) { this.phase = 'qayt'; this.h = H + .4; this.z = EZ - this.h }
   }
+  // boshqa yo'ldan yer ostida o'tish: turniketsiz, to'g'ri eskalatorga
+  tranzit() { this.phase = 'ride'; this.h = -.1; this.z = EZ; this.otgan = true }
   touch() { if (this.phase !== 'card') return false; this.phase = 'tap'; this.tap = 0; return true }
   // qadam: 'card' - kutish, 'in' - ichkarida, 'ride' - eskalatorda; tugasa true
   step(dt, calm) {

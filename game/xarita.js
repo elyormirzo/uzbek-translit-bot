@@ -28,7 +28,7 @@ export class Xarita {
     c.onpointerup = c.onpointercancel = e => { B.delete(e.pointerId); if (B.size) oldin = orta() }
     c.onwheel = e => { e.preventDefault(); this.zum(Math.exp(-clamp(e.deltaY, -120, 120) * .0022), e.clientX, e.clientY) }
     c.onclick = e => { if (yur > 7) { yur = 0; return } this.bos(e.clientX, e.clientY) }
-    $('kPlus').onclick = () => this.zum(1.5); $('kMin').onclick = () => this.zum(1 / 1.5); $('kMen').onclick = () => { this.cx = sh.men.x; this.cz = sh.men.z; this.k = Math.max(this.k, this.k0 * 1.9); this.chiz() }
+    $('kTur').onclick = () => { sh.nv.piyoda = !sh.nv.piyoda; sh.nv.yol = null; this.chiz() }; $('kPlus').onclick = () => this.zum(1.5); $('kMin').onclick = () => this.zum(1 / 1.5); $('kMen').onclick = () => { this.cx = sh.men.x; this.cz = sh.men.z; this.k = Math.max(this.k, this.k0 * 1.9); this.chiz() }
     addEventListener('resize', () => { if (!$('katta').hidden) { this.olcham(); this.chiz() } })
   }
   och() { this.k = 0; this.olcham(); const m = this.sh.men; this.k = Math.max(this.k0, Math.min(this.W / 620, 1.2)); this.cx = m.x; this.cz = m.z; this.chiz() }
@@ -41,6 +41,9 @@ export class Xarita {
     const sh = this.sh, b = $('kKart').getBoundingClientRect(), x = (X - b.left) * this.q, y = (Y - b.top) * this.q, p = this.joy(); let m = 24 * this.q, J = null; for (const o of this.J) { const [a, c] = p(o.cx, o.cz), d = Math.hypot(a - x, c - y); if (d < m) { m = d; J = o } } J ||= (this.N || []).find(n => x > n.x0 && x < n.x1 && y > n.y0 && y < n.y1)?.J
     if (!J) { const Q = clamp((x / this.q - this.W / 2) / this.k + this.cx, X0 + 60, X0 + XW - 60), Z = clamp((y / this.q - this.H / 2) / this.k + this.cz, Z0 + 60, Z0 + ZW - 60), n = sh.nishon; J = n && !n.id && Math.hypot(n.cx - Q, n.cz - Z) * this.k < 20 ? n : { cx: Q, cz: Z, nom: 'Belgilangan joy' } }
     sh.nishon = sh.nishon === J ? null : J; sh.nv.tozala(); this.chiz()
+  }
+  // o'z mashinasi turgan joy
+  mashina(v) { const sh = this.sh; sh.nishon = { cx: v.x, cz: v.z, nom: v.nom.replace('O‘zingizning', 'Mashinangiz') }; sh.nv.tozala(); this.cx = v.x; this.cz = v.z; this.k = Math.max(this.k, .9); this.chiz()
   }
   fon(g, p, k, w, h) { // k - kanvas pikseli/m
     g.fillStyle = '#f1eee6'; g.fillRect(0, 0, w, h); const i = k < .5 && this.mk || this.im, [x, y] = p(X0, Z0); if (i.width && this.mk) { const s = i.width / XW, a = Math.max(0, -x / k), b = Math.max(0, -y / k), c = Math.min(XW, (w - x) / k), d = Math.min(ZW, (h - y) / k); g.imageSmoothingQuality = 'high'; if (c > a && d > b) g.drawImage(i, a * s, b * s, (c - a) * s, (d - b) * s, x + a * k, y + b * k, (c - a) * k, (d - b) * k) }
@@ -72,7 +75,7 @@ export class Xarita {
     this.men(g, ...p(m.x, m.z), 11 * q); sh.nv.chiz(g, p, 0, 11 * q)
     // masshtab chizig'i
     { const M = [20, 50, 100, 200, 500].findLast(v => v * this.k < 110) || 20, l = M * k, x = 12 * q, y = h - 14 * q; for (const [a, b] of [[5, '#ffffffcc'], [2, '#20242c']]) { g.lineWidth = a * q; g.strokeStyle = b; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x, y - 5 * q); g.lineTo(x, y); g.lineTo(x + l, y); g.lineTo(x + l, y - 5 * q); g.stroke() } g.font = `700 ${12 * q}px "PT Sans",sans-serif`; g.textAlign = 'left'; g.lineWidth = 3 * q; g.strokeStyle = '#ffffffcc'; g.strokeText(M + ' m', x + 5 * q, y - 6 * q); g.fillStyle = '#20242c'; g.fillText(M + ' m', x + 5 * q, y - 6 * q); g.font = `${10.5 * q}px "PT Sans",sans-serif`; g.textAlign = 'right'; g.strokeText('© OpenStreetMap contributors', w - 62 * q, h - 6 * q); g.fillStyle = '#4a4f58'; g.fillText('© OpenStreetMap contributors', w - 62 * q, h - 6 * q) }
-    const n = sh.nishon, f = sh.vz.f; $('kBekor').hidden = !f; $('kNish').hidden = !n; $('kYop').textContent = n ? 'Yo‘lga chiqish' : 'Yopish'; $('kVaz').textContent = n ? `${n.nom}: ${sh.nv.masofa()}${m.tr ? '' : ' piyoda'}` : f ? sh.vz.manzil()?.nom || '' : 'Boradigan joyni bosing. Sariq belgi: yordam kerak'
+    const n = sh.nishon, f = sh.vz.f; $('kBekor').hidden = !f; $('kNish').hidden = !n; $('kMash').hidden = !sh.tr.some(v => v.oz && v !== m.tr); $('kTur').hidden = !sh.nv.saf || !!m.tr; $('kTur').textContent = sh.nv.piyoda ? 'Transportda borish' : 'Piyoda borish'; const tf = sh.nv.tarif(); $('kYop').textContent = n ? 'Yo‘lga chiqish' : 'Yopish'; $('kVaz').textContent = tf ? `${(n || sh.vz.manzil())?.nom}: ${tf}` : n ? `${n.nom}: ${sh.nv.masofa()}${m.tr ? '' : ' piyoda'}` : f ? sh.vz.manzil()?.nom || '' : 'Boradigan joyni bosing. Sariq belgi: yordam kerak'
   }
   men(g, x, y, r) { const sh = this.sh, a = sh.tepada ? sh.yaw + Math.PI : sh.men.a; g.save(); g.translate(x, y); g.shadowColor = '#000a'; g.shadowBlur = r * .5; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.shadowBlur = 0; g.rotate(-a + Math.PI); g.fillStyle = '#1a73e8'; g.beginPath(); g.moveTo(0, -r * .78); g.lineTo(r * .56, r * .58); g.lineTo(0, r * .28); g.lineTo(-r * .56, r * .58); g.closePath(); g.fill(); g.restore() }
   mini() { // burchakdagi kichik xarita
