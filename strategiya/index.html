@@ -16,7 +16,7 @@
   <div class="son" id="tok" title="Elektr: ishlatilgani / bor"><i class="chaqmoq"></i><b id="tokSon">0/0</b><span class="yol"><span id="tokYol"></span></span></div>
   <div class="son" id="soat">0:00</div>
 </div>
-<div id="tugma" class="hud"><button id="ovozB" aria-label="Ovoz">Ovoz</button><button id="toxtaB" aria-label="To‘xtatish">Pauza</button></div>
+<div id="tugma" class="hud"><button class="tugmaB" id="ovozB" aria-label="Ovoz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.500 2 1.500 4 0 6"/></svg><span>Ovoz</span></button><button class="tugmaB" id="toxtaB" aria-label="To‘xtatish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pauza</span></button></div>
 <div id="vazifa" class="hud"></div>
 <div id="xabarlar" class="hud" aria-live="polite"></div>
 
@@ -25,10 +25,10 @@
   <div id="ong">
     <div id="buyruqlar">
       <div id="tanlov"></div>
-      <button data-b="hujum" title="A">Hujum</button><button data-b="qoriq" title="G">Qo‘riqlash</button><button data-b="toxta" title="S">To‘xta</button><button data-b="bekor" title="Esc">Bekor</button>
+      <button class="tugmaB" data-b="hujum" title="A"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>Hujum</button><button class="tugmaB" data-b="qoriq" title="G"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/></svg>Qo‘riqlash</button><button class="tugmaB" data-b="toxta" title="S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>To‘xta</button><button class="tugmaB" data-b="bekor" title="Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Bekor</button>
     </div>
     <div id="joylash" hidden><span id="joylashNom"></span><button id="qurB">Shu yerga qurish</button><button id="qurmaB">Bekor</button></div>
-    <div id="tezkor"><button id="todaB">Ramka</button><button id="hammaB">Butun qo‘shin</button><button id="uyB">Baza</button></div>
+    <div id="tezkor"><button class="tugmaB" id="todaB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Ramka</button><button class="tugmaB" id="hammaB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14l7-6 7 6M5 20l7-6 7 6"/></svg>Butun qo‘shin</button><button class="tugmaB" id="uyB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Baza</button></div>
     <div id="kartalar"></div>
   </div>
 </div>
