@@ -1,0 +1,112 @@
+// Jang maydoni: Chorsu atrofi. Haqiqiy ko'chalar, uylar va obidalar o'rni game/ dagi ma'lumotdan olinadi (OpenStreetMap, ODbL).
+// Bu fayl hech narsa chizmaydi: katakli xarita, yo'l topish va joylar ro'yxati. Shuning uchun Node'da ham ishlaydi (sinov.mjs).
+import { KOCHA, kochaOl, joyla, ich, joylash, anhor } from '../game/tarmoq.js'
+import { QATORLAR, UY, YOL, DARAXT } from '../game/binolar.js'
+import { bolaklar, qatorTor } from '../game/reja.js'
+
+// ---------------- chegara va kataklar (4 m)
+export const X0 = -1700, Z0 = -1010, KAT = 4, NX = 185, NZ = 172, X1 = X0 + NX * KAT, Z1 = Z0 + NZ * KAT, N = NX * NZ
+export const kat = (x, z) => { const i = Math.floor((x - X0) / KAT), j = Math.floor((z - Z0) / KAT); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : j * NX + i }
+export const markaz = k => [X0 + (k % NX + .5) * KAT, Z0 + ((k / NX | 0) + .5) * KAT]
+const uzoq = (a, b, c, d) => Math.hypot(a - c, b - d)
+
+// ---------------- obidalar va joylar. Nomlar game/shahar.js dagi JOYLAR bilan bir xil. shahar.js import qilinmaydi:
+// u butun Tashkent Vibe'ni (30 MB atrofida) ortidan tortib keladi, joylashuv esa tarmoq.js dagi joylash() dan keladi.
+const HAMMA = ['eskijova', 'sirk', 'navoiy', 'vokzal', 'sergeli', 'chorsu', 'anhor', 'mustaqil', 'xiyobon', 'imom', 'qodiriy', 'minor', 'sayil', 'ippodrom', 'tashmi', 'minora', 'beshqozon', 'dostlik', 'jasorat', 'muzey', 'shayx', 'sobor', 'humo', 'siti']
+export const JOYLAR = HAMMA.map(id => joylash({ id, ...(id === 'sayil' && { dx: -100 }), ...(id === 'beshqozon' && { dz: 60 }) }))
+const J = id => JOYLAR.find(q => q.id === id)
+// egallanadigan joylar: foydasi `foyda` da
+export const NUQTALAR = [
+  { id: 'chorsu', nom: 'Chorsu bozori', foyda: 'pul', pul: 3, izoh: 'har soniyada +3 so‘m' },
+  { id: 'eskijova', nom: 'Eski Jo‘va bozori', foyda: 'pul', pul: 2, izoh: 'har soniyada +2 so‘m' },
+  { id: 'qodiriy', nom: 'Planetariy', foyda: 'koz', koz: 210, izoh: 'teleskop atrofdagi tumanni ochadi' },
+  { id: 'sirk', nom: 'Toshkent sirki', foyda: 'dam', izoh: 'yonidagi qo‘shin tiklanadi' }
+].map(q => { const j = J(q.id), [x, z] = j.k(0, -20); return { ...q, J: j, x, z, r: 24 } })
+
+// ---------------- ko'chalar
+export const KATTA = KOCHA.filter(e => Math.max(e.a.x, e.b.x) > X0 - 60 && Math.min(e.a.x, e.b.x) < X1 + 60 && Math.max(e.a.z, e.b.z) > Z0 - 60 && Math.min(e.a.z, e.b.z) < Z1 + 60)
+const son = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return Array.from(new Int16Array(u.buffer), v => v / 10) }
+const yaqin = P => P.some(([x, z]) => x > X0 - 80 && x < X1 + 80 && z > Z0 - 80 && z < Z1 + 80)
+export const YOLLAR = (() => { const A = son(YOL), L = []; for (let i = 0; i < A.length;) { const w = A[i++], n = Math.round(A[i++] * 10), P = []; for (let k = 0; k < n; k++, i += 2) P.push([A[i], A[i + 1]]); if (yaqin(P)) L.push([w, P]) } return L })()
+// ulagichlar: xaritada katta ko'chaga yetmay uzilib qolgan yo'llar. Chorsu orqasidagisi aylanma yo'l bo'lib xizmat qiladi
+for (const P of [[[-1607, -851], [-1597, -879]], [[-1443, -496], [-1450, -472], [-1480, -455]], [[-1550, -445], [-1590, -470], [-1650, -556]], [[-1112, -850], [-1138, -812]], [[-1150, -890], [-1236, -905]], [[-1665, -668], [-1696, -690]], [[-1480, -779], [-1468, -812]], [[-1533, -707], [-1510, -697], [-1426, -628], [-1482, -548]]]) YOLLAR.push([8, P])
+
+// ---------------- bazalar: tekis maydon
+export const BAZA = [{ x: -1512, z: -447, r: 58 }, { x: -1108, z: -884, r: 60 }]
+
+// ---------------- yuk omborlari: ko'cha chetida
+export const OMBORLAR = [
+  ['Chorsu ombori', 'chor', 'xadra', .3, 1], ['Xadra ombori', 'furq', 'xadra', .84, -1], ['Zarqaynar ombori', 'zarq', 'qora', .5, -1],
+  ['Eski Jo‘va ombori', 'zarq', 'sagbon', .26, -1], ['Sebzor ombori', 'xadra', 'sebz', .2, -1], ['Qodiriy ombori', 'sebz', 'qod1', .22, 1]
+].map(([nom, a, b, f, yon], id) => { const e = kochaOl(a, b), t = e.a.n === a, u = (t ? f : 1 - f) * e.L, s = t ? yon : -yon, [x, z] = joyla(e, u, s * (e.c + 13)), [kx, kz] = joyla(e, u, s * (e.c - 3)); return { id, nom, x, z, kx, kz, h: e.h + (s > 0 ? -Math.PI / 2 : Math.PI / 2) } })
+
+// ---------------- kataklar turi: 0 yopiq, 1 katta ko'cha, 2 ko'cha, 3 tor ko'cha (faqat piyoda), 4 baza maydoni
+export const TUR = new Uint8Array(N)
+export const HIMOYA = new Uint8Array(N) // obida va masjidlar: qurib ham, otib ham bo'lmaydi
+export const himoyaTor = []
+{
+  const tort = (w, x0, x1, z0, z1) => { for (let x = x0; x <= x1; x += 2) for (let z = z0; z <= z1; z += 2) { const k = kat(...w(x, z)); if (k >= 0) HIMOYA[k] = 1 } himoyaTor.push([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(p => w(...p))) }
+  for (const id of ['chorsu', 'eskijova', 'sirk', 'qodiriy', 'imom']) { const j = J(id); tort(j.w, j.c + 3, 106, -102, 62) }
+  tort(J('chorsu').w, -62, -17, -60, 24) // Ko'kaldosh madrasasi
+}
+const chiziqda = (P, f, r) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], L = Math.hypot(c - a, d - b) || 1, n = Math.ceil(L / 2); for (let q = 0; q <= n; q++) { const x = a + (c - a) * q / n, z = b + (d - b) * q / n; for (let i = -Math.ceil(r / KAT); i <= Math.ceil(r / KAT); i++) for (let j = -Math.ceil(r / KAT); j <= Math.ceil(r / KAT); j++) { const k = kat(x + i * KAT, z + j * KAT); if (k < 0) continue; const m = markaz(k); if (uzoq(m[0], m[1], x, z) <= r) f(k) } } } }
+for (const [w, P] of YOLLAR) if (w < 5) chiziqda(P, k => { if (!TUR[k] && !HIMOYA[k]) TUR[k] = 3 }, 2.9)
+for (const [w, P] of YOLLAR) if (w >= 5) chiziqda(P, k => { if (!HIMOYA[k]) TUR[k] = 2 }, 5.6)
+BAZA.forEach(b => { for (let k = 0; k < N; k++) { const [x, z] = markaz(k); if (uzoq(x, z, b.x, b.z) < b.r && !HIMOYA[k]) TUR[k] = 4 } })
+for (let k = 0; k < N; k++) { const [x, z] = markaz(k); for (const e of KATTA) { const [u, l] = ich(e, x, z); if (u > -e.c && u < e.L + e.c && Math.abs(l) < e.c + 1.5) { TUR[k] = 1; HIMOYA[k] = 0; break } } }
+// eskirgan tramvay va avtobus: yo'l o'rtasidagi pana
+export const TOSIQ = [['xadra', 'nav1', .3, 0, 'tram'], ['berun', 'chor', .82, 0, 'tram2'], ['xadra', 'sebz', .55, -3.4, 'avtobus'], ['sebz', 'qora', .36, 3.4, 'avtobus2']].map(([a, b, f, l, tur]) => { const e = kochaOl(a, b), u = (e.a.n === a ? f : 1 - f) * e.L, [x, z] = joyla(e, u, l), L = tur[0] === 't' ? 15 : 11; for (let q = -L / 2; q <= L / 2; q += 1.5) { const k = kat(...joyla(e, u + q, l)); if (k >= 0) TUR[k] = 0 } return { x, z, h: e.h, tur } })
+for (const o of OMBORLAR) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const k = kat(o.x + i * 3.4, o.z + j * 3.4); if (k >= 0 && TUR[k] !== 1) TUR[k] = 0 }
+
+// ---------------- uylar: [x, z, eni, bo'yi, qavati, burchak]. Yo'l, baza, ombor va obida ustidagilari olinmaydi
+export const UYLAR = (() => {
+  const b = atob(UY), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const V = new DataView(u.buffer), L = []
+  for (let i = 0; i < u.length; i += 8) {
+    const x = V.getInt16(i, true) / 10, z = V.getInt16(i + 2, true) / 10; if (x < X0 - 50 || x > X1 + 50 || z < Z0 - 70 || z > Z1 + 40) continue
+    const w = u[i + 4] / 4, d = u[i + 5] / 4, a = (u[i + 6] + .5) / 256 * Math.PI, C = Math.cos(a), S = Math.sin(a); let yoq = false
+    for (let p = 0; p <= 4 && !yoq; p++) for (let q = 0; q <= 4; q++) { const lx = (p / 4 - .5) * w, lz = (q / 4 - .5) * d, k = kat(x + lx * C + lz * S, z - lx * S + lz * C); if (k >= 0 && (HIMOYA[k] || TUR[k] && TUR[k] !== 3)) { yoq = true; break } }
+    if (yoq || OMBORLAR.some(o => uzoq(o.x, o.z, x, z) < 11 + Math.max(w, d) / 2)) continue; L.push([x, z, w, d, Math.min(4, u[i + 7]), a])
+  } return L })()
+// uy ustiga tushgan tor ko'cha kataklari yopiladi
+for (const [x, z, w, d, , a] of UYLAR) { const C = Math.cos(a), S = Math.sin(a); for (let lx = -w / 2 + 1; lx <= w / 2 - 1; lx += 2) for (let lz = -d / 2 + 1; lz <= d / 2 - 1; lz += 2) { const k = kat(x + lx * C + lz * S, z - lx * S + lz * C); if (k >= 0 && TUR[k] === 3) TUR[k] = 0 } }
+// ko'cha bo'yidagi uylar qatori (game/reja.js): baza, ombor va yo'l ustiga tushmaganlari
+export const QATOR = (() => { const L = []; bolaklar(JOYLAR, anhor(J('anhor'))).forEach((k, i) => { for (const s of [0, 1]) { const t = QATORLAR[i * 2 + s]; if (t === '0' || t === undefined) continue; const [cx, cz] = k.w((s ? 1 : -1) * (k.e.c + 20), -k.l / 2); if (cx < X0 - 30 || cx > X1 + 30 || cz < Z0 - 30 || cz > Z1 + 30) continue
+  const [a, b, c, d] = qatorTor(k, s); let yoq = false; for (let x = a; x <= b; x += 3) for (let z = c; z <= d; z += 3) { const q = kat(...k.w(x, z)); if (q >= 0 && (HIMOYA[q] || TUR[q] === 2 || TUR[q] === 1 || TUR[q] === 4)) yoq = true } if (yoq || OMBORLAR.some(o => uzoq(o.x, o.z, cx, cz) < 30)) continue; L.push({ k, s, t }) } }); return L })()
+for (const { k, s } of QATOR) { const [a, b, c, d] = qatorTor(k, s); for (let x = a; x <= b; x += 2) for (let z = c; z <= d; z += 2) { const q = kat(...k.w(x, z)); if (q >= 0 && TUR[q] === 3) TUR[q] = 0 } }
+export const DARAXTLAR = (() => { const D = son(DARAXT), L = []; for (let i = 0; i < D.length; i += 2) { const x = D[i], z = D[i + 1], k = kat(x, z); if (x > X0 - 40 && x < X1 + 40 && z > Z0 - 60 && z < Z1 + 30 && (k < 0 || !HIMOYA[k] && (!TUR[k] || TUR[k] === 3)) && !OMBORLAR.some(o => uzoq(o.x, o.z, x, z) < 12)) L.push([x, z]) } return L })()
+
+// ---------------- yurish: 0 - texnika (keng ko'cha), 1 - piyoda (tor ko'cha ham)
+export const YUR = [new Uint8Array(N), new Uint8Array(N)]
+for (let k = 0; k < N; k++) { YUR[0][k] = +(TUR[k] > 0 && TUR[k] !== 3); YUR[1][k] = +(TUR[k] > 0) }
+const QOSHNI = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]]
+const VAZN = [9, 1, 1.15, 1.25, 1.1]
+{ // o'yinchi bazasidan yetib bo'lmaydigan bo'laklar yopiladi
+  for (const Y of YUR) { const b = eng(Y, BAZA[0].x, BAZA[0].z), K = new Uint8Array(N), S = [b]; K[b] = 1; while (S.length) { const k = S.pop(), i = k % NX, j = k / NX | 0; for (const [a, c] of QOSHNI) { const p = i + a, q = j + c, n = q * NX + p; if (p < 0 || q < 0 || p >= NX || q >= NZ || K[n] || !Y[n] || a && c && (!Y[j * NX + p] || !Y[q * NX + i])) continue; K[n] = 1; S.push(n) } } for (let k = 0; k < N; k++) Y[k] &= K[k] }
+}
+// eng yaqin yuriladigan katak
+export function eng(Y, x, z, R = 40) { const i0 = Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / KAT))), j0 = Math.max(0, Math.min(NZ - 1, Math.floor((z - Z0) / KAT))); if (Y[j0 * NX + i0]) return j0 * NX + i0
+  let b = -1, m = 1e9; for (let r = 1; r < R; r++) { for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const p = i0 + i, q = j0 + j; if (p < 0 || q < 0 || p >= NX || q >= NZ || !Y[q * NX + p]) continue; const d = i * i + j * j; if (d < m) { m = d; b = q * NX + p } } if (b >= 0 && r * r >= m) break } return b }
+
+// Yo'l maydoni: manzildan hamma katakkacha masofa (Dijkstra). Bitta manzilga borayotgan butun to'da shu bitta maydondan yuradi
+const KESH = new Map(); let hp = new Float32Array(N * 4), hk = new Int32Array(N * 4)
+export const tozalaKesh = () => KESH.clear()
+export function maydon(q, x, z) {
+  const Y = YUR[q], b = eng(Y, x, z), key = b * 2 + q; let D = KESH.get(key); if (D) { KESH.delete(key); KESH.set(key, D); return D }
+  D = new Float32Array(N).fill(1e9); if (b < 0) return D; D[b] = 0; let n = 0
+  const qoy = (d, k) => { let i = n++; while (i) { const p = (i - 1) >> 1; if (hp[p] <= d) break; hp[i] = hp[p]; hk[i] = hk[p]; i = p } hp[i] = d; hk[i] = k }
+  qoy(0, b)
+  while (n) { const d = hp[0], k = hk[0]; n--; if (n) { const v = hp[n], w = hk[n]; let i = 0; for (;;) { let c = i * 2 + 1; if (c >= n) break; if (c + 1 < n && hp[c + 1] < hp[c]) c++; if (hp[c] >= v) break; hp[i] = hp[c]; hk[i] = hk[c]; i = c } hp[i] = v; hk[i] = w }
+    if (d > D[k]) continue; const i = k % NX, j = k / NX | 0
+    for (const [a, c, l] of QOSHNI) { const p = i + a, r = j + c; if (p < 0 || r < 0 || p >= NX || r >= NZ) continue; const m = r * NX + p; if (!Y[m] || a && c && (!Y[j * NX + p] || !Y[r * NX + i])) continue; const devor = chet(Y, p, r) ? .45 : 0, e = Math.fround(d + l * (VAZN[TUR[m]] + devor)); // fround: D ham float32, aks holda bir katak cheksiz qayta hisoblanardi
+      if (e < D[m]) { D[m] = e; qoy(e, m) } } }
+  KESH.set(key, D); if (KESH.size > 60) KESH.delete(KESH.keys().next().value); return D }
+const chet = (Y, i, j) => i < 1 || j < 1 || i >= NX - 1 || j >= NZ - 1 || !Y[j * NX + i - 1] || !Y[j * NX + i + 1] || !Y[(j - 1) * NX + i] || !Y[(j + 1) * NX + i]
+// ikki nuqta orasi ochiqmi (to'g'ri yursa bo'ladimi)
+export function ochiq(Y, a, b, c, d) { const L = Math.hypot(c - a, d - b), n = Math.ceil(L / 1.6); for (let i = 1; i <= n; i++) { const k = kat(a + (c - a) * i / n, b + (d - b) * i / n); if (k < 0 || !Y[k]) return false } return true }
+// o'q yo'lida obida bormi: bo'lsa, otilmaydi
+export function otsaBoladi(a, b, c, d) { const n = Math.ceil(Math.hypot(c - a, d - b) / 2.5); for (let i = 1; i < n; i++) { const k = kat(a + (c - a) * i / n, b + (d - b) * i / n); if (k >= 0 && HIMOYA[k]) return false } return true }
+// D maydoni bo'yicha keyingi ko'zlanadigan nuqta: bir necha katak oldinga qaraladi
+export function keyingi(D, q, x, z) { const Y = YUR[q]; let k = kat(x, z); if (k < 0 || !Y[k] || D[k] > 9e8) k = eng(Y, x, z); if (k < 0) return null; let b = markaz(k), n0 = k
+  for (let s = 0; s < 9; s++) { const i = n0 % NX, j = n0 / NX | 0; let m = D[n0], w = -1; for (const [a, c] of QOSHNI) { const p = i + a, r = j + c, n = r * NX + p; if (p < 0 || r < 0 || p >= NX || r >= NZ || !Y[n] || a && c && (!Y[j * NX + p] || !Y[r * NX + i])) continue; if (D[n] < m) { m = D[n]; w = n } } if (w < 0) break; const c = markaz(w); if (s > 0 && !ochiq(Y, x, z, c[0], c[1])) break; b = c; n0 = w } return b }
+// manzil atrofidagi joylar: to'da bir nuqtaga tiqilib qolmasligi uchun
+export function safla(q, x, z, n, oraliq) { const L = [], Y = YUR[q]; const b = eng(Y, x, z), [mx, mz] = Y[kat(x, z)] ? [x, z] : markaz(b); for (let r = 0; L.length < n && r < 14; r++) { const m = r ? Math.round(r * 6) : 1; for (let i = 0; i < m && L.length < n; i++) { const a = i / m * Math.PI * 2, px = mx + Math.cos(a) * r * oraliq, pz = mz + Math.sin(a) * r * oraliq, k = kat(px, pz); if (k >= 0 && Y[k]) L.push([px, pz]) } } while (L.length < n) L.push([mx, mz]); return L }

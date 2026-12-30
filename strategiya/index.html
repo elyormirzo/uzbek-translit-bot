@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Toshkent Qalqoni</title>
+<meta name="claude:search" content="Toshkent ko‘chalarida o‘tadigan real vaqtli strategiya (RTS) o‘yini. O‘yinchi Chorsu atrofida baza quradi, yuk tashib pul topadi, askar, razvedka mashinasi va tank tayyorlab, xayoliy robotlar qo‘shinining shtabini topadi va yengadi. Tepadan qiya 3D ko‘rinish, tuman, kichik xarita. Klassik baza quriladigan strategiyalar uslubida.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Unbounded:wght@800&display=swap">
+<link rel="stylesheet" href="uslub.css">
+</head>
+<body class="menyu">
+<canvas id="tuval"></canvas><canvas id="ust"></canvas>
+
+<div id="tepa" class="hud">
+  <div class="son" title="Pul"><i class="tanga"></i><b id="pul">0</b></div>
+  <div class="son" id="tok" title="Elektr: ishlatilgani / bor"><i class="chaqmoq"></i><b id="tokSon">0/0</b><span class="yol"><span id="tokYol"></span></span></div>
+  <div class="son" id="soat">0:00</div>
+</div>
+<div id="tugma" class="hud"><button id="ovozB" aria-label="Ovoz">Ovoz</button><button id="toxtaB" aria-label="To‘xtatish">Pauza</button></div>
+<div id="vazifa" class="hud"></div>
+<div id="xabarlar" class="hud" aria-live="polite"></div>
+
+<div id="past" class="hud">
+  <div id="chap"><canvas id="kichik" aria-label="Kichik xarita"></canvas></div>
+  <div id="ong">
+    <div id="buyruqlar">
+      <div id="tanlov"></div>
+      <button data-b="hujum" title="A">Hujum</button><button data-b="qoriq" title="G">Qo‘riqlash</button><button data-b="toxta" title="S">To‘xta</button><button data-b="bekor" title="Esc">Bekor</button>
+    </div>
+    <div id="joylash" hidden><span id="joylashNom"></span><button id="qurB">Shu yerga qurish</button><button id="qurmaB">Bekor</button></div>
+    <div id="tezkor"><button id="todaB">Ramka</button><button id="hammaB">Butun qo‘shin</button><button id="uyB">Baza</button></div>
+    <div id="kartalar"></div>
+  </div>
+</div>
+
+<div id="bosh" class="oyna">
+  <div class="ichi">
+    <h1>Toshkent<br>Qalqoni</h1>
+    <p class="gap">Temir to‘da robotlari shaharga kirdi. Chorsu yonidagi bazangizdan boshlang: quring, yuk tashing, qo‘shin to‘plang va ularning shtabini toping.</p>
+    <div id="daraja" role="radiogroup" aria-label="Qiyinlik"></div>
+    <button id="boshla" disabled>Yuklanyapti…</button>
+    <details><summary>Boshqaruv</summary>
+      <div class="ikki"><div><h3>Telefonda</h3><p>Barmoq bilan suring, ikki barmoq bilan yaqinlashtiring. Qo‘shinni bosib tanlang, keyin borar joyini yoki dushmanni bosing. “Ramka” yoqilsa, surish to‘dani tanlaydi. Ikki marta bossangiz, o‘sha turdagi hammasi tanlanadi.</p></div>
+      <div><h3>Kompyuterda</h3><p>Chap tugma tanlaydi, surilsa ramka chizadi. O‘ng tugma yuboradi yoki hujum qiladi. G‘ildirak yaqinlashtiradi, strelkalar va ekran cheti suradi. A hujum, G qo‘riqlash, S to‘xta, H baza, Probel oxirgi voqea, Ctrl+1–9 guruh.</p></div></div>
+    </details>
+    <details><summary>Kim kimdan ustun</summary><p class="uchlik">Raketachi askar tankni yengadi. Tank razvedka mashinasini yengadi. Razvedka mashinasi askarni yengadi.</p></details>
+    <details><summary>Mualliflar</summary><div class="mualliflar"><p>Xarita: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0. Ko‘chalar, uylar va daraxtlar shundan, masofalar qisqartirilgan. 3D dvigatel: three.js (MIT).</p><p>Shahar, obidalar va transport “Tashkent Vibe” o‘yinidan. Qo‘shin, binolar, tovush va musiqa shu o‘yin uchun koddan yasalgan.</p><p>“Tashkent Vibe” dagi tayyor mashina modellari (Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, o‘zgartirilgan): <span id="mualliflar"></span>. Ular hozircha bu o‘yinda ko‘rsatilmaydi.</p></div></details>
+  </div>
+</div>
+<div id="pauza" class="oyna" hidden><div class="ichi kichikO"><h2>Pauza</h2><button id="davom">Davom etish</button><button id="menyuga" class="ikkinchi">Bosh menyu</button></div></div>
+<div id="yakun" class="oyna" hidden><div class="ichi kichikO"><h2 id="yakunNom"></h2><p id="yakunGap"></p><dl id="yakunSon"></dl><button id="yana">Yana o‘ynash</button><button id="menyuga2" class="ikkinchi">Bosh menyu</button></div></div>
+<script type="module" src="oyin.js"></script>
+</body>
+</html>
