@@ -1,6 +1,6 @@
 # Qahramon shahar
 
-Treyler qo‘shig‘i. Matni ham, musiqasi ham o‘zimizniki. Tezligi 120 zarb/daqiqa, har misra 2 soniya. Ovozsiz kuy: `node musiqa.mjs kuy.wav kuy`
+Treyler qo‘shig‘i. Matni ham, musiqasi ham o‘zimizniki. Kuyi og‘ir, kinoga xos: past torlar, nog‘ora, erkaklar xori. Baland ohangi yo‘q, matn rep yoki marsh kabi aytiladi. Tezligi 120 zarb/daqiqa, har misra 2 soniya. Ovozsiz kuy: `node musiqa.mjs kuy.wav kuy`
 
 | Vaqti | Misra |
 |---|---|
