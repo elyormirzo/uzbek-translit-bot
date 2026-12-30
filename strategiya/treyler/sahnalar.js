@@ -11,7 +11,7 @@ const c01 = x => Math.max(0, Math.min(1, x)), S3 = x => { x = c01(x); return x *
 const N = id => NUQTALAR.find(n => n.id === id)
 let S, J, vaqt = 0, taymer = [], M = null
 // ---------------- yordamchilar
-const jang = () => { J = new Jang('orta'); J.jam[1].pul = J.jam[0].pul = -1e9; J.korish = () => { J.kor.fill(1); J.ochil.fill(1) }; J.korish(); J.Q = J.Q.filter(u => u === J.bosh); S.boshla(J); if (P.get('sahna') !== 'karvon') for (const n of S.nuq) n.visible = false; return J }
+const jang = () => { J = new Jang('orta'); J.jam[1].pul = J.jam[0].pul = -1e9; J.korish = () => { J.kor.fill(1); J.ochil.fill(1) }; J.korish(); J.Q = J.Q.filter(u => u === J.bosh); S.tayyorBino = P.get('sahna') !== 'qurish'; S.boshla(J); if (P.get('sahna') !== 'karvon') for (const n of S.nuq) n.visible = false; return J }
 const tug = (j, t, x, z, h = 0, hp = 1e6) => { const u = J.tug(j, t, x, z); u.x = x; u.z = z; u.h = u.th = h; u.hp = hp; u.max = hp; u.ord = { t: 'qoriq', x, z, r: 0 }; return u }
 const yuri = (u, v, dt) => { u.x -= Math.sin(u.h) * v * dt; u.z -= Math.cos(u.h) * v * dt; u.v = v; u.yol = (u.yol || 0) + v * dt; u.ord.x = u.x; u.ord.z = u.z; if (!u.nish) u.th = u.h }
 const ur = (x, y, z, k, sil = .5) => { S.portla(x, y, z, k); S.silkit(x, z, sil) }
