@@ -12,9 +12,12 @@ Toshkent ko‘chalaridagi real vaqtli strategiya (RTS). Brauzerda, telefonda va 
 
 ## Birinchi versiya
 
-Chorsu atrofi (740 × 690 m), 4 bino (shtab, elektr stansiya, kazarma, zavod), 3 jangovar tur (raketachi askar, razvedka mashinasi, tank) va yuk mashinasi, bitta dushman bazasi, uch daraja, tuman, to‘rt joyni egallash, g‘alaba va mag‘lubiyat.
+Chorsu atrofi (740 × 690 m), 6 bino (shtab, elektr stansiya, kazarma, zavod, ombor, himoya minorasi), 4 jangovar tur (raketachi askar, razvedka mashinasi, tank, raketali mashina), yuk mashinasi va ta’mirchi, bitta dushman bazasi, uch daraja, tuman, to‘rt joyni egallash, g‘alaba va mag‘lubiyat.
 
 - Uchlik: askar > tank > razvedka > askar (`jang.js`: `QOSHIN.*.ust`).
+- Raketali mashina 86 m dan 4 ta raketa otadi (`yaylim`), 26 m dan yaqinga otolmaydi (`qurol.min`), binoga 2,1 baravar kuchli. Ombor talab qiladi.
+- Himoya minorasi 60 m gacha otadi, elektr yetmasa sekinlashadi. Ta’mirchi (`ustachi`) texnika va binoni tuzatadi, to‘da bilan yuborilsa orqasidan yuradi. Ombor: har yuk +25% (ko‘pi bilan ikkitasi), yuk qabul qiladi.
+- Robotlar minora, ombor, raketali mashina va ta’mirchini darajaga qarab quradi (`DARAJA`: `minora`, `ogir`).
 - Pul: yuk mashinalari ombordan shtabga 120 so‘mlik yuk tashiydi. Chorsu +3, Eski Jo‘va +2 so‘m/s. Planetariy atrofni ochadi, sirk yonida qo‘shin tiklanadi.
 - Elektr yetmasa, qurilish va ishlab chiqarish 0,4 tezlikda.
 - Obida va masjidlar (`dunyo.js`: `HIMOYA`): qurib, kirib yoki ustidan otib bo‘lmaydi, zarar ko‘rmaydi. Qon yo‘q: askarlar tutun ichida olib chiqiladi.
@@ -39,7 +42,7 @@ Tarixiy gaplar manbasi (`voqea.js`):
 
 ## O‘z binolarimiz qiyofasi
 
-Shtab: Buxoro Arki uslubidagi qo‘rg‘on-saroy. Elektr stansiya: Kalta Minor singari koshinli ikki minora. Kazarma: karvonsaroy. Zavod: gumbazli toqi. Hech biri aniq bir obidaning nusxasi emas va masjid emas: jangda buziladigan bino ibodatxonaga o‘xshamasin.
+Shtab: Buxoro Arki uslubidagi qo‘rg‘on-saroy. Elektr stansiya: Kalta Minor singari koshinli ikki minora. Kazarma: karvonsaroy. Zavod: gumbazli toqi. Ombor: tim (yopiq bozor) va yog‘och ayvon. Himoya minorasi: kungurali devor burji. Hech biri aniq bir obidaning nusxasi emas va masjid emas: jangda buziladigan bino ibodatxonaga o‘xshamasin.
 
 ## Fayllar
 

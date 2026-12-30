@@ -1,17 +1,17 @@
 // Raqib: "Temir to'da" robotlarini boshqaradigan kompyuter. O'yinchi bilan bir xil qoidada o'ynaydi (qurish, buyurtma, buyruq), farqi faqat darajada
-import { QOSHIN, BINO } from './jang.js'
+import { QOSHIN, BINO, qurolli } from './jang.js'
 import { BAZA, YORDAM } from './dunyo.js'
 const hyp = Math.hypot, JOYLAR = [[-34, -14], [36, 6], [-26, 14], [10, 26], [36, -26], [-14, -40], [16, -42], [-40, 34], [38, 34]]
 export class Raqib {
   constructor(S, j = 1) { this.S = S; this.j = j; this.t = 0; this.hujum = S.daraja.birinchi + YORDAM.kech; this.guruh = S.daraja.guruh; this.tolqin = new Set() }
-  yur(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = this.S, j = this.j, J = S.jam[j], D = S.daraja, men = S.Q.filter(u => u.jamoa === j), jang = men.filter(u => u.tur !== 'yuk'), shtab = S.B.find(b => b.jamoa === j && b.tur === 'shtab'); if (!shtab) return
+  yur(dt) { if ((this.t -= dt) > 0) return; this.t = 1; const S = this.S, j = this.j, J = S.jam[j], D = S.daraja, men = S.Q.filter(u => u.jamoa === j), jang = men.filter(qurolli), shtab = S.B.find(b => b.jamoa === j && b.tur === 'shtab'); if (!shtab) return
     if (S.qayta && !this.chekindi) this.chekin()
     // 1. binolar: yo'qotilgani qayta quriladi, elektr yetmasa stansiya
     const bor = t => S.B.filter(b => b.jamoa === j && b.tur === t).length, qur = t => { if (J.pul < BINO[t].narx) return true; for (const [a, b] of JOYLAR) if (S.qur(j, t, BAZA[1].x + a, BAZA[1].z + b)) return true; return false }
-    let tejash = false; if (!bor('elektr') || J.kerak > J.bor) tejash = qur('elektr'); else if (!bor('zavod')) tejash = qur('zavod'); else if (!bor('kazarma')) tejash = qur('kazarma')
+    let tejash = false; if (!bor('elektr') || J.kerak > J.bor) tejash = qur('elektr'); else if (!bor('zavod')) tejash = qur('zavod'); else if (!bor('kazarma')) tejash = qur('kazarma'); else if (S.vaqt > D.ogirV * .6 + 60 && bor('minora') < D.minora && J.pul > BINO.minora.narx + 150) qur('minora'); else if (S.vaqt > D.ogirV && D.ogir && !bor('ombor') && J.pul > BINO.ombor.narx + 150) qur('ombor')
     // 2. qo'shin: o'yinchida nima ko'p bo'lsa, shunga qarshisi
-    const yuk = men.length - jang.length + J.navbat.zavod.filter(q => q.tur === 'yuk').length, navbat = J.navbat.kazarma.length + J.navbat.zavod.length
-    if (!tejash) { if (yuk < 2 || yuk < 3 && S.vaqt > 120) S.buyurt(j, 'yuk'); else if (jang.length + navbat < D.max && navbat < 3) { const s = { askar: 1, razvedka: 1, tank: 1 }; if (D.guruh > 4) for (const u of S.Q) if (!u.jamoa && s[u.tur]) s[u.tur]++; const v = { askar: s.tank * 1.1, razvedka: s.askar * .9, tank: s.razvedka + 1 }; let q = Math.random() * (v.askar + v.razvedka + v.tank), t = 'tank'; for (const k in v) if ((q -= v[k]) < 0) { t = k; break } if (!S.buyurt(j, t) && J.pul >= QOSHIN.askar.narx && t !== 'tank') S.buyurt(j, 'askar') } }
+    const soni = t => men.filter(u => u.tur === t).length + J.navbat.zavod.filter(q => q.tur === t).length, yuk = men.filter(u => u.tur === 'yuk').length + J.navbat.zavod.filter(q => q.tur === 'yuk').length, navbat = J.navbat.kazarma.length + J.navbat.zavod.length
+    if (!tejash) { if (yuk < 2 || yuk < 3 && S.vaqt > 120) S.buyurt(j, 'yuk'); else if (S.vaqt > 240 && D.ogir > 1 && !soni('tamirchi') && S.buyurt(j, 'tamirchi')) { } else if (jang.length + navbat < D.max && soni('raketali') < D.ogir && Math.random() < .2 && S.buyurt(j, 'raketali')) { } else if (jang.length + navbat < D.max && navbat < 3) { const s = { askar: 1, razvedka: 1, tank: 1 }; if (D.guruh > 4) for (const u of S.Q) if (!u.jamoa) { if (u.tur === 'raketali') s.askar++; else if (s[u.tur]) s[u.tur]++ } const v = { askar: s.tank * 1.1, razvedka: s.askar * .9, tank: s.razvedka + 1 }; let q = Math.random() * (v.askar + v.razvedka + v.tank), t = 'tank'; for (const k in v) if ((q -= v[k]) < 0) { t = k; break } if (!S.buyurt(j, t) && J.pul >= QOSHIN.askar.narx && t !== 'tank') S.buyurt(j, 'askar') } }
     // 3. mudofaa: bazasi yoki yuk mashinasi hujumda bo'lsa, uydagilar yordamga boradi
     for (const u of this.tolqin) if (u.hp <= 0) this.tolqin.delete(u); const uy = jang.filter(u => !this.tolqin.has(u)), xavf = S.B.find(b => b.jamoa === j && S.vaqt - (b.zarT ?? -99) < 4) || men.find(u => u.tur === 'yuk' && S.vaqt - u.zarT < 3)
     if (xavf) { const L = uy.filter(u => !u.nish && u.ord.t !== 'hujum'); if (L.length) S.yubor(L, xavf.x + 6, xavf.z + (xavf.bino ? xavf.rz + 8 : 6), 'hujum') }
