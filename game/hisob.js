@@ -2,6 +2,7 @@
 // SOZ to'ldirilmaguncha yoki o'yin MANZIL dan boshqa joyda ochilsa, tugma ko'rinmaydi va hech qanday so'rov ketmaydi.
 // kalit - ochiq (publishable) kalit: jadvalni RLS himoya qiladi (hisob.sql), maxfiy kalit bu yerga hech qachon yozilmaydi.
 const SOZ = globalThis.__hisobSoz || { url: '', kalit: '' }
+// Kirish majburiy: SOZ to'ldirilgach, akkauntsiz o'yin ochilmaydi. Bir marta kirilgandan keyin internetsiz ham o'ynasa bo'ladi, yutuq internet kelganda yuboriladi.
 // Faqat o'z manzilimiz: githack kabi umumiy saytda xotirani boshqa odamlarning sahifalari ham o'qiy oladi
 const MANZIL = ['https://elyormirzo.github.io', 'http://localhost:8123']
 const $ = i => document.getElementById(i), YOZ = 'oxirgi-bekat', H = 'oxirgi-bekat-hisob', PK = 'oxirgi-bekat-pkce', JAD = '/rest/v1/bekat_saqlov'
@@ -13,11 +14,17 @@ export const qisqa = s => `${(s?.joylar || []).length} ta joy topilgan, ${String
 export class Hisob {
   // olish() - hozirgi saqlov, bosh() - menyudamizmi
   constructor({ olish, bosh }) {
-    this.olish = olish; this.bosh = bosh; this.h = oqi(H); this.ish = null; this.bor = !!SOZ.url && MANZIL.includes(location.origin); if (!this.bor) return
+    this.olish = olish; this.bosh = bosh; this.h = oqi(H); this.ish = null; this.bor = !!SOZ.url && MANZIL.includes(location.origin); $('kirB').onclick = () => this.kir(); if (SOZ.url && !this.bor) return this.kochir(); if (!this.bor) return; this.olibOl()
     const b = $('hisob'); b.hidden = false; b.onclick = () => this.h ? this.oyna() : this.kir(); this.kor(); addEventListener('visibilitychange', () => { if (document.hidden && this.h?.iflos) this.yubor(true) }); addEventListener('online', () => this.h && this.tenglash())
     this.ish = this.boshla()
   }
-  kor(xato) { const h = this.h; $('hisob').textContent = xato || (h ? h.nom || 'Akkaunt' : 'Google orqali kirish') }
+  // kirilmagan bo'lsa, o'yin ustini to'liq yopadigan oyna
+  get yopmi() { return !!SOZ.url && (!this.bor || !this.h) }
+  darvoza(matn, ish) { const y = this.yopmi, d = $('kirOyna'); d.hidden = !y; for (const e of document.body.children) if (e !== d && e.id !== 'hOyna') e.inert = y; if (!y) return; $('kirM').textContent = matn || 'Yutug‘ingiz, pulingiz va mashinalaringiz hisobingizda saqlanadi. Boshqa telefonda ham shu joydan davom etasiz.'; $('kirB').hidden = !!ish }
+  // eski manzilda: yangi manzilga havola, yutuq ham birga o'tadi (# dan keyingi qismi serverga yuborilmaydi)
+  kochir() { this.darvoza('O‘yin endi yangi manzilda, Google hisobi bilan. Shu telefondagi yutug‘ingiz ham birga o‘tadi.', 1); const a = $('kirK'), m = this.olish(); a.hidden = false; a.href = MANZIL[0] + '/uzbek-translit-bot/game/bekat.html' + (bormi(m) ? '#olib=' + encodeURIComponent(JSON.stringify(m)) : '') }
+  olibOl() { const k = '#olib='; if (!location.hash.startsWith(k)) return; let m; try { m = JSON.parse(decodeURIComponent(location.hash.slice(k.length))) } catch { } history.replaceState(null, '', location.pathname + location.search); if (!m || typeof m !== 'object' || Array.isArray(m) || !bormi(m) || bormi(this.olish()) || this.h) return; this.dar('Eski yutug‘ingizni olib o‘tamizmi?', qisqa(m), [['Ha, olib o‘tamiz', () => { this.yopiq = true; yoz(YOZ, m); location.reload() }], ['Yo‘q, yangidan boshlayman', () => { }]]) }
+  kor(xato) { const h = this.h; this.darvoza(xato && xato + '.'); $('hisob').textContent = xato || (h ? h.nom || 'Akkaunt' : 'Google orqali kirish') }
   saqla(q) { this.h = q && { ...this.h, ...q }; yoz(H, this.h); this.kor() }
   async sorov(yol, { usul = 'GET', tana, token, bosh = {}, tirik } = {}) {
     const r = await fetch(SOZ.url + yol, { method: usul, keepalive: !!tirik, headers: { apikey: SOZ.kalit, ...(token && { Authorization: 'Bearer ' + token }), ...(tana && { 'Content-Type': 'application/json' }), ...bosh }, body: tana && JSON.stringify(tana) }); const j = await r.json().catch(() => null)
@@ -36,6 +43,7 @@ export class Hisob {
   async boshla() {
     const q = new URLSearchParams(location.search), kod = q.get('code'), xato = q.get('error'), v = oqi(PK)
     if (kod || xato) history.replaceState(null, '', location.pathname)
+    if (kod && v) this.darvoza('Kirilmoqda…', 1)
     try { if (kod && v) { yoz(PK, null); this.sessiya(await this.sorov('/auth/v1/token?grant_type=pkce', { usul: 'POST', tana: { auth_code: kod, code_verifier: v } })) } else if (xato) { yoz(PK, null); return this.kor('Kirib bo‘lmadi, qayta urinib ko‘ring') } if (this.h) await this.tenglash() } catch (e) { if (kod) this.kor('Kirib bo‘lmadi, qayta urinib ko‘ring') }
   }
   // o'yin har saqlanganda chaqiriladi

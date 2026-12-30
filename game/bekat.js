@@ -519,7 +519,7 @@ function frame(t) {
 async function start(d) {
   try { await Promise.race([document.fonts.load('700 60px "PT Sans"'), new Promise(r => setTimeout(r, 2500))]) } catch { }
   makeMaterials(); far = buildFar().make(false); far.position.set(0, 0, -520); scene.add(far); { const k = buildMinora(); minora = k.make(false); const t = minora.userData.tun = k.tun.make(false); t.visible = false; minora.add(t) } scene.add(minora)
-  size(); menu(); $('load').remove(); hisob = new Hisob({ olish: () => save, bosh: () => state === 'menu' }); const r = d?.run; if (r && ROUTES[r.id] && r.at > 0) { begin(r.id); S.at = clamp(r.at | 0, 0, S.stops.length - 1); S.d = target().d; S.mood = +r.mood || 80; S.served = r.served | 0; S.good = r.good | 0; arrive(); pause() }
+  size(); menu(); $('load').remove(); hisob = new Hisob({ olish: () => save, bosh: () => state === 'menu' }); const r = d?.run; if (!hisob.yopmi && r && ROUTES[r.id] && r.at > 0) { begin(r.id); S.at = clamp(r.at | 0, 0, S.stops.length - 1); S.d = target().d; S.mood = +r.mood || 80; S.served = r.served | 0; S.good = r.good | 0; arrive(); pause() }
   requestAnimationFrame(t => { last = t; frame(t) })
 }
 window.claude?.hot?.snapshot(() => state === 'run' || state === 'pause' ? { run: { id: route, at: Math.max(0, S.at - (S.phase === 'drive' ? 1 : 0)), mood: S.mood, served: S.served, good: S.good } } : {})

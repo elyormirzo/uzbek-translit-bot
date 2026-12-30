@@ -166,3 +166,5 @@ Tramvay va metro yo‘nalishlari dasta bilan haydaladi (`bekat.js`: `dastaQoy`, 
 `safar.js`: ulanma yo‘l. Uzoq manzil belgilansa yoki topshiriq olinsa, piyoda, tramvay, trolleybus, avtobus va metro bitta yo‘lga ulanadi (xaritada ranglari bilan). Navigator har bosqichni (qaysi bekat, qayerda tushish, nimaga o‘tish) ko‘rsatadi, manzil metroga tushganda ham esda qoladi. Paxtakor – Alisher Navoiy va Amir Temur xiyoboni – Yunus Rajabiy orasida yer ostida o‘tiladi. Shahardan tushilganda O‘zbekiston yo‘li Chorsudan Do‘stlikkacha uzluksiz (`ozb`).
 
 Qahramon va sotib olingan mashinalar turgan joyi saqlanadi (`save.turgan`, `save.mjoy`, `shahar.js`: `eslab`). Xaritadagi “Mashinam” tugmasi mashinaga yo‘l ko‘rsatadi.
+
+Kirish majburiy: `hisob.js` dagi `SOZ` to‘ldirilgach, Google hisobisiz o‘yin ochilmaydi (`darvoza`, `#kirOyna`). Eski manzilda (`MANZIL` da yo‘q) yangi manzilga havola chiqadi va yutuq birga o‘tadi (`#olib=`, qabul qilishdan oldin so‘raladi). `SOZ` bo‘sh turganda o‘yin avvalgidek ochiq.
