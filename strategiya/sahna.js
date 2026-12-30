@@ -41,6 +41,8 @@ export class Sahna {
   }
   shaharQur() { const { S, yer } = shaharQur(this.tel, tumanla); this.S.add(S); this.yer = yer
     this.omb = OMBORLAR.map(o => { const G = new T.Group(); G.add(ombor()); const s = sandiqlar(); G.add(s); G.position.set(o.x, 0, o.z); G.rotation.y = o.h; G.traverse(m => m.isMesh && tumanla(m)); this.S.add(G); return s }) }
+  // treyler uchun: tuman ham, xarita chetidagi qorong'ilik ham yo'q
+  kino() { uTq.value.set(-5e8, -5e8, 1e-9, 1e-9); uTk.value = 0 }
   olcham(w, h) { this.W = w; this.H = h; this.R.setSize(w, h, false); this.kam.aspect = w / h; this.kam.fov = w / h < .8 ? 44 : 34; this.kam.updateProjectionMatrix() }
   // yangi jang: eski ko'rinishlar olib tashlanadi
   boshla(J) { this.J = J; for (const g of this.K.values()) this.S.remove(g.G); this.K.clear(); this.tK.fill(0); this.zar.length = 0; this.iz.toza(); for (const n of this.nuq || []) this.S.remove(n); if (this.qal) this.S.remove(this.qal.G); this.qal = QALQON && new Qalqon(J); if (this.qal) this.S.add(this.qal.G); if (this.bk) this.S.remove(this.bk.G, this.bk.E); this.bk = BOSHLIQ && new BoshliqK(J); if (this.bk) this.S.add(this.bk.G, this.bk.E); this.silk = 0; this.nuq = J.nuqta.map(n => { const G = ustun(); const [x, z] = n.J.k(n.J.c + 2.6, -20); G.position.set(x, 0, z); G.traverse(m => m.isMesh && tumanla(m)); this.S.add(G); return G }) }

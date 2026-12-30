@@ -22,7 +22,7 @@ const TUR = {
   shimol: ['qorasaroy', [MINORA, [SITI[0], 92, -190, .8]], 0, [['sagbon', -34, -66, .35], ['chigatoy', 24, -92, -.05], ['kokcha', 66, -62, -.4]]],
   boshliq: ['taxtapul', [[MINORA[0], -40, -150, .72], [SITI[0], 92, -190, .8]], 0, null, 1]
 }
-const osmon = () => new T.Mesh(new T.SphereGeometry(900, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;
+export const osmon = () => new T.Mesh(new T.SphereGeometry(900, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 v;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float f(vec2 p){return n(p)*.5+n(p*2.1+7.)*.27+n(p*4.3+3.)*.15+n(p*9.)*.08;}
 void main(){vec3 d=normalize(v);float a=atan(d.x,-d.z),y=d.y;

@@ -71,3 +71,7 @@ Shtab: Buxoro Arki uslubidagi qo‘rg‘on-saroy. Elektr stansiya: Kalta Minor s
 - three.js (MIT). Shahar, obida va transport: Tashkent Vibe (`game/README.md`).
 - Tashkent Vibe’dagi Sketchfab modellari (CC BY 4.0) hozircha ishlatilmaydi: yo‘l chetidagi mashinalar koddan chizilgan turlar. Ro‘yxat `game/README.md` da va o‘yindagi “Mualliflar” bo‘limida. Modellardan biri qo‘shilsa, shu yerda ham yozilsin.
 - Qo‘shin, binolar, tovush va musiqa shu o‘yin uchun yasalgan. Boshqa o‘yinlarning nomi, rasmi, ovozi yoki birliklari ishlatilmagan.
+
+## Treyler
+
+`treyler/`: bir daqiqalik reklama videosi manbasi. `sahnalar.js` 16 sahnani o‘yin dvigatelida kadrma-kadr chizadi, `suratga-ol.cjs` kadrlarni saqlaydi, `yozuv.html` matn qatlami, `musiqa.mjs` musiqa va tovushlarni hisoblab yasaydi (tayyor namunasiz). Hammasini ffmpeg birlashtiradi. Oxirgi kadrdagi mualliflar yozuvi (OpenStreetMap, Sketchfab CC BY 4.0) olib tashlanmasin.
