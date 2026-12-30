@@ -163,7 +163,7 @@ Muallif nomi o‘yinda ham ko‘rinib turishi shart (to‘xtatish oynasi, “Mua
 
 Tramvay va metro yo‘nalishlari dasta bilan haydaladi (`bekat.js`: `dastaQoy`, `keys.n`): yuqoriga 3 pog‘ona yurish, pastga 4 pog‘ona tormoz, qo‘yib yuborilsa joyida qoladi. Shaharda tramvay haydaganda ham shu dasta joystik o‘rniga chiqadi (`dastaShahar`), mashina, avtobus va trolleybusda esa rul va pedal (`rul.js`). Tatra T3, avtobus va trolleybus pedalli, chunki asli ham shunday. Klaviaturada ↑ va ↓ avvalgidek.
 
-`hisob.js`: Google orqali kirish va yutuqni akkauntda saqlash (Supabase). Jadval `hisob.sql` da, har kim faqat o‘z qatorini ko‘radi. `SOZ` ga loyiha manzili va ochiq kalit yozilmaguncha tugma ko‘rinmaydi, `MANZIL` dan boshqa saytda ham chiqmaydi.
+`hisob.js`: Google orqali kirish (Firebase Auth, `vendor/firebase`) va yutuqni akkauntda saqlash (Firestore, `saqlov/{uid}`). Qoidalar `firestore.rules` da: har kim faqat o‘z yutug‘ini ko‘radi. `SOZ` ga `firebaseConfig` yozilmaguncha hech narsa yuklanmaydi, `MANZIL` dan boshqa saytda kirib bo‘lmaydi. Bir daqiqada ko‘pi bilan bir marta yoziladi, sahifa yopilayotganda ham yuboriladi.
 
 `safar.js`: ulanma yo‘l. Uzoq manzil belgilansa yoki topshiriq olinsa, piyoda, tramvay, trolleybus, avtobus va metro bitta yo‘lga ulanadi (xaritada ranglari bilan). Navigator har bosqichni (qaysi bekat, qayerda tushish, nimaga o‘tish) ko‘rsatadi, manzil metroga tushganda ham esda qoladi. Paxtakor – Alisher Navoiy va Amir Temur xiyoboni – Yunus Rajabiy orasida yer ostida o‘tiladi. Shahardan tushilganda O‘zbekiston yo‘li Chorsudan Do‘stlikkacha uzluksiz (`ozb`).
 

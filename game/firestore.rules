@@ -1,0 +1,12 @@
+rules_version = '2';
+// O'yin yutug'i: har kim faqat o'z hujjatini ko'radi va o'zgartiradi. Faqat Google hisobi bilan
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saqlov/{uid} {
+      function ozi() { return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+      function togri() { return request.resource.data.keys().hasOnly(['malumot', 'vaqt']) && request.resource.data.malumot is string && request.resource.data.malumot.size() < 65536 && request.resource.data.vaqt is int; }
+      allow get, delete: if ozi();
+      allow create, update: if ozi() && togri();
+    }
+  }
+}
