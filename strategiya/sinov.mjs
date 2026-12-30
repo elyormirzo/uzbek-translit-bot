@@ -1,4 +1,4 @@
-// Brauzersiz sinov: node strategiya/sinov.mjs (Labzak: XARITA=labzak node strategiya/sinov.mjs). Har darajada bir necha partiya: o'yinchi o'rnida oddiy bot o'ynaydi
+// Brauzersiz sinov: node strategiya/sinov.mjs (boshqa jang: XARITA=labzak yoki XARITA=samarqand). Har darajada bir necha partiya: o'yinchi o'rnida oddiy bot o'ynaydi
 import { Jang, QOSHIN, QAYTA } from './jang.js'
 import { Raqib } from './raqib.js'
 import { BAZA, YUR, kat, HIMOYA, otsaBoladi, XARITA, OMBORLAR, NUQTALAR, maydon, eng } from './dunyo.js'

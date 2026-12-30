@@ -9,6 +9,7 @@ import { buildTram } from '../game/tramvay.js'
 import { avtobus } from '../game/avtobus.js'
 import { joyla } from '../game/tarmoq.js'
 import { buildDiqqat } from '../game/diqqat.js'
+import { buildYangi } from '../game/yangi.js'
 import { mahalla, daraxtlar } from './tabiat.js'
 import { darvoza } from './shakl.js'
 import { DARVOZALAR } from './darvoza.js'
@@ -22,7 +23,7 @@ export function yerRasm(q) {
   g.fillStyle = '#8f8467'; g.fillRect(0, 0, W, H); for (let i = 0; i < 2600; i++) dog(X0 - CH + r() * (X1 - X0 + CH * 2), Z0 - CH + r() * (Z1 - Z0 + CH * 2), 5 + r() * 24, ['#6f733f99', '#5c6b3599', '#a5977566', '#75664788'][r() * 4 | 0])
   for (const [x, z] of DARAXTLAR) dog(x, z, 9, '#4d6630cc'); for (const [x, z, w, d] of UYLAR) dog(x, z, Math.max(w, d) * .9, '#8d826c99')
   g.lineCap = g.lineJoin = 'round'
-  g.shadowBlur = 5 * q; for (const [i, P] of himoyaTor.entries()) { const c = (XARITA === 'labzak' ? i < 2 : i === 3 || i === 4) ? '#6c7d42' : '#a89d85'; g.shadowColor = c; kop(P, c) } g.shadowBlur = 0; g.shadowColor = 'transparent' // planetariy bog'i va Hazrati Imom oldi ko'kalamzor
+  g.shadowBlur = 5 * q; for (const [i, P] of himoyaTor.entries()) { const c = (XARITA === 'labzak' ? i < 2 : XARITA === 'chorsu' && (i === 3 || i === 4)) ? '#6c7d42' : '#a89d85'; g.shadowColor = c; kop(P, c) } g.shadowBlur = 0; g.shadowColor = 'transparent' // planetariy bog'i va Hazrati Imom oldi ko'kalamzor
   for (const [w, P] of YOLLAR) if (w < 5) { yol(P, 5.6, '#7d735c'); yol(P, 4, '#958b75') }
   for (const [w, P] of YOLLAR) if (w >= 5) yol(P, 13, '#a0957e'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2 + 13, '#a39985')
   for (const [w, P] of YOLLAR) if (w >= 5) yol(P, 10.6, '#515252'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2 + 1, '#cfc8b8'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2, '#46484a')
@@ -78,8 +79,9 @@ export function shaharQur(tel, dona) {
   for (const I of daraxtlar(D, tel)) S.add(I)
   // obidalar: o'yinning himoyalangan joylari
   const qur = { chorsu: buildChorsu, eskijova: () => buildAtrof(['bozor', 'ESKI JO‘VA BOZORI'], false), sirk: () => buildAtrof(['sirk'], false), qodiriy: () => buildAtrof(['qodiriy'], false) }
-  for (const id of ['shayx', 'jasorat']) qur[id] = () => buildDiqqat(id)
-  for (const n of NUQTALAR) { const d = n.darvoza && DARVOZALAR.find(d => d.id === n.id), m = d ? darvoza(d) : qur[n.id]?.().make(!tel); if (!m) continue; m.position.set(n.J.X, 0, n.J.Z); m.rotation.y = n.J.a; if (d) m.scale.setScalar(1.28); S.add(m) }
+  for (const id of ['shayx', 'jasorat', 'dostlik']) qur[id] = () => buildDiqqat(id); qur.ippodrom = () => buildYangi('ippodrom')
+  for (const n of NUQTALAR) { const d = n.darvoza && DARVOZALAR.find(d => d.id === n.id), m = d ? darvoza(d) : qur[n.id]?.().make(!tel); if (!m) continue; if (n.id === 'ippodrom') m.traverse(o => { if (o.material?.emissiveIntensity === .42) o.geometry.computeVertexNormals() }) // bozor tomining normallari nol: qayta hisoblanmasa qora chiqadi
+    m.position.set(n.J.X, 0, n.J.Z); m.rotation.y = n.J.a; if (d) m.scale.setScalar(1.28); S.add(m) }
   // to'xtab qolgan tramvay va avtobuslar, yo'l chetidagi mashinalar
   for (const t of TOSIQ) { const m = t.tur === 'tram' ? buildTram('ktm', ...(XARITA === 'labzak' ? ['LABZAK', 'XADRA', '10'] : ['CHORSU', 'XADRA', '10'])) : t.tur === 'tram2' ? buildTram('tatra', 'CHORSU', 'BERUNIY', '28') : avtobus(t.tur === 'avtobus' ? 'konekto' : 'o405'); const G = new T.Group(); G.add(m.g || m.G || m); G.position.set(t.x, 0, t.z); G.rotation.y = t.h; S.add(G) }
   const MT = ['kobalt', 'lasetti', 'jentra', 'desyatka', 'neksiya2'], MR = ['#ecebe7', '#ecebe7', '#a9afb3', '#26292d', '#b3262a', '#ecebe7']; let nm = 0; for (const e of KATTA) for (let u = 30; u < e.L - 26 && nm < (tel ? 10 : 22); u += 47) { const s = nm % 2 ? 1 : -1, [x, z] = joyla(e, u, s * (e.c + 3.1)), k = kat(x, z); if (k < 0 || TUR[k] === 2 || TUR[k] === 4 || NUQTALAR.some(n => Math.hypot(n.x - x, n.z - z) < 30) || OMBORLAR.some(o => Math.hypot(o.kx - x, o.kz - z) < 22)) continue; const m = mashina(MT[nm % MT.length], MR[nm % MR.length]); m.position.set(x, .05, z); m.rotation.y = e.h + (s < 0 ? Math.PI : 0); S.add(m); nm++ }
