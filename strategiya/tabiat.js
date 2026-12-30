@@ -1,7 +1,7 @@
 // Mahalla uylari (tom, ayvon, hovli devori, darvoza) va daraxtlar: hammasi koddan yasaladi, kvartallarga bo'lib yig'iladi
 import * as T from '../game/vendor/three.module.min.js'
 import { rng } from '../game/real.js'
-import { X0, Z0, KAT, HIMOYA, TUR, BAZA, NUQTALAR, UYLAR, kat } from './dunyo.js'
+import { X0, Z0, KAT, HIMOYA, TUR, SUV, BAZA, NUQTALAR, UYLAR, kat } from './dunyo.js'
 const TAU = Math.PI * 2, KV = 130, C = new T.Color(), kvartal = (x, z) => Math.floor((x - X0) / KV) + '/' + Math.floor((z - Z0) / KV)
 const SHOVQIN = `float ths(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float tsh(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(ths(i),ths(i+vec3(1,0,0)),f.x),mix(ths(i+vec3(0,1,0)),ths(i+vec3(1,1,0)),f.x),f.y),mix(mix(ths(i+vec3(0,0,1)),ths(i+vec3(1,0,1)),f.x),mix(ths(i+vec3(0,1,1)),ths(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -28,7 +28,7 @@ export function mahalla(L, tel) { // L: [x, z, w, d, qavat, burchak, qatordagi]
   // band joylar, 1 m li kataklar: hovli devori uy yoki yo'l ustiga tushmasin
   const NXm = 760, BAND = new Uint8Array(NXm * 700), bk = (x, z) => { const i = Math.round(x - X0), j = Math.round(z - Z0); return i < 0 || j < 0 || i >= NXm || j >= 700 ? -1 : j * NXm + i }
   for (const [x, z, w, d, , a] of UYLAR) { const c = Math.cos(a), s = Math.sin(a); for (let p = -w / 2 - .6; p <= w / 2 + .6; p += .7) for (let q = -d / 2 - .6; q <= d / 2 + .6; q += .7) { const k = bk(x + p * c + q * s, z - p * s + q * c); if (k >= 0) BAND[k] = 1 } }
-  const bosh = (x, z) => { const k = kat(x, z), b = bk(x, z); return k >= 0 && b >= 0 && !TUR[k] && !HIMOYA[k] && !BAND[b] && !BAZA.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 4) && !NUQTALAR.some(o => Math.hypot(o.x - x, o.z - z) < o.r) }
+  const bosh = (x, z) => { const k = kat(x, z), b = bk(x, z); return k >= 0 && b >= 0 && !TUR[k] && !HIMOYA[k] && !SUV[k] && !BAND[b] && !BAZA.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 4) && !NUQTALAR.some(o => Math.hypot(o.x - x, o.z - z) < o.r) }
   L.forEach(([x, z, w0, d0, n, a0, qator], i) => { const r = rng(i * 7 + 3); let w = w0, d = d0, a = a0; if (d > w && !qator) { [w, d] = [d, w]; a += Math.PI / 2 } const u = ol(x, z); u.joy(x, z, a); const h = 3 * n + r() * .5, dv = DEVOR[r() * DEVOR.length | 0], tm = TOM[r() * TOM.length | 0], hw = w / 2, hd = d / 2
     // devor va poydevor
     for (const [A, B] of [[[-hw, hd], [hw, hd]], [[hw, hd], [hw, -hd]], [[hw, -hd], [-hw, -hd]], [[-hw, -hd], [-hw, hd]]]) u.t([[A[0], 0, A[1]], [B[0], 0, B[1]], [B[0], h, B[1]], [A[0], h, A[1]]], dv)

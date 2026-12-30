@@ -1,10 +1,12 @@
 // Sahna: kamera, yorug'lik, tuman (fog of war), qo'shin va binolarning ko'rinishi, otishma effektlari
+import { suvVaqt } from './suv.js'
 import * as T from '../game/vendor/three.module.min.js'
 import { X0, Z0, X1, Z1, KAT, OMBORLAR, KAMERA } from './dunyo.js'
 import { DARVOZALAR } from './darvoza.js'
 import { FX, FZ, FK, QOSHIN, BINO, farq } from './jang.js'
 import { darvoza, qoshin, bino, ombor, sandiqlar, ustun, RANG } from './shakl.js'
 import { shaharQur } from './shahar.js'
+import { Menyu } from './menyu.js'
 import { Pardoz } from './pardoz.js'
 import { Izlar, zarraMat } from './effekt.js'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2, QIYA = 54 * Math.PI / 180
@@ -49,7 +51,7 @@ export class Sahna {
       this.tK[i] += (m - this.tK[i]) * k; D[i * 4] = this.tK[i] } tumT.needsUpdate = true }
   // ---------------- har kadr: J holatidan sahnaga. a - ikki qadam orasidagi ulush
   chiz(dt, a, ochiq) {
-    const J = this.J, bor = new Set(), vaqt = this.vaqt = (this.vaqt || 0) + dt; uBv.value = vaqt
+    const J = this.J, bor = new Set(), vaqt = this.vaqt = (this.vaqt || 0) + dt; uBv.value = suvVaqt.value = vaqt
     for (const u of J.Q) { bor.add(u.id); let g = this.K.get(u.id); if (!g) { const G = qoshin(u.tur, u.jamoa); G.scale.setScalar(u.tur === 'askar' ? 1 : .92); G.traverse(m => m.isMesh && tumanla(m)); this.S.add(G); this.K.set(u.id, g = { G, yol: 0 }) } const G = g.G, D = G.userData; G.visible = ochiq || J.korinadi(u); if (!G.visible) continue
       const x = u._x === undefined ? u.x : u._x + (u.x - u._x) * a, z = u._z === undefined ? u.z : u._z + (u.z - u._z) * a, h = u._h === undefined ? u.h : u._h + farq(u.h - u._h) * a; G.position.set(x, 0, z); G.rotation.y = h; u.ex = x; u.ez = z; const y = (u.yol || 0) - g.yol; g.yol = u.yol || 0
       if (D.burj) { D.burj.rotation.y = farq(u.th - h); const t = u.nish ? Math.max(0, (u.otT || 0) / QOSHIN[u.tur].qurol.tez - .75) : 0; D.burj.position.z = (D.bz ??= D.burj.position.z) + t * (u.tur === 'tank' ? 1.6 : .4) } if (D.oyoq) { g.s = (g.s || 0) + y * .85; const q = Math.min(1, u.v / 4) * .7; D.oyoq[0].rotation.x = Math.sin(g.s) * q; D.oyoq[1].rotation.x = -Math.sin(g.s) * q; G.position.y = Math.abs(Math.cos(g.s)) * q * .25; if (u.nish && u.v < 1) G.rotation.y = u.th } for (const w of D.g) w.rotation.x -= y / D.gr; if (u.tur !== 'askar' && y > 0) { g.iz = (g.iz || 0) + y; if (g.iz > 1.6) { g.iz = 0; this.iz.iz(x, z, h, u.tur === 'tank' ? 1.95 : 1.4, u.tur === 'tank' ? 1 : .5); if (Math.random() < .75) this.zarraQosh(x + Math.sin(h) * 3 + Math.random() * 2 - 1, .7, z + Math.cos(h) * 3 + Math.random() * 2 - 1, 0, .9, 0, 1.3, 4.4, '#a99a7c', .24, 1.1) } } if (D.yuk) { D.yuk.visible = u.yuk > 4; D.yuk.scale.setScalar(.55 + .45 * Math.min(1, u.yuk / 120)); D.yuk.position.y = 1.1 * (1 - D.yuk.scale.x) * 1.4 }
@@ -87,6 +89,7 @@ export class Sahna {
   tanlangan(L) { while (this.halqa.length < L.length) { const h = this.halqaQur(.93, 1, '#ffffff', .95); this.S.add(h); this.halqa.push(h) } this.halqa.forEach((h, i) => { const u = L[i]; h.visible = !!u; if (!u) return; const r = u.bino ? Math.hypot(u.rx, u.rz) + 1.5 : u.r + 1.7; h.position.set(u.ex ?? u.x, .28, u.ez ?? u.z); h.scale.setScalar(r); h.material.color.set(u.jamoa ? '#ff5fe0' : '#58ffd9').multiplyScalar(1.5) }) }
   arvoh(tur, x, z, mumkin) { if (this.arv && this.arv.tur !== tur) { this.S.remove(this.arv.G); this.arv = null } if (!tur) return; if (!this.arv) { const G = bino(tur, 0), m = new T.MeshBasicMaterial({ transparent: true, opacity: .5, depthWrite: false }); G.traverse(o => { if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = false } }); const B = BINO[tur], p = new T.Mesh(new T.PlaneGeometry(B.en * KAT, B.boy * KAT).rotateX(-Math.PI / 2), m); p.position.y = .3; G.add(p); if (B.qurol) { const h = this.halqaQur(.985, 1, '#ffffff', .8); h.material = m; h.scale.setScalar(B.qurol.uzoq); h.position.y = .3; G.add(h) } // otish doirasi
     this.S.add(G); this.arv = { tur, G, m } } this.arv.G.position.set(x, 0, z); this.arv.m.color.set(mumkin ? '#39e0a5' : '#ff5a4a') }
+  menyuga(t) { uTk.value = 0; (this.menyu ||= new Menyu(this.S.environment, this.tel)).kadr(t, this.W, this.H); this.pardoz.chiz(this.menyu.S, this.menyu.kam) }
   rasmga() { this.pardoz.chiz(this.S, this.kam) }
   // tugmalar uchun kichik suratlar: modelning o'zidan
   suratlar() { const R = this.R, S = new T.Scene(), c = new T.PerspectiveCamera(28, 1, .1, 200), O = {}, pr = R.getPixelRatio(); S.environment = this.S.environment; S.add(new T.HemisphereLight('#fff', '#4a5a60', 1.1)); const q = new T.DirectionalLight('#ffe2b0', 3.6); q.position.set(-7, 7, 3); S.add(q); R.setPixelRatio(1); R.setSize(300, 300, false); R.setClearColor(0, 0)

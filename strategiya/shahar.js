@@ -13,7 +13,8 @@ import { buildYangi } from '../game/yangi.js'
 import { mahalla, daraxtlar } from './tabiat.js'
 import { darvoza } from './shakl.js'
 import { DARVOZALAR } from './darvoza.js'
-import { X0, Z0, X1, Z1, KAT, NX, NZ, KATTA, YOLLAR, BAZA, OMBORLAR, NUQTALAR, UYLAR, QATOR, DARAXTLAR, TOSIQ, XARITA, himoyaTor, kat, TUR } from './dunyo.js'
+import { suvQur } from './suv.js'
+import { X0, Z0, X1, Z1, KAT, NX, NZ, KATTA, YOLLAR, BAZA, OMBORLAR, NUQTALAR, UYLAR, QATOR, DARAXTLAR, TOSIQ, XARITA, himoyaTor, kat, TUR, SUV, ANHOR } from './dunyo.js'
 const HP = Math.PI / 2, TAU = Math.PI * 2, CH = 70 // CH - yer rasmining xaritadan tashqari chekkasi
 
 // ---------------- yer rasmi: q piksel/metr
@@ -25,6 +26,7 @@ export function yerRasm(q) {
   g.lineCap = g.lineJoin = 'round'
   g.shadowBlur = 5 * q; for (const [i, P] of himoyaTor.entries()) { const c = (XARITA === 'labzak' ? i < 2 : XARITA === 'chorsu' && (i === 3 || i === 4)) ? '#6c7d42' : '#a89d85'; g.shadowColor = c; kop(P, c) } g.shadowBlur = 0; g.shadowColor = 'transparent' // planetariy bog'i va Hazrati Imom oldi ko'kalamzor
   for (const [w, P] of YOLLAR) if (w < 5) { yol(P, 5.6, '#7d735c'); yol(P, 4, '#958b75') }
+  for (const P of ANHOR) { yol(P, 26, '#9b9078'); yol(P, 22.4, '#cbc3b0'); yol(P, 20.6, '#1f5f6b') } // Anhor: tosh qirg'oq va suv
   for (const [w, P] of YOLLAR) if (w >= 5) yol(P, 13, '#a0957e'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2 + 13, '#a39985')
   for (const [w, P] of YOLLAR) if (w >= 5) yol(P, 10.6, '#515252'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2 + 1, '#cfc8b8'); for (const e of KATTA) yol([[e.a.x, e.a.z], [e.b.x, e.b.z]], e.c * 2, '#46484a')
   // asfalt: g'ildirak izi, yamoq, yoriq va moy dog'lari
@@ -62,6 +64,7 @@ export function shaharQur(tel, dona) {
   // bir xil materialli bo'laklar katta parchalarga birlashtiriladi: chizish soni kamayadi
   const BL = new Map(), qosh = (k, x, z, h) => { M.compose(V.set(x, 0, z), W.setFromAxisAngle(Y, h), O); const nm = new T.Matrix3().getNormalMatrix(M); for (const [m, g] of k.geos()) { const key = Math.floor((x - X0) / 250) + '/' + Math.floor((z - Z0) / 250); let b = BL.get(key); if (!b) BL.set(key, b = new Map()); let L = b.get(m); if (!L) b.set(m, L = []); g.attributes.position.applyMatrix4(M); g.attributes.normal.applyNormalMatrix(nm); L.push(g) } }
   const yer = yerRasm(tel ? 2.2 : 4), yt = new T.CanvasTexture(yer); yt.colorSpace = T.SRGBColorSpace; yt.anisotropy = 8; { const g = new T.PlaneGeometry(X1 - X0 + CH * 2, Z1 - Z0 + CH * 2).rotateX(-HP), m = new T.Mesh(g, yerMat(yt)); m.position.set((X0 + X1) / 2, 0, (Z0 + Z1) / 2); m.receiveShadow = true; S.add(m) }
+  for (const m of suvQur(yt, CH)) S.add(m)
   // atrofdagi shahar: Tashkent Vibe xaritasi (xarita.webp, 1 piksel = 1 m, chap yuqori burchagi -1770, -1750)
   new T.TextureLoader().load(new URL('../game/xarita.webp', import.meta.url).href, t => { t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(2315, 2990).rotateX(-HP), new T.MeshBasicMaterial({ map: t, color: '#4a4840' })); m.position.set(-1770 + 1157.5, -.6, -1750 + 1495); dona(m); S.add(m) })
   // katta uylar: haqiqiy fasad (uylar.js materiallari)
@@ -73,13 +76,13 @@ export function shaharQur(tel, dona) {
   for (const b of BL.values()) for (const [m, L] of b) { let n = 0; for (const g of L) n += g.attributes.position.count; const G = new T.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const a = new Float32Array(n * s); let i = 0; for (const g of L) { a.set(g.attributes[k].array, i); i += g.attributes[k].array.length } G.setAttribute(k, new T.BufferAttribute(a, s)) } const x = new T.Mesh(G, typeof m === 'string' ? MAT[m] : m); x.castShadow = !tel && m !== 'glass'; x.receiveShadow = true; S.add(x) }
   for (const m of mahalla(kichik, tel)) S.add(m)
   // daraxtlar: haqiqiy joyida va ko'cha bo'ylab
-  const D = [...DARAXTLAR]; for (const e of KATTA) for (let u = 14; u < e.L - 10; u += 15) for (const s of [-1, 1]) { const [x, z] = joyla(e, u + r() * 4, s * (e.c + 5.2)), k = kat(x, z), nTer = r() < .22 ? 1 : 0; if (k < 0 || TUR[k] || OMBORLAR.some(o => Math.hypot(o.x - x, o.z - z) < 14) || r() < .3) continue; D.push([x, z, nTer]) }
-  for (let i = 3; i < UYLAR.length; i += tel ? 9 : 4) { const [x, z, w, d] = UYLAR[i], a = r() * TAU, R = Math.max(w, d) * .5 + 3.5, X = x + Math.cos(a) * R, Y = z + Math.sin(a) * R, k = kat(X, Y); if (k >= 0 && !TUR[k] && !BAZA.some(b => Math.hypot(b.x - X, b.z - Y) < b.r + 6)) D.push([X, Y, r() < .16 ? 1 : 2]) }
+  const D = [...DARAXTLAR]; for (const e of KATTA) for (let u = 14; u < e.L - 10; u += 15) for (const s of [-1, 1]) { const [x, z] = joyla(e, u + r() * 4, s * (e.c + 5.2)), k = kat(x, z), nTer = r() < .22 ? 1 : 0; if (k < 0 || TUR[k] || SUV[k] || OMBORLAR.some(o => Math.hypot(o.x - x, o.z - z) < 14) || r() < .3) continue; D.push([x, z, nTer]) }
+  for (let i = 3; i < UYLAR.length; i += tel ? 9 : 4) { const [x, z, w, d] = UYLAR[i], a = r() * TAU, R = Math.max(w, d) * .5 + 3.5, X = x + Math.cos(a) * R, Y = z + Math.sin(a) * R, k = kat(X, Y); if (k >= 0 && !TUR[k] && !SUV[k] && !BAZA.some(b => Math.hypot(b.x - X, b.z - Y) < b.r + 6)) D.push([X, Y, r() < .16 ? 1 : 2]) }
   if (MAT.leaf?.color) { MAT.leaf.color.setRGB(2.3, 2.5, 1.5); MAT.leaf.alphaTest = .24; MAT.leaf.roughness = .9 }
   for (const I of daraxtlar(D, tel)) S.add(I)
   // obidalar: o'yinning himoyalangan joylari
   const qur = { chorsu: buildChorsu, eskijova: () => buildAtrof(['bozor', 'ESKI JO‘VA BOZORI'], false), sirk: () => buildAtrof(['sirk'], false), qodiriy: () => buildAtrof(['qodiriy'], false) }
-  for (const id of ['shayx', 'jasorat', 'dostlik']) qur[id] = () => buildDiqqat(id); qur.ippodrom = () => buildYangi('ippodrom')
+  for (const id of ['shayx', 'jasorat', 'dostlik', 'humo', 'siti']) qur[id] = () => buildDiqqat(id); qur.ippodrom = () => buildYangi('ippodrom')
   for (const n of NUQTALAR) { const d = n.darvoza && DARVOZALAR.find(d => d.id === n.id), m = d ? darvoza(d) : qur[n.id]?.().make(!tel); if (!m) continue; if (n.id === 'ippodrom') m.traverse(o => { if (o.material?.emissiveIntensity === .42) o.geometry.computeVertexNormals() }) // bozor tomining normallari nol: qayta hisoblanmasa qora chiqadi
     m.position.set(n.J.X, 0, n.J.Z); m.rotation.y = n.J.a; if (d) m.scale.setScalar(1.28); S.add(m) }
   // to'xtab qolgan tramvay va avtobuslar, yo'l chetidagi mashinalar

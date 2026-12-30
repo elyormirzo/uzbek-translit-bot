@@ -5,13 +5,13 @@ import { QATORLAR, UY, YOL, DARAXT } from '../game/binolar.js'
 import { bolaklar, qatorTor } from '../game/reja.js'
 
 // ---------------- qaysi jang: modul yuklanganda bir marta tanlanadi, almashtirish uchun sahifa qayta ochiladi
-export const XARITA = (() => { let q = globalThis.process?.env?.XARITA; try { q ||= new URLSearchParams(location.search).get('xarita') || localStorage.getItem('tq-xarita') } catch { } return ['labzak', 'samarqand'].includes(q) ? q : 'chorsu' })()
-const LAB = XARITA === 'labzak', SAM = XARITA === 'samarqand'
-export const YORDAM = LAB ? { pul: 500, kech: 40, askar: ['askar'] } : { pul: 0, kech: 0, askar: [] } // Labzakda dushman kuchliroq, shuning uchun o'yinchiga boshlang'ich yordam
-export const KAMERA = LAB ? [-600, -880] : SAM ? [-1465, -105] : [-1470, -560] // menyudagi ko'rinish
+export const XARITA = (() => { let q = globalThis.process?.env?.XARITA; try { q ||= new URLSearchParams(location.search).get('xarita') || localStorage.getItem('tq-xarita') } catch { } return ['labzak', 'samarqand', 'beshyogoch'].includes(q) ? q : 'chorsu' })()
+const LAB = XARITA === 'labzak', SAM = XARITA === 'samarqand', BESH = XARITA === 'beshyogoch'
+export const YORDAM = BESH ? { pul: 350, kech: 25, askar: [] } : LAB ? { pul: 500, kech: 40, askar: ['askar'] } : { pul: 0, kech: 0, askar: [] } // Labzak va Beshyog'ochda dushman kuchliroq, shuning uchun o'yinchiga boshlang'ich yordam
+export const KAMERA = LAB ? [-600, -880] : SAM ? [-1465, -105] : BESH ? [-1040, 300] : [-1470, -560] // kameraning boshlang'ich joyi
 
 // ---------------- chegara va kataklar (4 m)
-export const X0 = LAB ? -900 : -1700, Z0 = LAB ? -1210 : SAM ? -330 : -1010, KAT = 4, NX = 185, NZ = 172, X1 = X0 + NX * KAT, Z1 = Z0 + NZ * KAT, N = NX * NZ
+export const X0 = LAB ? -900 : BESH ? -1164 : -1700, Z0 = LAB ? -1210 : SAM ? -330 : BESH ? -230 : -1010, KAT = 4, NX = 185, NZ = 172, X1 = X0 + NX * KAT, Z1 = Z0 + NZ * KAT, N = NX * NZ
 export const kat = (x, z) => { const i = Math.floor((x - X0) / KAT), j = Math.floor((z - Z0) / KAT); return i < 0 || j < 0 || i >= NX || j >= NZ ? -1 : j * NX + i }
 export const markaz = k => [X0 + (k % NX + .5) * KAT, Z0 + ((k / NX | 0) + .5) * KAT]
 const uzoq = (a, b, c, d) => Math.hypot(a - c, b - d)
@@ -25,12 +25,18 @@ const J = id => JOYLAR.find(q => q.id === id)
 // bur: ko'cha sharqqa ketgan joyda devor yoni bilan ko'rinib qolmasin, shuncha buriladi
 const joy = (a, b, f, yon, bur = 0) => { const e = kochaOl(a, b), u = (e.a.n === a ? f : 1 - f) * e.L, [ox, oz] = joyla(e, u, 0), C = Math.cos(e.h), S = Math.sin(e.h), k = (x, z) => [ox + x * C + z * S, oz - x * S + z * C], [X, Z] = k(yon * (e.c + 26), 0), h = (C > 0 ? e.h : e.h + Math.PI) + bur, A = Math.cos(h), B = Math.sin(h); return { X, Z, k, c: e.c, a: h, w: (x, z) => [X + x * A + z * B, Z - x * B + z * A] } }
 // egallanadigan joylar: foydasi `foyda` da
-export const NUQTALAR = LAB || SAM ? (LAB ? [
+export const NUQTALAR = XARITA !== 'chorsu' ? (LAB ? [
   ['mahalla', 'Labzak mahallasi', 'pul', 'har soniyada +3 so‘m', joy('qod2', 'lab', .3, 1), { pul: 3 }],
   ['labzak', 'Labzak darvozasi', 'askar', 'darvozabonlar har 50 soniyada bir guruh askar beradi', joy('qod2', 'lab', .84, -1), { darvoza: 1, ega: 1 }],
   ['taxtapul', 'Taxtapul darvozasi', 'pul', 'karvonlardan zakot: har soniyada +3 so‘m', joy('sebz', 'halqaS', .84, 1), { darvoza: 1, pul: 3, ega: 1 }],
   ['shayx', 'Shayxontohur', 'dam', 'yonidagi qo‘shin tiklanadi', J('shayx'), {}],
   ['jasorat', 'Jasorat monumenti', 'koz', 'atrofdagi tumanni ochadi', J('jasorat'), { koz: 190 }]
+] : BESH ? [
+  ['mahalla', 'Beshyog‘och mahallasi', 'pul', 'har soniyada +3 so‘m', joy('furq2', 'olm', .3, 1), { pul: 3 }],
+  ['beshyogoch', 'Beshyog‘och darvozasi', 'askar', 'darvozabonlar har 50 soniyada bir guruh askar beradi', joy('furq2', 'furq', .16, 1), { darvoza: 1, ega: 1 }],
+  ['qoymas', 'Qo‘ymas darvozasi', 'pul', 'Anhor savdosi: har soniyada +4 so‘m', joy('kar2', 'rash3', .5, -1, -.95), { darvoza: 1, pul: 4, ega: 1 }],
+  ['humo', 'Humo Arena', 'dam', 'yonidagi qo‘shin tiklanadi', J('humo'), {}],
+  ['siti', 'Tashkent City bog‘i', 'koz', 'baland binolardan atrof ko‘rinadi', J('siti'), { koz: 190 }]
 ] : [
   ['mahalla', 'Furqat mahallasi', 'pul', 'har soniyada +3 so‘m', joy('furq', 'xadra', .3, 1), { pul: 3 }],
   ['samarqand', 'Samarqand darvozasi', 'pul', 'Samarqand yo‘li karvonlari: har soniyada +4 so‘m', joy('qorat', 'furq', .32, -1, -.75), { darvoza: 1, pul: 4, ega: 1 }],
@@ -50,15 +56,18 @@ const son = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i =
 const yaqin = P => P.some(([x, z]) => x > X0 - 80 && x < X1 + 80 && z > Z0 - 80 && z < Z1 + 80)
 export const YOLLAR = (() => { const A = son(YOL), L = []; for (let i = 0; i < A.length;) { const w = A[i++], n = Math.round(A[i++] * 10), P = []; for (let k = 0; k < n; k++, i += 2) P.push([A[i], A[i + 1]]); if (yaqin(P)) L.push([w, P]) } return L })()
 // ulagichlar: xaritada katta ko'chaga yetmay uzilib qolgan yo'llar. Chorsu orqasidagisi aylanma yo'l bo'lib xizmat qiladi
-for (const P of LAB ? [[[-590, -655], [-496, -650]], [[-590, -655], [-606, -574]], [[-330, -1060], [-432, -973]], [[-330, -1060], [-420, -1160]]] : SAM ? [[[-1130, -190], [-1262, -200]], [[-1130, -190], [-1085, -8]], [[-1130, -190], [-1000, -190]], [[-1255, 290], [-1470, 300]], [[-1255, 290], [-1090, 295]]] : [[[-1607, -851], [-1597, -879]], [[-1443, -496], [-1450, -472], [-1480, -455]], [[-1550, -445], [-1590, -470], [-1650, -556]], [[-1112, -850], [-1138, -812]], [[-1150, -890], [-1236, -905]], [[-1665, -668], [-1696, -690]], [[-1480, -779], [-1468, -812]], [[-1533, -707], [-1510, -697], [-1426, -628], [-1482, -548]]]) YOLLAR.push([8, P])
+for (const P of BESH ? [[[-1030, -120], [-1030, -10]], [[-1030, -125], [-872, -126]], [[-1114, -10], [-1113, 150], [-1124, 228]], [[-600, 370], [-610, 230]], [[-600, 370], [-444, 366]], [[-640, 365], [-800, 374], [-940, 330], [-1058, 362]]] : LAB ? [[[-590, -655], [-496, -650]], [[-590, -655], [-606, -574]], [[-330, -1060], [-432, -973]], [[-330, -1060], [-420, -1160]]] : SAM ? [[[-1130, -190], [-1262, -200]], [[-1130, -190], [-1085, -8]], [[-1130, -190], [-1000, -190]], [[-1255, 290], [-1470, 300]], [[-1255, 290], [-1090, 295]]] : [[[-1607, -851], [-1597, -879]], [[-1443, -496], [-1450, -472], [-1480, -455]], [[-1550, -445], [-1590, -470], [-1650, -556]], [[-1112, -850], [-1138, -812]], [[-1150, -890], [-1236, -905]], [[-1665, -668], [-1696, -690]], [[-1480, -779], [-1468, -812]], [[-1533, -707], [-1510, -697], [-1426, -628], [-1482, -548]]]) YOLLAR.push([8, P])
 
 // ---------------- bazalar: tekis maydon
-export const BAZA = LAB ? [{ x: -590, z: -660, r: 58 }, { x: -330, z: -1060, r: 60 }] : SAM ? [{ x: -1130, z: -195, r: 58 }, { x: -1255, z: 285, r: 60 }] : [{ x: -1512, z: -447, r: 58 }, { x: -1108, z: -884, r: 60 }]
+export const BAZA = BESH ? [{ x: -1030, z: -120, r: 58 }, { x: -600, z: 370, r: 60 }] : LAB ? [{ x: -590, z: -660, r: 58 }, { x: -330, z: -1060, r: 60 }] : SAM ? [{ x: -1130, z: -195, r: 58 }, { x: -1255, z: 285, r: 60 }] : [{ x: -1512, z: -447, r: 58 }, { x: -1108, z: -884, r: 60 }]
 
 // ---------------- yuk omborlari: ko'cha chetida
 export const OMBORLAR = (LAB ? [
   ['Qodiriy ombori', 'qod1', 'qod2', .16, -1], ['Labzak ombori', 'qod2', 'lab', .5, 1], ['Anhor ombori', 'qod2', 'rash1', .4, 1],
   ['Nurafshon ombori', 'halqaS', 'lab', .45, 1], ['Osiyo ombori', 'nurL', 'osiyo', .45, 1], ['Sebzor ombori', 'sebz', 'halqaS', .68, 1]
+] : BESH ? [
+  ['Olmazor ombori', 'kar1', 'nav1', .2, -1], ['Siti ombori', 'kar1', 'kar2', .12, 1], ['Beshyog‘och ombori', 'furq2', 'olm', .82, 1],
+  ['Anhor ombori', 'olm', 'rash4', .7, -1], ['O‘rda ombori', 'kar2', 'nav2', .3, -1], ['Rashidov ombori', 'rash4', 'rash3', .4, -1]
 ] : SAM ? [
   ['Furqat ombori', 'furq', 'xadra', .55, 1], ['Olmazor ombori', 'furq', 'kar1', .62, -1], ['Qoratosh ombori', 'qorat', 'furq', .72, 1],
   ['Kamolon ombori', 'furq', 'kar1', .2, 1], ['Bunyodkor ombori', 'bun', 'furq', .3, 1], ['Beshyog‘och ombori', 'furq2', 'furq', .2, 1]
@@ -73,17 +82,21 @@ export const HIMOYA = new Uint8Array(N) // obida va masjidlar: qurib ham, otib h
 export const himoyaTor = []
 {
   const tort = (w, x0, x1, z0, z1) => { for (let x = x0; x <= x1; x += 2) for (let z = z0; z <= z1; z += 2) { const k = kat(...w(x, z)); if (k >= 0) HIMOYA[k] = 1 } himoyaTor.push([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(p => w(...p))) }
-  for (const id of LAB ? ['shayx', 'jasorat'] : SAM ? ['dostlik', 'ippodrom'] : ['chorsu', 'eskijova', 'sirk', 'qodiriy', 'imom']) { const j = J(id); tort(j.w, j.c + 3, 106, -102, 62) }
+  for (const id of LAB ? ['shayx', 'jasorat'] : SAM ? ['dostlik', 'ippodrom'] : BESH ? ['humo', 'siti'] : ['chorsu', 'eskijova', 'sirk', 'qodiriy', 'imom']) { const j = J(id); tort(j.w, j.c + 3, 106, -102, 62) }
   for (const n of NUQTALAR) if (n.darvoza) tort(n.J.w, -22, 22, -10, 10)
-  if (!LAB && !SAM) tort(J('chorsu').w, -62, -17, -60, 24) // Ko'kaldosh madrasasi
+  if (XARITA === 'chorsu') tort(J('chorsu').w, -62, -17, -60, 24) // Ko'kaldosh madrasasi
 }
+// Anhor (faqat shu jangda): suvdan o'tib bo'lmaydi, ko'chalar ustidan o'tgan joy ko'prik
+export const SUV = new Uint8Array(N), ANHOR = BESH ? [anhor(J('anhor')).flat()] : []
 const chiziqda = (P, f, r) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], L = Math.hypot(c - a, d - b) || 1, n = Math.ceil(L / 2); for (let q = 0; q <= n; q++) { const x = a + (c - a) * q / n, z = b + (d - b) * q / n; for (let i = -Math.ceil(r / KAT); i <= Math.ceil(r / KAT); i++) for (let j = -Math.ceil(r / KAT); j <= Math.ceil(r / KAT); j++) { const k = kat(x + i * KAT, z + j * KAT); if (k < 0) continue; const m = markaz(k); if (uzoq(m[0], m[1], x, z) <= r) f(k) } } } }
 for (const [w, P] of YOLLAR) if (w < 5) chiziqda(P, k => { if (!TUR[k] && !HIMOYA[k]) TUR[k] = 3 }, 2.9)
 for (const [w, P] of YOLLAR) if (w >= 5) chiziqda(P, k => { if (!HIMOYA[k]) TUR[k] = 2 }, 5.6)
+for (const P of ANHOR) chiziqda(P, k => { SUV[k] = 1 }, 10)
 BAZA.forEach(b => { for (let k = 0; k < N; k++) { const [x, z] = markaz(k); if (uzoq(x, z, b.x, b.z) < b.r && !HIMOYA[k]) TUR[k] = 4 } })
 for (let k = 0; k < N; k++) { const [x, z] = markaz(k); for (const e of KATTA) { const [u, l] = ich(e, x, z); if (u > -e.c && u < e.L + e.c && Math.abs(l) < e.c + 1.5) { TUR[k] = 1; HIMOYA[k] = 0; break } } }
+for (let k = 0; k < N; k++) if (SUV[k]) { if (TUR[k] === 3) TUR[k] = 0; HIMOYA[k] = 0 } // piyoda so'qmog'i suvdan o'tmaydi
 // eskirgan tramvay va avtobus: yo'l o'rtasidagi pana
-export const TOSIQ = (LAB ? [['qod2', 'lab', .62, 0, 'tram'], ['halqaS', 'lab', .7, 3.4, 'avtobus'], ['qod2', 'rash1', .7, -3.4, 'avtobus2']] : SAM ? [['furq', 'xadra', .16, 3.4, 'avtobus'], ['furq', 'kar1', .42, -3.4, 'avtobus2'], ['bun', 'furq', .62, 3.4, 'avtobus']] : [['xadra', 'nav1', .3, 0, 'tram'], ['berun', 'chor', .82, 0, 'tram2'], ['xadra', 'sebz', .55, -3.4, 'avtobus'], ['sebz', 'qora', .36, 3.4, 'avtobus2']]).map(([a, b, f, l, tur]) => { const e = kochaOl(a, b), u = (e.a.n === a ? f : 1 - f) * e.L, [x, z] = joyla(e, u, l), L = tur[0] === 't' ? 15 : 11; for (let q = -L / 2; q <= L / 2; q += 1.5) { const k = kat(...joyla(e, u + q, l)); if (k >= 0) TUR[k] = 0 } return { x, z, h: e.h, tur } })
+export const TOSIQ = (LAB ? [['qod2', 'lab', .62, 0, 'tram'], ['halqaS', 'lab', .7, 3.4, 'avtobus'], ['qod2', 'rash1', .7, -3.4, 'avtobus2']] : BESH ? [['kar1', 'kar2', .3, 3.4, 'avtobus'], ['olm', 'rash4', .75, -3.4, 'avtobus2'], ['furq2', 'olm', .5, 3.4, 'avtobus']] : SAM ? [['furq', 'xadra', .16, 3.4, 'avtobus'], ['furq', 'kar1', .42, -3.4, 'avtobus2'], ['bun', 'furq', .62, 3.4, 'avtobus']] : [['xadra', 'nav1', .3, 0, 'tram'], ['berun', 'chor', .82, 0, 'tram2'], ['xadra', 'sebz', .55, -3.4, 'avtobus'], ['sebz', 'qora', .36, 3.4, 'avtobus2']]).map(([a, b, f, l, tur]) => { const e = kochaOl(a, b), u = (e.a.n === a ? f : 1 - f) * e.L, [x, z] = joyla(e, u, l), L = tur[0] === 't' ? 15 : 11; for (let q = -L / 2; q <= L / 2; q += 1.5) { const k = kat(...joyla(e, u + q, l)); if (k >= 0) TUR[k] = 0 } return { x, z, h: e.h, tur } })
 for (const o of OMBORLAR) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const k = kat(o.x + i * 3.4, o.z + j * 3.4); if (k >= 0 && TUR[k] !== 1) TUR[k] = 0 }
 
 // ---------------- uylar: [x, z, eni, bo'yi, qavati, burchak]. Yo'l, baza, ombor va obida ustidagilari olinmaydi
@@ -92,16 +105,16 @@ export const UYLAR = (() => {
   for (let i = 0; i < u.length; i += 8) {
     const x = V.getInt16(i, true) / 10, z = V.getInt16(i + 2, true) / 10; if (x < X0 - 50 || x > X1 + 50 || z < Z0 - 70 || z > Z1 + 40) continue
     const w = u[i + 4] / 4, d = u[i + 5] / 4, a = (u[i + 6] + .5) / 256 * Math.PI, C = Math.cos(a), S = Math.sin(a); let yoq = false
-    for (let p = 0; p <= 4 && !yoq; p++) for (let q = 0; q <= 4; q++) { const lx = (p / 4 - .5) * w, lz = (q / 4 - .5) * d, k = kat(x + lx * C + lz * S, z - lx * S + lz * C); if (k >= 0 && (HIMOYA[k] || TUR[k] && TUR[k] !== 3)) { yoq = true; break } }
+    for (let p = 0; p <= 4 && !yoq; p++) for (let q = 0; q <= 4; q++) { const lx = (p / 4 - .5) * w, lz = (q / 4 - .5) * d, k = kat(x + lx * C + lz * S, z - lx * S + lz * C); if (k >= 0 && (HIMOYA[k] || SUV[k] || TUR[k] && TUR[k] !== 3)) { yoq = true; break } }
     if (yoq || OMBORLAR.some(o => uzoq(o.x, o.z, x, z) < 11 + Math.max(w, d) / 2)) continue; L.push([x, z, w, d, Math.min(4, u[i + 7]), a])
   } return L })()
 // uy ustiga tushgan tor ko'cha kataklari yopiladi
 for (const [x, z, w, d, , a] of UYLAR) { const C = Math.cos(a), S = Math.sin(a); for (let lx = -w / 2 + 1; lx <= w / 2 - 1; lx += 2) for (let lz = -d / 2 + 1; lz <= d / 2 - 1; lz += 2) { const k = kat(x + lx * C + lz * S, z - lx * S + lz * C); if (k >= 0 && TUR[k] === 3) TUR[k] = 0 } }
 // ko'cha bo'yidagi uylar qatori (game/reja.js): baza, ombor va yo'l ustiga tushmaganlari
 export const QATOR = (() => { const L = []; bolaklar(JOYLAR, anhor(J('anhor'))).forEach((k, i) => { for (const s of [0, 1]) { const t = QATORLAR[i * 2 + s]; if (t === '0' || t === undefined) continue; const [cx, cz] = k.w((s ? 1 : -1) * (k.e.c + 20), -k.l / 2); if (cx < X0 - 30 || cx > X1 + 30 || cz < Z0 - 30 || cz > Z1 + 30) continue
-  const [a, b, c, d] = qatorTor(k, s); let yoq = false; for (let x = a; x <= b; x += 3) for (let z = c; z <= d; z += 3) { const q = kat(...k.w(x, z)); if (q >= 0 && (HIMOYA[q] || TUR[q] === 2 || TUR[q] === 1 || TUR[q] === 4)) yoq = true } if (yoq || OMBORLAR.some(o => uzoq(o.x, o.z, cx, cz) < 30)) continue; L.push({ k, s, t }) } }); return L })()
+  const [a, b, c, d] = qatorTor(k, s); let yoq = false; for (let x = a; x <= b; x += 3) for (let z = c; z <= d; z += 3) { const q = kat(...k.w(x, z)); if (q >= 0 && (HIMOYA[q] || SUV[q] || TUR[q] === 2 || TUR[q] === 1 || TUR[q] === 4)) yoq = true } if (yoq || OMBORLAR.some(o => uzoq(o.x, o.z, cx, cz) < 30)) continue; L.push({ k, s, t }) } }); return L })()
 for (const { k, s } of QATOR) { const [a, b, c, d] = qatorTor(k, s); for (let x = a; x <= b; x += 2) for (let z = c; z <= d; z += 2) { const q = kat(...k.w(x, z)); if (q >= 0 && TUR[q] === 3) TUR[q] = 0 } }
-export const DARAXTLAR = (() => { const D = son(DARAXT), L = []; for (let i = 0; i < D.length; i += 2) { const x = D[i], z = D[i + 1], k = kat(x, z); if (x > X0 - 40 && x < X1 + 40 && z > Z0 - 60 && z < Z1 + 30 && (k < 0 || !HIMOYA[k] && (!TUR[k] || TUR[k] === 3)) && !OMBORLAR.some(o => uzoq(o.x, o.z, x, z) < 12)) L.push([x, z]) } return L })()
+export const DARAXTLAR = (() => { const D = son(DARAXT), L = []; for (let i = 0; i < D.length; i += 2) { const x = D[i], z = D[i + 1], k = kat(x, z); if (x > X0 - 40 && x < X1 + 40 && z > Z0 - 60 && z < Z1 + 30 && (k < 0 || !HIMOYA[k] && !SUV[k] && (!TUR[k] || TUR[k] === 3)) && !OMBORLAR.some(o => uzoq(o.x, o.z, x, z) < 12)) L.push([x, z]) } return L })()
 
 // ---------------- yurish: 0 - texnika (keng ko'cha), 1 - piyoda (tor ko'cha ham)
 export const YUR = [new Uint8Array(N), new Uint8Array(N)]
