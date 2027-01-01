@@ -6,21 +6,12 @@ import { ypxMashina, uaz, UAZ, milt } from './patrul.js'
 import { olcham } from './mashina.js'
 import { TUGUN, kocha, ich, uch, oldi, oxir, yonal, joyla, burchak, zebra } from './tarmoq.js'
 import { ISHLAR } from './vazifa.js'
+import { BELGI, TEZ } from './belgilar.js'
 const PI = Math.PI, HP = PI / 2, $ = i => document.getElementById(i), burch = a => { a %= PI * 2; return a > PI ? a - PI * 2 : a < -PI ? a + PI * 2 : a }
 const POST = Object.values(TUGUN).filter(n => n.svet).filter((n, i) => i % 2 === 0 || n.n === 'amir4').map(n => { const B = [...n.B].sort((a, b) => (a.p.e.rel * 4 + a.p.e.sim * 2 + (a.f < .9) * 3) - (b.p.e.rel * 4 + b.p.e.sim * 2 + (b.f < .9) * 3)); return { n, B } }), som = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ') + ' so‘m', W = 11
 const TOLOV = 40000 // aybdor haydovchi to'laydigan zarar
-export const TEZ = 60 // shahar ichida, km/soat
 // Hozircha jarima yo'q: xodim to'xtatmaydi, og'zaki ogohlantiradi va buzilgan belgini ko'rsatadi. true - eski tartib (to'xtatish, quvish, jarima)
 export const JARIMA = false
-// Buzilgan belgi: nomi va surati (64x64)
-const ODAMCHA = (x, k) => `<g transform="translate(${x} 32) scale(${k})" fill="#fff"><circle cy="-15" r="4.2"/><path d="M-5-9h10l3 13h-3.600l-1.6-6 2 20h-4l-1.6-12h-.4l-1.6 12h-4l2-20-1.6 6h-3.600z"/></g>`
-export const BELGI = {
-  qizil: ['Svetoforning qizil chirog‘i', '<rect x="19" y="3" width="26" height="58" rx="7" fill="#22262b" stroke="#fff" stroke-width="2.5"/><circle cx="32" cy="14" r="7.5" fill="#ff2d22"/><circle cx="32" cy="32" r="7.5" fill="#5a4a1e"/><circle cx="32" cy="50" r="7.5" fill="#1f4a2e"/>'],
-  tez: [`Tezlik ${TEZ} km/soatgacha`, `<circle cx="32" cy="32" r="30" fill="#d8232a"/><circle cx="32" cy="32" r="22.5" fill="#fff"/><text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="25" fill="#15171a">${TEZ}</text>`],
-  qarshi: ['Yo‘lning o‘rta chizig‘i', '<path d="M17 4h30l14 56H3z" fill="#4a4f55"/><path d="M30.5 4h3l1.5 56h-6z" fill="#fff"/><path d="M45 54V30M39.5 36l5.5-8 5.5 8" fill="none" stroke="#5be08a" stroke-width="4"/><path d="M13 36l10 14M23 36L13 50" stroke="#ff4a40" stroke-width="4"/>'],
-  yolka: ['Piyodalar yo‘lkasi', `<circle cx="32" cy="32" r="30" fill="#1560bd" stroke="#fff" stroke-width="2"/>${ODAMCHA(24, 1)}${ODAMCHA(42, .74)}`],
-  urish: ['Oraliq masofa', '<circle cx="32" cy="32" r="30" fill="#d8232a"/><circle cx="32" cy="32" r="23.5" fill="#fff"/><path d="M11 37v-7h3l2-5h6l2 5h2v7zM38 37v-7h3l2-5h6l2 5h2v7z" fill="#15171a"/><path d="M28 33h8M30 30.500L27.5 33l2.5 2.500M34 30.500l2.5 2.5-2.5 2.5" fill="none" stroke="#d8232a" stroke-width="1.8"/>']
-}
 export const QOIDA = {
   qizil: ['Qizil chiroqda o‘tib ketdingiz', 40000, 'Qizil yonsa, to‘xtash chizig‘i oldida kutamiz.'],
   tez: ['Tezlikni oshirdingiz', 30000, `Shahar ichida ${TEZ} km/soatdan oshirmaymiz.`],
@@ -47,17 +38,17 @@ export class Yhx {
       const N = d > 0 ? e.b : e.a, o = oldi(e, d).f, q = (oxir(e, d) - u) * d - v.L / 2, yol = N.svet && Math.abs(l) < e.c + .5, k = e.id + '/' + d, yon = !sh.yashil(o)
       if (yol && L.k === k && L.q > 0 && q <= 0 && V > 1.4 && yon && !sh.yashil(o, 1.4)) r = 'qizil'; if (yol && yon && q > 6 && q < 30 && V > 6 && this.ogoh !== k) { this.ogoh = k; if (!this.v) sh.D.note('Oldinda qizil chiroq', 2.5) } if (q > 45 || q < 0) this.ogoh = null; L.k = k; L.q = q } else L.k = null
     const vaqt = (n, ha, s) => { L[n] = ha ? (L[n] || 0) + dt : 0; if (L[n] > s) { L[n] = -6; return true } }
-    if (vaqt('tz', V * 3.6 > TEZ + 4, .8)) r ||= 'tez'
+    if (vaqt('tz', V * 3.6 > (sh.chgK = this.chg = sh.bl.chek(e, d, u)) + 4, .8)) r ||= 'tez'
     const yo = !box && K.d > e.c + 1 && !bozor && V > 2; if (vaqt('yl', yo, 1.2)) r ||= 'yolka'
     const qar = !box && v.v > 3 && togri && Math.abs(l) < e.c + .5 && l * d < -1; if (vaqt('qr', qar, 2)) r ||= 'qarshi'
     return r
   }
   // buzilgan belgini ekranda ko'rsatish (nomsiz chaqirilsa, yopiladi)
-  belgi(r, t) { const e = $('belgi'); this.bt = r ? 7 : 0; e.hidden = !r; if (!r) return; $('bRasm').innerHTML = BELGI[r][1]; $('bNom').textContent = BELGI[r][0]; $('bGap').textContent = t; $('bSar').textContent = 'Yo‘l belgisi' }
+  belgi(r, t, sar = 'Yo‘l belgisi', s = 7) { const e = $('belgi'); this.bt = r ? s : 0; e.hidden = !r; if (!r) return; $('bRasm').innerHTML = BELGI[r][1]; $('bNom').textContent = BELGI[r][0]; $('bGap').textContent = t; $('bSar').textContent = sar }
   // og'zaki ogohlantirish: haydovchi to'xtamaydi, pul yechilmaydi. Bitta qoida 20 soniyada bir martadan ko'p aytilmaydi
   aytib(r, v) {
     const sh = this.sh, A = this.aytV ||= {}; if (sh.now < (A[r] || 0) || this.tin) return; A[r] = sh.now + 20; this.tin = 5
-    const Q = QOIDA[r], km = Math.round(Math.abs(v.v) * 3.6); this.belgi(r, `${r === 'tez' ? `Tezligingiz ${km} km/soat edi` : Q[0]}.`); $('bSar').textContent = 'YPX: siz buzgan belgi'; sh.D.snd.fx('hushtak')
+    const Q = QOIDA[r], km = Math.round(Math.abs(v.v) * 3.6); this.belgi(r === 'tez' ? 'tez' + this.chg : r, `${r === 'tez' ? `Tezligingiz ${km} km/soat edi` : Q[0]}.`); $('bSar').textContent = 'YPX: siz buzgan belgi'; sh.D.snd.fx('hushtak')
   }
   // to'qnashuv: xodim qayerda bo'lsa ham yetib keladi; ayb narigi haydovchida bo'lsa, u zararni to'laydi
   avariya(v, aybdor, c) { if (this.hol !== 'post' || !aybdor && c?.av !== 1) return; if (aybdor && !JARIMA) { if (this.aytV) this.aytV.urish = 0; this.tin = 0; return this.aytib('urish', v) } this.toxtat(aybdor ? 'urish' : 'begunoh', v); this.t = 1e-3 }
@@ -69,7 +60,7 @@ export class Yhx {
     if (this.hol === 'post' && sh.sek % 15 === 0) { const av = this.post?.k === 'av' && Math.hypot(this.post.x - m.x, this.post.z - m.z) < 75, p = av ? this.post : this.qidir(); if (!p) { if (this.post) { this.P.g.removeFromParent(); this.car.m.removeFromParent(); this.post = this.o = null } } else if (p.k !== this.post?.k) this.joyla(p) }
     if (v) { const L = this.iz ||= [], q = L.at(-1); if (this.izv !== v || q && Math.hypot(q.x - v.x, q.z - v.z) > 12) { L.length = 0; this.izv = v } if (!q || Math.hypot(q.x - v.x, q.z - v.z) > .7) { L.push({ x: v.x, z: v.z, a: v.a }); if (L.length > 90) L.shift() } }
     const o = this.o; if (this.P?.b && !this.P.kiy) { forma_(this.P, 'ypx'); tayoq(this.P) }
-    if (v && v.iz == null && !v.C || v && v.tur === 'avtobus') { const r = this.tekshir(v, dt); if (r && !JARIMA) { if (this.hol === 'post') this.aytib(r, v) } else if (r && this.hol === 'post' && !this.tin) { const l = o ? Math.hypot(o.x - v.x, o.z - v.z) : 999; if (l < (r === 'tez' ? 85 : 62)) this.toxtat(r, v); else if (this.aytT !== r || this.now0 + 12 < sh.now) { this.aytT = r; if ((this.uzoq = (this.uzoq || 0) + 1) % 2 === 0) { if (!o) this.keltir(v); if (this.o) { this.qoida = r; this.v = v; D.snd.fx('hushtak'); this.quvish(); this.qoch = 0; this.uzT = 1; return } } this.now0 = sh.now; D.note(QOIDA[r][2], 3.5); this.tin = 3 } } } else this.L = {}
+    if (v && v.iz == null && !v.C || v && v.tur === 'avtobus') { const r = this.tekshir(v, dt); if (r && !JARIMA) { if (this.hol === 'post') this.aytib(r, v) } else if (r && this.hol === 'post' && !this.tin) { const l = o ? Math.hypot(o.x - v.x, o.z - v.z) : 999; if (l < (r === 'tez' ? 85 : 62)) this.toxtat(r, v); else if (this.aytT !== r || this.now0 + 12 < sh.now) { this.aytT = r; if ((this.uzoq = (this.uzoq || 0) + 1) % 2 === 0) { if (!o) this.keltir(v); if (this.o) { this.qoida = r; this.v = v; D.snd.fx('hushtak'); this.quvish(); this.qoch = 0; this.uzT = 1; return } } this.now0 = sh.now; D.note(QOIDA[r][2], 3.5); this.tin = 3 } } } else { this.L = {}; sh.chgK = 0 }
     if (!o) return; milt(this.car.m, sh.now, this.hol !== 'post' ? 2.2 : 0)
     this['h_' + this.hol](o, v, dt); if (o.yash) o.P.g.visible = false; o.P.g.position.set(o.x, o.y, o.z); o.P.g.rotation.y = o.a
   }
@@ -108,7 +99,7 @@ export class Yhx {
   qochdi() { const sh = this.sh; if (this.qoida === 'begunoh') { this.hol = 'post'; this.v = null; this.qoch = 0; return } const j = QOIDA[this.qoida][1] * 2; this.yech(j); this.s.n++; sh.D.store(); sh.D.snd.fx('bad'); sh.D.say('YPX xodimi', `Raqamingizni yozib oldim. To‘xtamaganingiz uchun jarima ikki baravar: ${som(j)}.`); sh.gapT = 7; sh.D.note(this.s.qarz ? `Jarima: ${som(j)}, qarz: ${som(this.s.qarz)}` : `-${som(j)} jarima`, 6); this.hol = 'post'; this.tin = 14; this.qoch = 0; this.v = null; this.L = {} }
   // topgan puldan qarzni ushlab qolish
   ushla(pul) { const t = Math.min(pul, this.s.qarz); this.s.qarz -= t; return t }
-  imkon() { const o = this.o, m = this.sh.men; if (!o || m.tr || this.hol !== 'post' || Math.hypot(o.x - m.x, o.z - m.z) > 2.2) return null; return { t: 'Gaplashish', f: () => { const A = Object.values(QOIDA).slice(0, 5), n = this.gn = ((this.gn ?? -1) + 1) % A.length; if (this.s.qarz) this.sh.D.say('YPX xodimi', `${som(this.s.qarz)} jarimangiz bor. Ishlab topsangiz, o‘zi ushlab qolinadi.`); else this.belgi(Object.keys(QOIDA)[n], A[n][2]); this.sh.gapT = 5 } } }
+  imkon() { const o = this.o, m = this.sh.men; if (!o || m.tr || this.hol !== 'post' || Math.hypot(o.x - m.x, o.z - m.z) > 2.2) return null; return { t: 'Gaplashish', q: this.s.qarz ? 0 : 'Belgilar savoli', f: () => { if (!this.s.qarz) return this.sh.bl.savol(); this.sh.D.say('YPX xodimi', `${som(this.s.qarz)} jarimangiz bor. Ishlab topsangiz, o‘zi ushlab qolinadi.`); this.sh.gapT = 5 } } }
 }
 
 // PPX: bozor va maydonlarda juft bo'lib yuradigan patrul, yonida UAZ

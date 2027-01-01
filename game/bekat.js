@@ -494,7 +494,7 @@ for (const n of ['gas', 'brake']) { const b = $(n), set = v => { keys.n = 0; key
 // Tramvay va metro dastasi: yuqoriga 3 pog‘ona yurish, pastga 4 pog‘ona tormoz, qo‘yib yuborilsa joyida qoladi. Tatra T3 aslida ham pedalli, unda pedal qoladi
 const TORMOZ = [0, 0, .27, .5, 1], dastaBor = () => !!ROUTES[route].metro || !!ROUTES[route].rails && !['tatra', 'kech'].includes(ROUTES[route].car), DNOM = { 3: 'Yurish 3', 2: 'Yurish 2', 1: 'Yurish 1', 0: 'Erkin', '-1': 'Tormoz 1', '-2': 'Tormoz 2', '-3': 'Tormoz 3', '-4': 'Keskin!' }
 let dOxir
-function dastaKor() { const n = keys.brake ? keys.n < 0 ? keys.n : -4 : keys.gas ? keys.n > 0 ? keys.n : 3 : 0; if (n === dOxir) return; dOxir = n; $('dBosh').style.transform = `translateY(${24 + (3 - n) * 18.8}px)`; $('dNom').textContent = DNOM[n]; const d = $('dasta'); d.setAttribute('aria-valuenow', n); d.setAttribute('aria-valuetext', DNOM[n]) }
+function dastaKor() { const n = keys.brake ? keys.n < 0 ? keys.n : -4 : keys.gas ? keys.n > 0 ? keys.n : 3 : 0; if (n === dOxir) return; dOxir = n; $('dBosh').style.transform = `translateY(${24 + (3 - n) * 18.8}px)`; $('dsNom').textContent = DNOM[n]; const d = $('dasta'); d.setAttribute('aria-valuenow', n); d.setAttribute('aria-valuetext', DNOM[n]) }
 function dastaQoy(n) { if (state !== 'run' && state !== 'shahar') return; n = clamp(n, -4, 3) || 0; const eski = dOxir; keys.n = n; keys.gas = n > 0; keys.brake = n < 0; dastaKor(); if (n !== eski) { snd.fx('qadam', 1); navigator.vibrate?.(7) } }
 // shaharda tramvay haydaganda shu dasta joystik o‘rniga o‘tadi
 function dastaShahar(v) { const d = $('dasta'), j = $('joy'); if (v) { if (d.previousElementSibling !== j) j.after(d); dastaKor() } if (d.hidden === v) { d.hidden = !v; keys.n = 0; keys.gas = keys.brake = false } }

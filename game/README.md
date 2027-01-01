@@ -112,6 +112,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`odam/0.js` 
 ## Tashkent Vibe: xizmatlar va turmush
 
 - `yhx.js`: YPX xodimi (qizil chiroq, 60 km/soatdan tez, qarama-qarshi tomon, yo‘lka, urilish). Hozir `JARIMA = false`: to‘xtatilmaydi, pul yechilmaydi, ekranda buzilgan belgi (`BELGI`) va og‘zaki ogohlantirish chiqadi, eski qarz kechiladi. `true` bo‘lsa: birinchisi ogohlantirish, keyin jarima; to‘xtamasa patrul quvadi va jarima ikki baravar bo‘ladi. Pul yetmasa, qarz keyingi ish haqidan ushlanadi. Shu faylda `Ppx`: juft yuradigan PPX xodimlari va ularning UAZi.
+- `belgilar.js`: yo‘l belgilari. `BELGI` da surati, nomi, ma’nosi; `joylar()` ularni ko‘chaga qo‘yadi; `chek()` shu joydagi tezlik chegarasi (gavjum joyda 40); `kadr()` birinchi uchragan belgini tushuntiradi; `savol()` YPX xodimining savollari.
 - `patrul.js`: YPX Lasettisi, PPX UAZi, tez yordam mashinasi. `yopish()` yozuvli tasmani kuzov sirtiga yopishtiradi.
 - `avariya.js`: to‘qnashuv, pachoqlar, haydovchi, usta chaqirish.
 - `kiyim.js`: tana ustiga kiyiladigan kiyimlar va xizmat formalari.
