@@ -1,7 +1,7 @@
 // Erkin sayr: Toshkent markazining haqiqiy ko'chalari (tarmoq.js). Qahramon piyoda yuradi, mashina, avtobus, tramvay va trolleybus haydaydi, metroga tushadi, obidalarni topadi.
 // Koordinata: shimol -Z, sharq +X. Har obidaning o'z ramkasi bor (J.w - ramkadan dunyoga, J.l - teskarisi): ramkada ko'cha z o'qi bo'ylab, obida +x tomonda.
 import * as T from './vendor/three.module.min.js'
-import { Build, LEN, TX, ROADX, buildStreet, tree, bush, rng, textMat, patch, M as Mat, sifat, oynaTun, yogdu, nur } from './real.js'
+import { Build, LEN, TX, ROADX, buildStreet, tree, bush, rng, textMat, patch, M as Mat, sifat, oynaTun } from './real.js'
 import { SIM } from './trolleybus.js'
 import { tayyorla, boyoq, GISHT } from './uylar.js'
 import { buildChorsu } from './chorsu.js'
@@ -35,6 +35,7 @@ import { motorTuri } from './motor.js'
 import { TEZ as SOATT, keyingi as jadKey, siljish, vaqt as soatY } from './jadval.js'
 import { Uy } from './uy.js'
 import { SALON, Salonlar, buildSalon, salonTosiq } from './avtosalon.js'
+import { Chiroqlar } from './chiroq.js'
 import { Birga } from './birga.js'
 import { Ulanma } from './ulanma.js'
 import { kirish, tosiq, holat, qaytar } from './tegish.js'
@@ -266,11 +267,10 @@ export class Shahar {
   masofa(t, x, z) { const dx = t.cx - x, dz = t.cz - z, d = Math.hypot(dx, dz); return t.e && Math.abs(ichida(t.e, x, z)[1]) < 16 ? d * this.R / this.uz : t.tur === 'j' ? Math.max(0, d - 60) * .8 : t.tur === 'd' ? d * .75 : d }
   // ---------------- kechqurun: chiroqlar qatlami, odamlar va mashina chiroqlari
   tunKor() { const v = !!this.D.tun(); for (const t of this.ust) { for (const m of t.tq) m.visible = v; if (t.jon || t.say || t.bz) this.odamsiz(t) } if (!v) this.D.snd.gitara(0); this.faralar() }
-  faralar() { const D = this.D, v = !!D.tun(), m = this.men?.tr; D.lamp.intensity = v && m && !m.yl ? 130 : 0; if (this.fr) for (const q of this.fr) q.visible = v; if (!v) return
+  faralar(dt = 0) { const D = this.D; if (dt && this.sek % 30 === 0) D.shom(); const v = D.xira(), m = this.men?.tr; D.lamp.intensity = v && m && !m.yl ? 420 : 0; if (v) this.fr ||= new Chiroqlar(D); this.fr?.kor(v); if (!v) return
     if (this.sek % 20 === 0 || !this.obT) { const c = D.cam.position, L = this.obT ||= JOYLAR.filter(J => !YORITMA[J.id] || YORITMA[J.id][3]).map(J => { const q = YORITMA[J.id] || [54, -20, 74, .8]; return [...J.w(q[0], q[1]), q[2], q[3]] }); L.sort((a, b) => Math.hypot(a[0] - c.x, a[1] - c.z) - Math.hypot(b[0] - c.x, b[1] - c.z)); D.obnur.forEach((o, i) => o.set(...L[i])) }
-    if (!this.fr) { const k = new Build(); for (const e of [-.36, .36]) { k.box('lamp', e, .68, -.502, .13, .13, .012, '#fff2d6', { glow: 1.5 }); k.box('lamp', e * 1.08, .78, .502, .12, .1, .012, '#ff3326', { glow: 1.1 }); yogdu(k, e, .68, -.51, .8, .8, '#8a7a5c') } nur(k, 0, .06, -1.35, 2.1, 1.9, '#5d5136'); nur(k, 0, .06, .68, 1.2, .5, '#3c0f0a'); this.fr = k.make(false).children.map(x => { const I = new T.InstancedMesh(x.geometry, x.material, 48); I.frustumCulled = false; return I }) }
-    for (const q of this.fr) if (!q.parent) D.scene.add(q); const M = this.fM ||= new T.Matrix4(), V = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0); let n = 0; const qo = c => { if (n < 48 && c.m.visible) { M.compose(V.set(c.x, c.y || 0, c.z), Q.setFromAxisAngle(Y, c.a), S.set(c.W, 1, c.L)); for (const q of this.fr) q.setMatrixAt(n, M); n++ } }; for (const c of this.oqim) if (!c.av) qo(c); for (const v of this.tr) if (v.men || v.yl || v.iz) qo(v); for (const q of this.fr) { q.count = n; q.instanceMatrix.needsUpdate = true }
-    if (m) { const s = Math.sin(m.a), c = Math.cos(m.a), h = m.L / 2 + .2; D.lamp.position.set(m.x - s * h, (m.y || 0) + 1, m.z - c * h); D.lamp.target.position.set(m.x - s * (h + 24), .2, m.z - c * (h + 24)); D.lamp.target.updateMatrixWorld() } }
+    const L = this.oqim.filter(c => !c.av); for (const t of this.tr) if (t === m || t.yl || t.iz) L.push(t); for (const o of this.br.L.values()) if (o.v && o.v !== m) L.push(o.v); if (this.yh.car?.m.parent && this.yh.hol !== 'post') L.push(this.yh.car); this.fr.kadr(L, m, dt)
+    if (m) { const s = Math.sin(m.a), c = Math.cos(m.a), h = m.L / 2 + .2; D.lamp.position.set(m.x - s * h, (m.y || 0) + 1.25, m.z - c * h); D.lamp.target.position.set(m.x - s * (h + 24), .2, m.z - c * (h + 24)); D.lamp.target.updateMatrixWorld() } }
   // Brodvey skameykasi: o'tirsangiz, kech kiradi (yoki tong otadi)
   skameyka() { const m = this.men, J = this.vz.J.sayil; if (!J) return null; const [x, z] = J.l(m.x, m.z); for (const [a, b] of [[14, -28], [14, -10], [31, -2], [31, -33]]) if (Math.hypot(x - a, z - b) < 1.9) { const v = this.D.tun(); return { t: v ? 'Skameykada tonggacha o‘tirish' : 'Skameykada kechgacha o‘tirish', q: v ? 'Tongni kutish' : 'Kechni kutish', f: () => this.qora(() => { this.D.tunQil(!v); this.tu.qosh(40); this.D.note(v ? 'Tong otdi. Brodveyda yangi kun' : 'Kech kirdi. Fonarlar yondi, Senat tomonda gitara chalishyapti', 6) }) } } return null }
   // yaqin bo'laklarni bittalab yuklaydi; false - hali tugamagan
@@ -321,7 +321,7 @@ export class Shahar {
   joyla_() { const m = this.men, yom = (x, z) => this.odamBand(x, z, this.asos(x, z)) || yolda(x, z); if (yom(m.x, m.z)) for (let r = 1; r < 40; r++) for (let i = 0; i < 16; i++) { const x = m.x + Math.cos(i * PI / 8) * r, z = m.z + Math.sin(i * PI / 8) * r; if (!yom(x, z)) { m.x = x; m.z = z; m.y = this.asos(x, z); return } } }
   // metroga tushganda manzil va qolgan yo'l esda qoladi
   yolga() { const n = this.nishon, L = this.nv.boqN && this.nv.saf || [], i = L.findIndex(l => l.t !== 'metro'); this.yop(); this.kutgan = n; return i < 0 ? L : L.slice(0, i) }
-  yop() { const D = this.D; this.eslab(); this.kz = null; this.kutgan = null; this.ul.yop(); this.ul.eski = null; this.yurdi = 0; this.salonYop(); this.nishon = null; this.nv.tozala(); this.vz.yop(); this.yh.yop(); this.pp.yop(); this.av.yop(); this.tu.yop(); this.uy.yop(); this.br.yop(); $('dYop').hidden = false; for (const t of [...this.ust]) this.olib(t); for (const v of this.tr) { v.m.removeFromParent(); if (v.m.userData.doors) this.eshik(v, 0) } for (const c of this.oqim) c.m.removeFromParent(); for (const c of this.yur) this.qoyib(c.P); if (this.P) this.qoyib(this.P); this.P = null; this.tr = []; this.oqim = []; this.yur = []; D.scene.remove(this.yer, this.bl.g); D.snd.bozor(null); this.K = {}; this.jx = this.jy = 0; D.minora.scale.setScalar(1); for (const f of this.tog || []) D.scene.remove(f); for (const q of this.fr || []) q.removeFromParent(); D.lamp.intensity = 0; D.snd.gitara(0) }
+  yop() { const D = this.D; this.eslab(); this.kz = null; this.kutgan = null; this.ul.yop(); this.ul.eski = null; this.yurdi = 0; this.salonYop(); this.nishon = null; this.nv.tozala(); this.vz.yop(); this.yh.yop(); this.pp.yop(); this.av.yop(); this.tu.yop(); this.uy.yop(); this.br.yop(); $('dYop').hidden = false; for (const t of [...this.ust]) this.olib(t); for (const v of this.tr) { v.m.removeFromParent(); if (v.m.userData.doors) this.eshik(v, 0) } for (const c of this.oqim) c.m.removeFromParent(); for (const c of this.yur) this.qoyib(c.P); if (this.P) this.qoyib(this.P); this.P = null; this.tr = []; this.oqim = []; this.yur = []; D.scene.remove(this.yer, this.bl.g); D.snd.bozor(null); this.K = {}; this.jx = this.jy = 0; D.minora.scale.setScalar(1); for (const f of this.tog || []) D.scene.remove(f); this.fr?.olib(); D.lamp.intensity = 0; D.snd.gitara(0) }
   // ---------------- boshqaruv: klaviatura, sichqoncha, joystik
   boshqaruv() {
     this.rul = new Rul(() => this.signal())
@@ -390,10 +390,10 @@ export class Shahar {
   // ---------------- har kadr
   kadr(dt) {
     if (this.tu.tanlov) { if (!$('dokon').hidden) return; this.tu.tanlov = 0 } // joy tanlanguncha shahar kutib turadi
-    this.now += dt; if (!this.kechik) this.D.soatYur(dt * SOATT / 60); this.yurdi = (this.yurdi || 0) + dt; if (this.yurdi > 15) { this.eslab(); this.yurdi = .01 } const m = this.men; kiydir(this.P, toldir(this.kim, this.vz.kiyim()), kiygiz); if (this.tu.x) { this.sek++; this.tu.xonaKadr(dt); return } if (this.sek % 12 === 0) this.uyKor(); this.faralar(); this.tosiqlar(); if (!this.tepada) m.tr ? m.tr.yl || this.hayda(m.tr, dt) : this.yurish(dt); this.izlar(dt); this.mashinalar(dt); if (m.tr?.yl && !m.tr.bir) this.yolda(dt); if (this.brOch) { this.brOch = 0; this.br.och() } this.br.kadr(dt); this.sl.kadr(); this.odam(dt); this.vz.kadr(dt); this.yh.kadr(dt); this.bl.kadr(dt); this.pp.kadr(); this.av.kadr(dt); this.tu.kadr(dt); this.nv.kadr(dt); this.relKut(); this.gandir(dt)
+    this.now += dt; if (!this.kechik) this.D.soatYur(dt * SOATT / 60); this.yurdi = (this.yurdi || 0) + dt; if (this.yurdi > 15) { this.eslab(); this.yurdi = .01 } const m = this.men; kiydir(this.P, toldir(this.kim, this.vz.kiyim()), kiygiz); if (this.tu.x) { this.sek++; this.tu.xonaKadr(dt); return } if (this.sek % 12 === 0) this.uyKor(); this.tosiqlar(); if (!this.tepada) m.tr ? m.tr.yl || this.hayda(m.tr, dt) : this.yurish(dt); this.izlar(dt); this.mashinalar(dt); if (m.tr?.yl && !m.tr.bir) this.yolda(dt); if (this.brOch) { this.brOch = 0; this.br.och() } this.br.kadr(dt); this.sl.kadr(); this.odam(dt); this.vz.kadr(dt); this.yh.kadr(dt); this.bl.kadr(dt); this.pp.kadr(); this.av.kadr(dt); this.tu.kadr(dt); this.nv.kadr(dt); this.relKut(); this.gandir(dt)
     if (this.sek % 14 === 7) this.isit(); if (++this.sek % (this.navbat ? 2 : 6) === 0) this.yukla(m.x, m.z, 1); const J = this.joyi(m.x, m.z); this.shuJoy = J; if (J && !(this.D.save.joylar || []).includes(J.id) && this.sek > 40) this.topdi(J)
     if (this.gapT > 0 && (this.gapT -= dt) <= 0) $('say').hidden = true; for (const t of this.ust) if (t.ch) { const y = this.yashil(0); t.ch[1].visible = y; t.ch[0].visible = !y }
-    this.ovoz(dt); this.kamera(dt); this.koz(); if (this.sek % 5 === 0) this.hud(); this.tezlik()
+    this.ovoz(dt); this.kamera(dt); if (!this.tu.x) this.faralar(dt); this.koz(); if (this.sek % 5 === 0) this.hud(); this.tezlik()
   }
   krugda(x, z) { const [a, b] = XIYOBON.l(x, z), R = Math.hypot(a - KX, b - KZ); return R > 36 && R < 50 || a > 5 && a < KX && Math.min(Math.abs(b - KZ - KR), Math.abs(b - KZ + KR)) < 6 }
   joyi(x, z) { let r = null; for (const J of JOYLAR) { if (Math.abs(x - J.X) > 190 || Math.abs(z - J.Z) > 190) continue; const [a, b] = J.l(x, z), t = J.tor || (J.dx ? [9, 98, -72, 40] : [9, 118, -94, 50]); if (a > t[0] && a < t[1] && b > t[2] && b < t[3]) { r = J; if (J.tor) break } } return r }

@@ -154,6 +154,7 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`odam/0.js` 
 - `moto.js`: IJ Planeta-5 va Yamaha YBR 125, kodda yasalgan. Haydovchi egarda ko‘rinadi (`egarda()`), burilishda yotadi, dubulg‘a kiyadi.
 - “Mashinalarim” (pauza menyusi, `vazifa.js`: `garaj`, `elon`, `sotish`): istalgan joyda o‘z mashinasini narxining 80 foiziga sotish (pachog‘i narxni tushiradi) va e’londan boshqasini olish.
 - Kira (`vazifa.js`: `kira`): yo‘lovchi avval so‘raydi, faqat rozilik berilsa o‘tiradi.
+- `chiroq.js`: kechasi transport chiroqlari. Har modelning fara va orqa chirog‘i o‘rni `JOY` jadvalida, yangi mashina qo‘shilsa shu yerga ham yoziladi; kuzov sirti bir marta nur otib o‘lchanadi.
 - `birga.js`: birga o‘ynash. Faqat `server/` orqali ochilganda ishlaydi: `/birga` javob bermasa tugmasi ko‘rinmaydi. Erkin yozishma yo‘q, faqat tayyor iboralar.
 - Grafika darajasi (`bekat.js`: `daraja`): 0 to‘liq, 1 telefon, 2 yengil, 3 eng yengil. “Avtomatik” rejimda kadr vaqtiga qarab o‘zi tushadi.
 - `joylar.webp`: xaritadagi joy rasmlari (4 × 7 katak, o‘yinning o‘zidan olingan), tartibi `xarita.js` dagi `SURAT` da.

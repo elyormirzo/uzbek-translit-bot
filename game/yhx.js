@@ -29,7 +29,7 @@ export class Yhx {
   // yo'ldan o'tkazishni so'raydigan odamlar turgan burchakka post qo'yilmaydi
   bosh({ n, B }) { const Z = ISHLAR.filter(d => d.tur === 'otkaz').map(d => zebra(this.sh.vz.J[d.j], 1)); return B.find(q => { const [x, z] = burchak(n, q, 1.9); return Z.every(p => Math.hypot(p.x - x, p.z - z) > 8) }) || B[0] }
   qidir() { const m = this.sh.men; let b = null, d = 105; for (const o of POST) { const { n } = o, l = Math.hypot(n.x - m.x, n.z - m.z); if (l < d) { const q = o.b ||= this.bosh(o); d = l; const [x, z] = burchak(n, q, 1.9); b = { q: q.p, x, z, a: Math.atan2(n.x - x, n.z - z), k: n.n } } } return b }
-  mashinasi(mt) { return (this.carlar ||= {})[mt] ||= { m: ypxMashina(mt), L: olcham(mt)[0], W: 1.76 } }
+  mashinasi(mt) { return (this.carlar ||= {})[mt] ||= { m: ypxMashina(mt), id: mt, L: olcham(mt)[0], W: 1.76 } }
   joyla(p) { const D = this.sh.D; this.post = p; const P = this.P ||= D.person(W); P.st = 0; if (!P.g.parent) D.scene.add(P.g); P.g.visible = true; this.o = { P, x: p.x, z: p.z, y: .15, a: 0, f: 0, ish: 1 }; this.navb = (this.navb || 0) + 1; const mt = this.navb % 2 ? 'neksiya3' : 'lasetti'; this.car?.m.removeFromParent(); const c = this.car = this.mashinasi(mt), q = p.q; if (q) { const u = q.s + 27; [c.x, c.z] = joyla(q.e, q.d > 0 ? u : q.e.L - u, q.d * (q.e.c - 1.15)); c.a = yonal(q.e, q.d) } else { c.x = p.x; c.z = p.z; c.a = 0 } c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; D.scene.add(c.m) }
   // ---------------- qoida buzilishini sezish
   tekshir(v, dt) {

@@ -18,7 +18,7 @@ export class Turmush {
   // shahardagi har kadr
   kadr(dt) {
     const sh = this.sh, m = sh.men, h = this.h; const tin = !m.tr && !sh.tepada && m.v < .2; this.tin = tin ? (this.tin || 0) + dt : 0; if (this.tin > 3 && h.k < DAM) { this.qosh(dt * .7); if (!this.aytdi) { this.aytdi = 1; sh.D.note(`Nafas rostlayapsiz: bir joyda tursangiz, quvvat ${DAM}% gacha tiklanadi`, 5) } } else this.qosh(-dt * (tin ? 0 : m.tr ? .012 : m.v > 3 ? .14 : .03))
-    if (h.k < 20 && !this.ak) { this.ak = 1; this.sora = 1 } else if (h.k > 30) this.ak = 0;
+    if (h.k < 20 && !this.ak) { this.ak = 1; this.sora = 1; sh.D.note('Quvvatingiz kamaydi, tamaddi qilib oling', 6) } else if (h.k > 30) this.ak = 0;
     // quvvat tugay deganda ro'yxat o'zi ochiladi (haydayotganda - to'xtaganda)
     if (this.sora && $('dokon').hidden && !sh.tepada && sh.yh.hol !== 'quv' && sh.yh.hol !== 'karta' && (!m.tr || Math.abs(m.tr.v) < .3)) { this.sora = 0; this.toldir() }
     if (sh.sek % 15 === 0) { $('quvOl').hidden = h.k >= 35 || !!sh.nishon?.quv; $('hK').style.width = h.k + '%'; $('hK').className = h.k < 20 ? 'oz' : '';
