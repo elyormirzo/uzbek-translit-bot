@@ -6,14 +6,17 @@ import { KIYIM, kiydir } from './kiyim.js'
 import { MODEL, mashina, olcham } from './mashina.js'
 const $ = i => document.getElementById(i), PI = Math.PI, TAU = PI * 2, burch = a => { a %= TAU; return a > PI ? a - TAU : a < -PI ? a + TAU : a }, el = (t, k, m) => { const e = document.createElement(t); if (k) e.className = k; if (m != null) e.textContent = m; if (t === 'button') e.type = 'button'; return e }
 export const tozaIsm = s => s.replace(/[^\p{L}\p{N} '‘’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14)
+// server bor saytda ws manzili, bo'lmasa ''. Menyu ham, shahar ham shuni kutadi
+let srv; export const server = () => srv ||= (async () => { const u = globalThis.__birga || (/githack|claude|^file/.test(location.origin) ? '' : location.origin + '/birga'); if (!u) return ''; try { return (await (await fetch(u, { cache: 'no-store' })).json())?.bor === 1 ? u.replace(/^http/, 'ws') : '' } catch { return '' } })()
+export const xonaKodi = () => { const x = new URLSearchParams(location.search).get('xona'); return /^[a-z0-9]{6,12}$/.test(x || '') ? x : '' }
 export const IBORA = ['Assalomu alaykum!', 'Yuring, birga aylanamiz', 'Choyga boramizmi?', 'Mashinamga o‘tiring', 'Meni kuting', 'Shu yerda tushaman', 'Qoyil!', 'Rahmat!', 'Xayr, ko‘rishguncha']
 const KATTA = new Set(['bus', 'tatra', 'ktm', 'sariq', 'krem', 'vario', 'oq', 'trol', 'ziu']), TELDA = 6, KOMPDA = 14
 export class Birga {
   constructor(sh, { QAHRAMON, TRAMNO, TROLNO }) {
     this.sh = sh; this.Q = QAHRAMON; this.RNO = TRAMNO; this.SNO = TROLNO; this.L = new Map(); this.holat = 'yoq'; this.yashirin = new Set()
-    const x = new URLSearchParams(location.search).get('xona'); this.dost = /^[a-z0-9]{6,12}$/.test(x || '') ? x : ''
+    this.dost = xonaKodi()
     $('brB').onclick = () => this.oyna(); $('brGap').onclick = () => this.dost ? this.suhbat($('suh').hidden) : this.iboralar(); this.suhYasa(); $('kBir').onclick = () => { sh.xarita(false); this.oyna() }
-    const u = globalThis.__birga || (/githack|claude|^file/.test(location.origin) ? '' : location.origin + '/birga'); if (u) fetch(u, { cache: 'no-store' }).then(r => r.json()).then(j => { if (j?.bor !== 1) return; this.manzil = u.replace(/^http/, 'ws'); this.tugma() }).catch(() => { })
+    server().then(u => { if (u) { this.manzil = u; this.tugma() } })
   }
   get son() { return this.L.size }
   tugma() { const b = !!this.manzil; if (this.holat !== 'bor' || !this.son) $('suh').hidden = true; $('brB').hidden = !b; $('kBir').hidden = !b; $('brGap').hidden = this.holat !== 'bor' || !this.son; $('brS').textContent = this.holat === 'bor' ? this.son + 1 : ''; $('brB').classList.toggle('bor', this.holat === 'bor'); $('kBir').textContent = this.holat === 'bor' ? `O‘yinchilar: ${this.son + 1}` : 'Birga o‘ynash' }

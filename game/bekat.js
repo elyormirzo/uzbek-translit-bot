@@ -19,7 +19,7 @@ import { OTISH } from './safar.js'
 import { Motor } from './motor.js'
 import { TEZ, REYS, vaqt as soatY, keyingi as jadKey, reja as grafik, farq } from './jadval.js'
 import { joyi } from './ulanma.js'
-import { tozaIsm } from './birga.js'
+import { tozaIsm, server, xonaKodi } from './birga.js'
 import { zarb } from './zarb.js'
 import { Shahar, QAHRAMON, JOYLAR, METROLAR, HAQ } from './shahar.js'
 import { som } from './vazifa.js'
@@ -454,10 +454,22 @@ function hud() {
   const pb = cab && S.phase === 'drive' && !!PULT[R.car || route], pc = $('pult'), hd = $('hud'); if (pc.hidden === pb) { pc.hidden = !pb; hd.classList.toggle('pultda', pb) }
   if (pb) { pult ||= new Pult(pc); const q = n => $(n).getBoundingClientRect(); const cq = q('ctrl'), ds = dastaBor(); const oq = q('mid'); pult.joyla(innerWidth, innerHeight, cq, ds && innerWidth > innerHeight ? { left: oq.left - 46, right: oq.right } : oq, ds ? { left: cq.left, right: cq.left - 12 } : q('brake'), q(ds ? 'dasta' : 'gas').left, R.car || route); hd.style.setProperty('--pult', innerHeight - pult.t0 + 'px'); pult.chiz({ v: S.v * 3.6, gaz: keys.gas, tormoz: keys.brake, eshik: S.open, lim, tur: R.car || route }) }
 }
-function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run'; $('shud').hidden = state !== 'shahar'; if (state === 'shahar') { $('chap').append($('say')); $('shud').querySelector('.foot').prepend($('note')) } else $('hud').querySelector('.foot').prepend($('say'), $('note')) }
-const havo = () => { $('havo').textContent = save.yomgir ? 'Ob-havo: yomg‘irli' : 'Ob-havo: ochiq'; $('havo').setAttribute('aria-pressed', !!save.yomgir); $('vaqt').textContent = save.kech ? 'Shahar: kechqurun' : 'Shahar: kunduz'; $('vaqt').setAttribute('aria-pressed', !!save.kech) }
+// menyu foni: o'yinning o'zidan olingan kadrlar sekin almashadi. Qolgan rasmlar menyu ochilgandan keyin yuklanadi; fon turganda 3D chizilmaydi
+const FON = ['brod', 'chorsu', 'kuz']; let fonN = 0, fonT = 0, isit = 0
+function fonAlmash() { clearTimeout(fonT); if ($('fon').hidden) return; fonT = setTimeout(() => { const n = (fonN + 1) % FON.length, F = $('fon'); let p = F.children[n]; const al = () => { if (F.hidden) return; fonN = n; F.querySelectorAll('img').forEach(i => i.classList.toggle('on', i.parentNode === p)); fonAlmash() }; if (!p) { p = document.createElement('picture'); const a = document.createElement('source'), b = document.createElement('img'); a.media = '(orientation:landscape)'; a.srcset = `fon-${FON[n]}-h.webp`; b.alt = ''; b.onload = () => { b.onload = null; setTimeout(al, 60) }; p.append(a, b); F.append(p); b.src = `fon-${FON[n]}-v.webp` } else al() }, 8000) }
+function show(id) { $('fon').hidden = id !== 'menu' && id !== 'lines'; fonAlmash(); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('hud').hidden = state !== 'run'; $('shud').hidden = state !== 'shahar'; if (state === 'shahar') { $('chap').append($('say')); $('shud').querySelector('.foot').prepend($('note')) } else $('hud').querySelector('.foot').prepend($('say'), $('note')) }
+const havo = () => { const B = (id, b, a, c) => { $(id).lastChild.textContent = b ? c : a; $(id).setAttribute('aria-pressed', b); $(id).classList.toggle('on', b) }; B('havo', !!save.yomgir, 'Ochiq', 'Yomg‘ir'); B('vaqt', !!save.kech, 'Kunduz', 'Kechqurun') }
 function menu() { setTimeout(() => hisob?.menyuda()); if (shahar?.P) shahar.yop(); if (shahar) shahar.kutgan = null; yolL = []; qaytish = null; havo(); state = 'menu'; snd.stop(); newRun('ktm'); S.doorsOpen = true; S.open = 1; S.phase = 'idle'; $('say').hidden = true; show('menu')
-  fill('tickets', [['sayr', { name: 'Shahar bo‘ylab', sub: 'Qahramon tanlang, shaharni aylaning, odamlarga yordam berib pul ishlang', note: `Joylar ${(save.joylar || []).length}/${JOYLAR.length}, yordam ${save.yordam || 0}` }], ['tramlar', { name: 'Tramvay', sub: '9, 13, 17, 26-yo‘nalish va yashil Tatra', note: '7 ta yo‘l' }], ['trollar', { name: 'Trolleybus', sub: 'Škoda 14Tr va ZiU-9, simlar ostida', note: '2 ta yo‘l' }], ['bus', ROUTES.bus], ['yollar', { name: 'Metro', sub: 'Yer osti va yer usti', note: '5 ta yo‘l' }], ['tram', ROUTES.tram]]) }
+  menyuT() }
+// bosh menyu: bitta asosiy tugma (qaytgan o'yinchi to'g'ri shaharga kiradi), birga o'ynash va reyslar; suratlar o'yindagi modellardan olingan
+let birgaK = 0; const kirShahar = () => { tanla(); if (save.kim != null) kimBosh() }
+function menyuT() {
+  birgaK = 0; const el = (t, k, m) => { const e = document.createElement(t); if (k) e.className = k; if (m) e.textContent = m; return e }, tug = (id, k, f, ...b) => { const e = el('button', k); e.type = 'button'; e.id = 'go-' + id; e.onclick = f; e.append(...b); return e }, eski = save.kim != null, t = Math.floor(save.soat ?? 600)
+  const bosh = tug('sayr', 'mBosh', kirShahar, el('strong', '', eski ? 'Davom etish' : 'O‘yinni boshlash'), el('span', '', eski ? `${[save.ism, som(save.pul || 0)].filter(Boolean).join(', ')}` : 'Haydang, yordam bering, pul ishlang'), ...eski ? [el('em', '', `Joylar ${(save.joylar || []).length}/${JOYLAR.length}, soat ${soatY(t)}`)] : [])
+  const br = tug('birga', 'mBirga', () => { birgaK = 1; kirShahar() }, el('strong', '', xonaKodi() ? 'Do‘stingiz kutyapti' : 'Birga o‘ynash'), el('span', '', xonaKodi() ? 'Uning xonasiga kirish' : 'Do‘stlar bilan bir shaharda')); br.hidden = true; server().then(u => { br.hidden = !u })
+  const reys = [['tramlar', 'tram', 'Tramvay', '7 ta yo‘l', () => lines(1)], ['trollar', 'trol', 'Trolleybus', '2 ta yo‘l', () => lines(2)], ['bus', 'bus', 'Avtobus', '', () => enter('bus')], ['yollar', 'metro', 'Metro', '5 ta yo‘l', () => lines()], ['tram', 'retro', 'Retro reys', '', () => enter('tram')]].map(([id, r, nom, izoh, f]) => { const i = el('img'); i.src = `menyu-${r}.webp`; i.alt = ''; i.decoding = 'async'; return tug(id, 'mReys ' + id, f, i, el('strong', '', nom), el('span', '', izoh || (save.best[id] ? `Kayfiyat ${save.best[id]}%` : `${ROUTES[id].stops.length} ta bekat`))) })
+  const A = el('div', 'mA'), R = el('div', 'mR'); A.append(bosh, br); R.append(...reys); $('tickets').replaceChildren(A, el('h2', '', 'Reysga chiqish'), R); $('qahr').hidden = !eski
+}
 function lines(t) { show('lines'); $('lT').textContent = t === 2 ? 'Trolleybuslar' : t ? 'Tramvaylar' : 'Metro yo‘llari'; $('lS').style.display = t ? 'none' : ''; $('lines').classList.toggle('ochiq', !!t); fill('lineList', t ? (t === 2 ? ['trol', 'ziu'] : NAV).map(n => [n, ROUTES[n]]) : Object.entries(ROUTES).filter(([, r]) => r.metro)) }
 function fill(box, list) {
   $(box).replaceChildren(...list.map(([id, r]) => { const b = document.createElement('button'), n = document.createElement('strong'), s = document.createElement('span'), e = document.createElement('em'); b.type = 'button'; b.id = 'go-' + id; b.className = 'ticket ' + id; n.textContent = r.name; s.textContent = r.metro ? `${r.sub}. ${r.stops[0]} – ${r.stops.at(-1)}` : r.sub; e.textContent = r.note || (save.best[id] ? `Eng yaxshi kayfiyat: ${save.best[id]}%` : `${r.stops.length} ta bekat`); b.append(n, s, e); b.onclick = () => id === 'sayr' ? tanla() : id === 'yollar' ? lines() : id === 'tramlar' ? lines(1) : id === 'trollar' ? lines(2) : enter(id); return b })) }
@@ -480,7 +492,7 @@ function shaharOch(joy) { shahar ||= new Shahar({ keys, dasta: dastaShahar, obnu
 function tanla() { snd.stop(); kimN = Math.max(0, QAHRAMON.findIndex(q => q[0] === save.kim)); state = 'kim'; shaharOch(); show('kim'); kimYoz() }
 function kimYoz() { const q = QAHRAMON[kimN]; $('kimI').placeholder = q[1]; if (document.activeElement !== $('kimI')) $('kimI').value = save.ism || ''; $('kimN').textContent = q[1]; $('kimT').textContent = q[2]; $('kimS').textContent = `${kimN + 1}/${QAHRAMON.length}` }
 function kimSur(d) { if (state !== 'kim') return; kimN = (kimN + d + QAHRAMON.length) % QAHRAMON.length; shahar.kimni(QAHRAMON[kimN][0]); kimYoz() }
-function kimBosh() { if (state !== 'kim') return; save.kim = QAHRAMON[kimN][0]; save.ism = tozaIsm($('kimI').value) || undefined; $('kimI').blur(); store(); state = 'shahar'; snd.start('shahar'); shahar.yaw = 2.35 + Math.PI; shahar.men.a = 2.35; shahar.sek = 0; const J = save.turgan; if (J) { shahar.yop(); shaharOch({ x: J[0], z: J[1], a: J[2] }); shahar.joyla_() } show(null); note(J ? `To‘xtagan joyingizdasiz: ${shahar.bekNom({ x: J[0], z: J[1] })}` : TEL ? 'Chapdagi doira bilan yuring, ekranni surib atrofga qarang' : 'WASD bilan yuring, sichqoncha bilan atrofga qarang, E – amal', 7) }
+function kimBosh() { if (state !== 'kim') return; save.kim = QAHRAMON[kimN][0]; save.ism = tozaIsm($('kimI').value) || undefined; $('kimI').blur(); store(); state = 'shahar'; snd.start('shahar'); shahar.yaw = 2.35 + Math.PI; shahar.men.a = 2.35; shahar.sek = 0; const J = save.turgan; if (J) { shahar.yop(); shaharOch({ x: J[0], z: J[1], a: J[2] }); shahar.joyla_() } show(null); note(J ? `To‘xtagan joyingizdasiz: ${shahar.bekNom({ x: J[0], z: J[1] })}` : TEL ? 'Chapdagi doira bilan yuring, ekranni surib atrofga qarang' : 'WASD bilan yuring, sichqoncha bilan atrofga qarang, E – amal', 7); if (birgaK) { birgaK = 0; server().then(u => { if (u && state === 'shahar') shahar.br.oyna() }) } }
 const kimKey = e => { if (e.target === $('kimI')) { if (e.code === 'Enter') kimBosh(); return } if (e.code === 'ArrowLeft') kimSur(-1); else if (e.code === 'ArrowRight') kimSur(1); else if (e.code === 'Escape') menu() }
 const bekatJoy = nom => METROLAR.find(b => b.nom === nom)
 // metro bekatidan shaharga, o'sha bekatning eshigi oldiga
@@ -503,7 +515,7 @@ function sayr(dt) {
   now += dt; vaqt.value = now % 1610; if (state === 'kim') shahar.tanlov(dt, cam.aspect > 1); else shahar.kadr(dt); if (state !== 'kim' && state !== 'shahar') return
   if (noteT > 0 && (noteT -= dt) <= 0) $('note').textContent = ''; if (YOM) { yom.visible = !shahar.sal?.ichi; yom.userData.u.kam.value.copy(cam.position); if (state === 'shahar') snd.yomgir(.05) } soyaKadr(1); renderer.render(scene, cam)
 }
-$('kimC').onclick = () => kimSur(-1); $('kimO').onclick = () => kimSur(1); $('kimB').onclick = kimBosh; $('kimM').onclick = () => menu()
+$('kimC').onclick = () => kimSur(-1); $('kimO').onclick = () => kimSur(1); $('kimB').onclick = kimBosh; $('kimM').onclick = () => menu(); $('qahr').onclick = () => tanla()
 // kirish zali: karta, turniket, eskalator, keyin reys
 let lobby, goId, goAt = 0, tushdi = null, leaving = 0
 let yolL = [] // shaharda tuzilgan ulanma yo'lning metro qismi: [{r, dan, ga}]
@@ -551,7 +563,7 @@ function sekin(raw) {
   if (daraja !== eski) { save.sifat = { ...save.sifat, d: daraja }; store() }
 }
 function frame(t) {
-  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause') return; if (state === 'kirish') return drawLobby(dt); if (state === 'shahar' || state === 'kim') { sayr(dt); return sekin(raw) }
+  requestAnimationFrame(frame); const raw = (t - last) / 1000, dt = clamp(raw, .001, .05); last = t; if (state === 'pause' || state === 'menu' && !$('fon').hidden && isit++ > 2) return; if (state === 'kirish') return drawLobby(dt); if (state === 'shahar' || state === 'kim') { sayr(dt); return sekin(raw) }
   if (state === 'run') { for (let i = 0; i < 2 && state === 'run'; i++) step(dt / 2); if (state === 'run') hud() } draw(dt)
   sekin(raw)
 }
