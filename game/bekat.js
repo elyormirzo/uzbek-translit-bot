@@ -21,7 +21,8 @@ import { TEZ, REYS, vaqt as soatY, keyingi as jadKey, reja as grafik, farq } fro
 import { joyi } from './ulanma.js'
 import { tozaIsm } from './birga.js'
 import { zarb } from './zarb.js'
-import { Shahar, QAHRAMON, JOYLAR, METROLAR } from './shahar.js'
+import { Shahar, QAHRAMON, JOYLAR, METROLAR, HAQ } from './shahar.js'
+import { som } from './vazifa.js'
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt)
 const TEL = matchMedia('(pointer: coarse)').matches, VIEW = 240, SEATS = 8, HP = Math.PI / 2, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -322,9 +323,11 @@ const canOpen = () => S.phase === 'drive' && S.v < .2 && Math.abs(err()) < 5
 function door() {
   if (state !== 'run') return
   if (S.phase === 'drive') { if (!canOpen()) { if (S.v >= .2) note('Avval to‘xtang'); else note('Bekatga yetmadingiz'); return }
-    const e = Math.abs(err()); if (e < 1.2) { S.good++; mood(8); note('Aniq to‘xtadingiz!'); snd.fx('good') } else note('To‘xtadik'); arrive() }
+    const e = Math.abs(err()); if (e < 1.2) { S.good++; mood(8); note('Aniq to‘xtadingiz!'); snd.fx('good') } else note('To‘xtadik'); arrive(); haqi(e < 1.2) }
   else if (S.phase === 'ready') { S.doorsOpen = false; snd.fx('door', 'yop'); S.phase = 'drive'; S.at++; note('Ehtiyot bo‘ling, eshiklar yopiladi', 3.5); snd.fx('yop'); S.stopSaid = false }
 }
+// haydalgan har bekat uchun haq: aniq to'xtash va grafikka tushish alohida qo'shiladi
+function haqi(aniq) { if (S.at <= (S.bosh || 0)) return; const gr = S.grafG === 'Grafik bo‘yicha yetib keldik', n = HAQ.bekat + (aniq ? HAQ.aniq : 0) + (gr ? HAQ.grafik : 0); save.pul = (save.pul || 0) + n; S.haq = (S.haq || 0) + n; store(); note(`+${som(n)}${aniq ? gr ? '. Aniq va grafik bo‘yicha!' : '. Aniq to‘xtadingiz!' : gr ? '. Grafik bo‘yicha!' : ' bekat uchun'}`, 3.5) }
 function arrive() {
   if (S.at > (S.bosh || 0) && S.reja?.[S.at]) { const f = (S.soat - S.reja[S.at].kel) * 60; S.kelgan[S.at] = S.soat; if (f < 35 && f > -75) { S.aniq++; mood(4) } else if (f > 120) mood(-3); S.grafG = f < 35 && f > -75 ? 'Grafik bo‘yicha yetib keldik' : f > 0 ? `Grafikdan ${farq(f)} qoldik` : `Grafikdan ${farq(f)} keldik` }
   S.doorsOpen = true; snd.fx('door'); S.v = 0; const end = S.at === S.stops.length - 1, inside = S.pax.filter(p => p.st === 'in'), out = end ? inside : S.at === 0 ? [] : inside.slice(0, Math.max(1, Math.min(inside.length, 1 + (Math.random() * 2 | 0))))
@@ -398,7 +401,7 @@ function yol(c) {
   for (const o of S.cars) if (o !== c && o.x === c.x && Math.sign(o.v) === yon) { const m = (c.d - o.d) * yon - 6; if (m > -3) g = Math.min(g, m) }
   return clamp(g / 12, 0, 1)
 }
-const natija = () => { $('eGraf').textContent = `${S.aniq}/${Math.max(S.aniq, S.at - (S.bosh || 0))}`; $('ePax').textContent = S.served; $('eStops').textContent = `${S.good}/${Math.max(S.good, S.at - (S.bosh || 0))}`; $('eMood').textContent = Math.round(S.mood) + '%'; $('toMenu').textContent = qaytish ? 'Shaharga qaytish' : 'Boshqa yo‘nalish' }
+const natija = () => { $('eHaq').textContent = som(S.haq || 0); $('eGraf').textContent = `${S.aniq}/${Math.max(S.aniq, S.at - (S.bosh || 0))}`; $('ePax').textContent = S.served; $('eStops').textContent = `${S.good}/${Math.max(S.good, S.at - (S.bosh || 0))}`; $('eMood').textContent = Math.round(S.mood) + '%'; $('toMenu').textContent = qaytish ? 'Shaharga qaytish' : 'Boshqa yo‘nalish' }
 function finish() {
   state = 'end'; $('eTush').hidden = false; $('eTush').textContent = ROUTES[route].metro ? 'Bekatdan chiqish' : 'Shaharga tushish'; $('again').textContent = ROUTES[route].metro ? 'Qaytish poyezdi' : 'Yana bir reys'; $('again').onclick = () => begin(ROUTES[route].metro ? teskari(route) : route); snd.stop(); const m = Math.round(S.mood), old = save.best[route] || 0; save.best[route] = Math.max(old, m); store(); $('say').hidden = true; $('note').textContent = ''
   $('eTitle').textContent = m >= 85 ? 'Ajoyib reys bo‘ldi' : m >= 55 ? 'Yaxshi yetib keldik' : 'Yo‘l biroz silkindi'; $('eText').textContent = ROUTES[route].end; natija(); $('toMenu').textContent = qaytish ? 'Menyu' : 'Boshqa yo‘nalish'; show('end')
