@@ -2,6 +2,9 @@
   "name": "tashkent-vibe",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [{ "pattern": "tashkentvibe.uz", "custom_domain": true }, { "pattern": "www.tashkentvibe.uz", "custom_domain": true }],
   "assets": { "directory": "../game", "binding": "ASSETS", "html_handling": "none", "run_worker_first": ["/", "/birga"] },
   "durable_objects": { "bindings": [{ "name": "XONA", "class_name": "Xona" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Xona"] }]
