@@ -44,11 +44,11 @@ export class Yhx {
     return r
   }
   // buzilgan belgini ekranda ko'rsatish (nomsiz chaqirilsa, yopiladi)
-  belgi(r, t, sar = 'Yo‘l belgisi', s = 7) { const e = $('belgi'); this.bt = r ? s : 0; e.hidden = !r; if (!r) return; $('bRasm').innerHTML = BELGI[r][1]; $('bNom').textContent = BELGI[r][0]; $('bGap').textContent = t; $('bSar').textContent = sar }
+  belgi(r, t, sar = 'Yo‘l belgisi', s = 7) { const e = $('belgi'); this.bt = r ? s : 0; e.hidden = !r; if (!r) return; $('bRasm').innerHTML = BELGI[r][1]; $('bNom').textContent = BELGI[r][0]; $('bGap').textContent = t; $('bSar').textContent = sar; e.onclick = () => this.belgi() }
   // og'zaki ogohlantirish: haydovchi to'xtamaydi, pul yechilmaydi. Bitta qoida 20 soniyada bir martadan ko'p aytilmaydi
   aytib(r, v) {
     const sh = this.sh, A = this.aytV ||= {}; if (sh.now < (A[r] || 0) || this.tin) return; A[r] = sh.now + 20; this.tin = 5
-    const Q = QOIDA[r], km = Math.round(Math.abs(v.v) * 3.6); this.belgi(r === 'tez' ? 'tez' + this.chg : r, `${r === 'tez' ? `Tezligingiz ${km} km/soat edi` : Q[0]}.`); $('bSar').textContent = 'YPX: siz buzgan belgi'; sh.D.snd.fx('hushtak')
+    const Q = QOIDA[r], km = Math.round(Math.abs(v.v) * 3.6); this.belgi(r === 'tez' ? 'tez' + this.chg : r, `${r === 'tez' ? `Tezligingiz ${km} km/soat edi` : Q[0]}.`); $('bSar').textContent = 'Siz buzgan belgi'; sh.D.snd.fx('hushtak')
   }
   // to'qnashuv: xodim qayerda bo'lsa ham yetib keladi; ayb narigi haydovchida bo'lsa, u zararni to'laydi
   avariya(v, aybdor, c) { if (this.hol !== 'post' || !aybdor && c?.av !== 1) return; if (aybdor && !JARIMA) { if (this.aytV) this.aytV.urish = 0; this.tin = 0; return this.aytib('urish', v) } this.toxtat(aybdor ? 'urish' : 'begunoh', v); this.t = 1e-3 }

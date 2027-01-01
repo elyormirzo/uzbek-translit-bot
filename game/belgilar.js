@@ -27,6 +27,8 @@ export const BELGI = {
   urish: ['Oraliq masofa', TAQ('<path d="M11 37v-7h3l2-5h6l2 5h2v7zM38 37v-7h3l2-5h6l2 5h2v7z" fill="#15171a"/><path d="M28 33h8M30 30.500L27.5 33l2.5 2.500M34 30.500l2.5 2.5-2.5 2.5" fill="none" stroke="#d8232a" stroke-width="1.8"/>')]
 }
 export const ORGAN = Object.keys(BELGI).filter(k => BELGI[k][2])
+// haydab ketayotganda o'qiladigan qisqa izoh
+const QISQA = { bosh: 'Svetofor o‘chsa, siz birinchi o‘tasiz', yol: 'Svetofor o‘chsa, boshqalarni o‘tkazing', zebra: 'Piyodaga yo‘l bering', svet: 'Sekinlang, to‘xtashga tayyor turing', tram: 'Tramvayni o‘tkazib yuboring', bolalar: 'Sekin yuring, bola chiqishi mumkin', tez60: 'Keyingi chorrahagacha', tez40: 'Keyingi chorrahagacha', krug: 'O‘ngga burilib kiriladi', toxta: 'Bir zumga ham to‘xtamang', yolka: 'Mashinada kirilmaydi' }
 // ---------------- barcha belgilar bitta rasmda: 8 x 2 katak. 11-14: orqa tomoni (kulrang doira, uchburchak, teskari uchburchak, romb), 15: ustun va kvadratning orqasi
 const ORQA = ['<circle cx="32" cy="32" r="30" fill="#8b9196"/>', '<path d="M32 4L62 57H2z" fill="#8b9196"/>', '<path d="M2 7h60L32 60z" fill="#8b9196"/>', '<path d="M32 2L62 32 32 62 2 32z" fill="#8b9196"/>', '<rect width="64" height="64" fill="#8b9196"/>'], ORQ = { bosh: 14, yol: 13, zebra: 15, svet: 12, tram: 12, bolalar: 12 }
 let MAT; const mat = () => {
@@ -73,21 +75,17 @@ export class Belgilar {
     const v = m.tr, a = v ? v.a : 0, fx = -Math.sin(a), fz = -Math.cos(a)
     for (const q of this.L) { const dx = q.x - m.x, dz = q.z - m.z; if (Math.abs(dx) > 34 || Math.abs(dz) > 34) continue; const t = q.t.find(t => !this.s.includes(t)); if (!t) continue
       if (v) { const o = dx * fx + dz * fz; if (Math.cos(q.a - a) < .8 || o < 5 || o > 32 || Math.abs(dx * fz - dz * fx) > 15) continue } else if (Math.hypot(dx, dz) > 4) continue
-      this.s.push(t); sh.D.store(); this.t = 9; sh.yh.belgi(t, BELGI[t][2], `Yangi belgi: ${this.s.length}/${ORGAN.length}`, 8); return }
+      this.s.push(t); sh.D.store(); this.t = 9; sh.yh.belgi(t, QISQA[t], `Yangi belgi ${this.s.length}/${ORGAN.length}`, 6); return }
   }
-  // ---------------- YPX xodimining savoli: belgi surati va uchta javob
+  // ---------------- YPX xodimining savoli: belgi surati va uchta javob bitta ixcham kartada; to'g'ri javob yashil, xatosi qizil bo'yaladi
   savol() {
-    const sh = this.sh, s = sh.D.save, B = s.bsin ||= [], Q = ORGAN.filter(k => !B.includes(k)), H = Q.length ? Q : ORGAN, k = H[Math.random() * H.length | 0], yangi = Q.length > 0
-    const J = [k, ...ORGAN.filter(q => q !== k && q.slice(0, 3) !== k.slice(0, 3)).sort(() => Math.random() - .5).slice(0, 2)].sort(() => Math.random() - .5), L = $('dMol')
-    sh.K = {}; sh.jx = sh.jy = 0; $('say').hidden = true; sh.yh.belgi(); $('dNom').textContent = 'Bu qaysi belgi?'; $('dGap').textContent = ''; $('dPul').textContent = yangi ? `${B.length + 1}/${ORGAN.length}. To‘g‘ri javob: +${MUKOFOT / 1000} 000 so‘m` : 'Hamma belgini bilasiz'
-    L.textContent = ''; const r = document.createElement('div'); r.className = 'bsav'; r.innerHTML = `<svg viewBox="0 0 64 64" role="img" aria-label="Yo‘l belgisi">${BELGI[k][1]}</svg>`; L.append(r)
-    for (const j of J) { const b = document.createElement('button'), x = document.createElement('span'); b.type = 'button'; b.className = 'ol'; x.textContent = BELGI[j][0]; b.append(x); b.onclick = () => this.javob(k, j, yangi); L.append(b) }
-    $('dYop').hidden = false; $('dokon').classList.add('yon'); sh.vz.karT = null; $('dokon').hidden = false; L.querySelector('button').focus()
-  }
-  javob(k, j, yangi) {
-    const sh = this.sh, s = sh.D.save, ok = k === j, L = $('dMol'); if (ok && yangi) { s.bsin.push(k); s.pul += MUKOFOT } if (ok && !this.s.includes(k)) this.s.push(k); sh.D.store(); sh.D.snd.fx(ok ? 'good' : 'bad')
-    $('dNom').textContent = ok ? 'To‘g‘ri!' : 'Unday emas'; $('dGap').textContent = `${BELGI[k][0]}. ${BELGI[k][2]}`; $('dPul').textContent = ok && yangi ? `+${MUKOFOT / 1000} 000 so‘m` : ''
-    for (const b of [...L.querySelectorAll('button')]) b.remove(); const b = document.createElement('button'), x = document.createElement('span'); b.type = 'button'; b.className = 'ol'; x.textContent = 'Keyingi savol'; b.append(x); b.onclick = () => this.savol(); L.append(b); b.focus()
+    const sh = this.sh, s = sh.D.save, B = s.bsin ||= [], Q = ORGAN.filter(k => !B.includes(k) && k !== this.oxS), H = Q.length ? Q : ORGAN.filter(k => k !== this.oxS), k = this.oxS = H[Math.random() * H.length | 0], yangi = !B.includes(k)
+    const J = [k, ...ORGAN.filter(q => q !== k && q.slice(0, 3) !== k.slice(0, 3)).sort(() => Math.random() - .5).slice(0, 2)].sort(() => Math.random() - .5), L = $('dMol'), el = (t, c, x, O) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; (O || L).append(e); return e }
+    sh.K = {}; sh.jx = sh.jy = 0; $('say').hidden = true; sh.yh.belgi(); for (const i of ['dNom', 'dGap', 'dPul']) $(i).textContent = ''; L.textContent = ''
+    const b = el('div', 'bsav'); b.innerHTML = `<svg viewBox="0 0 64 64" role="img" aria-label="Yo‘l belgisi">${BELGI[k][1]}</svg>`; const m = el('div', '', '', b), sar = el('b', '', 'Bu qaysi belgi?', m), iz = el('span', '', yangi ? `To‘g‘ri javob: +${MUKOFOT / 1000} 000 so‘m` : 'Takrorlash', m), hs = el('small', '', `${B.length}/${ORGAN.length}`, b); m.setAttribute('role', 'status')
+    const T_ = J.map(j => { const q = el('button', 'bjav', BELGI[j][0]); q.type = 'button'; q.onclick = () => { const ok = j === k; if (ok && yangi) { B.push(k); s.pul += MUKOFOT } if (ok && !this.s.includes(k)) this.s.push(k); sh.D.store(); sh.D.snd.fx(ok ? 'good' : 'bad'); sar.textContent = ok ? yangi ? `To‘g‘ri! +${MUKOFOT / 1000} 000 so‘m` : 'To‘g‘ri!' : 'Unday emas'; iz.textContent = BELGI[k][2]; hs.textContent = `${B.length}/${ORGAN.length}`; for (const t of T_) { t.disabled = true; if (t === q && !ok) t.classList.add('xato') } T_[J.indexOf(k)].classList.add('togri'); key.textContent = 'Keyingisi'; key.focus() }; return q })
+    const r = el('div', 'bqat'), yop = el('button', '', 'Yopish', r), key = el('button', '', 'Boshqasi', r); yop.type = key.type = 'button'; yop.onclick = () => $('dYop').click(); key.onclick = () => this.savol()
+    $('dYop').hidden = false; $('dokon').classList.add('yon'); sh.vz.karT = null; $('dokon').hidden = false; L.tabIndex = -1; L.style.outline = 'none'; L.focus({ preventScroll: true })
   }
 }
 const MUKOFOT = 3000
