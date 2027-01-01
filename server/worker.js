@@ -16,7 +16,7 @@ export default {
       const x = u.searchParams.get('xona') || '1'; if (!/^([1-9]|[a-z0-9]{6,12})$/.test(x)) return new Response('xona', { status: 400 })
       return env.XONA.get(env.XONA.idFromName(x)).fetch(q)
     }
-    if (u.pathname === '/') { u.pathname = '/bekat.html'; return env.ASSETS.fetch(new Request(u, q)) }
+    if (u.pathname === '/') { const sinov = u.hostname.endsWith('.workers.dev'); u.pathname = '/bekat.html'; const r = await env.ASSETS.fetch(new Request(u, q)); if (!sinov) return r; const k = new Response(r.body, r); k.headers.set('X-Robots-Tag', 'noindex'); return k } // Google'da faqat tashkentvibe.uz chiqsin
     return env.ASSETS.fetch(q)
   }
 }
