@@ -11,6 +11,7 @@ const Q = {
   trol: [100, 20, 5, '#111214', '#ffffff', '#f6f6f0', 'qora', EN, { odo: 1 }],
   ziu: [120, 20, 10, '#141617', '#f0f0ea', '#35e08a', 'xrom', RU, { odo: 1 }],
   bus: [120, 20, 10, '#121315', '#ffffff', '#ff3b2e', 'qora', EN, { odo: 1 }],
+  planeta: [140, 20, 10, '#15161a', '#f2f2ec', '#e8482e', 'xrom', RU, { odo: 1 }], yamaha: [160, 20, 10, '#0e0f11', '#ffffff', '#ff3b2e', 'qora', EN, { odo: 1 }],
   moskvich: [160, 20, 10, '#1b1c1d', '#efeee6', '#e8482e', 'xrom', RU, { odo: 1 }], shestyorka: [180, 20, 10, '#0e0f10', '#f4f4ee', '#ff5a2a', 'xrom', RU, { odo: 1 }], jiguli: [180, 20, 10, '#131415', '#e6f2dc', '#ff6d1f', 'qora', RU, { kvadrat: 1, odo: 1 }],
   aleko: [180, 20, 10, '#17191b', '#f3f3ee', '#ff5b2e', 'qora', RU, { kvadrat: 1, odo: 1 }], devyatka: [180, 20, 10, '#121416', '#eef4e6', '#ff4d2a', 'qora', RU, { odo: 1 }], desyatka: [200, 20, 10, '#101318', '#c9f2d2', '#ff4b2f', 'qora', RU, { odo: 1 }], niva: [160, 20, 10, '#131415', '#f0f0ea', '#ff5a2a', 'xrom', RU, { odo: 1 }], volga: [200, 20, 10, '#141618', '#d8f0c8', '#ff5030', 'xrom', RU, { odo: 1 }],
   tiko: [160, 20, 10, '#151617', '#ffffff', '#ff6a2a', 'qora', EN, { odo: 1 }], damas: [140, 20, 10, '#151617', '#ffffff', '#ff6a2a', 'qora', EN, { odo: 1 }], matiz: [180, 20, 10, '#1d2126', '#ffffff', '#ff5a26', 'qora', EN, { odo: 1 }],

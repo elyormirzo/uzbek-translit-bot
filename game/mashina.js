@@ -1,4 +1,5 @@
 // Toshkent ko'chasidagi mashinalar: Neksiya 1 va 2, Lasetti, Jentra, Malibu, Matiz, Tiko, Damas, Kobalt, Volga, Jiguli, VAZ 2106, 2109, 2110, Niva, Moskvich shakliga o'xshash (belgisiz)
+import { MOTO, motosikl } from './moto.js'
 import * as T from './vendor/three.module.min.js'
 import { taq } from './raqam.js'
 import { model, bormi, keldimi, yukla, haydovchiJoy } from './model3d.js'
@@ -31,10 +32,10 @@ TUR.aleko = cho(TUR.desyatka, 4.35, { W: 1.69, R: .295, g: [-1.265, 1.304], tit:
 TUR.neksiya3 = cho(TUR.kobalt, 4.31, { W: 1.71, R: .295, g: [-1.3, 1.18], yangi: 1, tit: 1 })
 TUR.niva = cho(TUR.matiz, 3.74, { bamp: 1, W: 1.68, R: .327, g: [-1.218, 1.041], y0: .32, r: .3, k: .1, dum: 0, top: [[-1.87, .9], [-1.84, .94], [-1.7, .97], [-.86, 1.06], [-.36, 1.55], [0, 1.6], [1.2, 1.58], [1.72, 1.1], [1.84, 1.0], [1.87, .95]], bel: [[-1.87, .88], [-.86, 1.02], [1.72, 1.06], [1.87, .94]], old: [-.86, -.36], orqa: [1.2, 1.72] })
 // nom, narx, eng katta tezlik (m/s), odatiy rang
-export const MODEL = { neksiya3: ['Neksiya 3', 420000, 28, '#ecebe7'], moskvich: ['Moskvich 2140', 100000, 22.5, '#b99a72'], shestyorka: ['VAZ 2106', 130000, 24, '#d9c9a0'], aleko: ['Moskvich 2141', 160000, 25.5, '#ecebe7'], devyatka: ['VAZ 2109', 220000, 27, '#7a2430'], niva: ['Niva', 260000, 23, '#3d5a40'], jiguli: ['Jiguli 2107', 150000, 24, '#ecebe7'], volga: ['Volga 3110', 250000, 27, '#ecebe7'], desyatka: ['VAZ 2110', 280000, 27, '#2f5f4a'], tiko: ['Tiko', 200000, 22.5, '#b3262a'], damas: ['Damas', 300000, 21, '#ecebe7'], matiz: ['Matiz', 300000, 23, '#d8b13a'], neksiya: ['Neksiya 1', 350000, 27, '#ecebe7'], neksiya2: ['Neksiya 2', 500000, 29.5, '#a9afb3'], kobalt: ['Kobalt', 600000, 30.5, '#ecebe7'], lasetti: ['Lasetti', 700000, 32, '#26292d'], jentra: ['Jentra', 900000, 33.5, '#ecebe7'], malibu: ['Malibu', 1500000, 38.5, '#26292d'] }
+export const MODEL = { planeta: ['IJ Planeta-5', 70000, 24.5, '#8f1f24'], yamaha: ['Yamaha YBR 125', 180000, 30, '#1d3f86'], neksiya3: ['Neksiya 3', 420000, 28, '#ecebe7'], moskvich: ['Moskvich 2140', 100000, 22.5, '#b99a72'], shestyorka: ['VAZ 2106', 130000, 24, '#d9c9a0'], aleko: ['Moskvich 2141', 160000, 25.5, '#ecebe7'], devyatka: ['VAZ 2109', 220000, 27, '#7a2430'], niva: ['Niva', 260000, 23, '#3d5a40'], jiguli: ['Jiguli 2107', 150000, 24, '#ecebe7'], volga: ['Volga 3110', 250000, 27, '#ecebe7'], desyatka: ['VAZ 2110', 280000, 27, '#2f5f4a'], tiko: ['Tiko', 200000, 22.5, '#b3262a'], damas: ['Damas', 300000, 21, '#ecebe7'], matiz: ['Matiz', 300000, 23, '#d8b13a'], neksiya: ['Neksiya 1', 350000, 27, '#ecebe7'], neksiya2: ['Neksiya 2', 500000, 29.5, '#a9afb3'], kobalt: ['Kobalt', 600000, 30.5, '#ecebe7'], lasetti: ['Lasetti', 700000, 32, '#26292d'], jentra: ['Jentra', 900000, 33.5, '#ecebe7'], malibu: ['Malibu', 1500000, 38.5, '#26292d'] }
 // old oyna o'rtasi: narx qog'ozi shu yerga yopishtiriladi [y, z, qiyalik]
 export const oynasi = t => { const [a, b] = TUR[t].old, f = z => lin(TUR[t].top, z); return [f(a + (b - a) * .42) + TUR[t].cr + .012, a + (b - a) * .42 - .012, Math.atan2(b - a, f(b) - f(a))] }
-export const olcham = t => [TUR[t].L, TUR[t].W, Math.max(...TUR[t].top.map(p => p[1])) + .05]
+export const olcham = t => MOTO[t] ? [MOTO[t].L, MOTO[t].W, MOTO[t].H] : [TUR[t].L, TUR[t].W, Math.max(...TUR[t].top.map(p => p[1])) + .05]
 const kesh = {}
 export const TURLAR = ['neksiya', 'kobalt', 'neksiya3', 'damas', 'matiz', 'tiko', 'neksiya2', 'lasetti', 'jentra', 'neksiya', 'jentra', 'malibu', 'jiguli', 'volga', 'desyatka', 'jiguli', 'volga', 'shestyorka', 'devyatka', 'niva', 'moskvich', 'aleko', 'shestyorka', 'devyatka']
 // silliq egri chiziq (monoton): kuzov siniq emas, oqib turadi
@@ -57,7 +58,7 @@ function gildirak(k, R, tit, x0, y0, z0, s) {
 let HAY; const haydovchi = () => HAY ||= (() => { const k = new Build(); k.ball('matte', 0, .62, 0, .1, '#c99a78', { seg: 12, s: [.86, 1.16, 1] }); k.ball('matte', 0, .665, .018, .105, '#1d1814', { seg: 12, s: [.92, 1.02, 1] }); k.cyl('matte', 0, .5, .01, .05, .06, .12, '#b98a68', { seg: 8 }); k.ball('matte', 0, .27, .03, .2, '#39434f', { seg: 12, s: [1.08, 1.12, .62] }); for (const e of [-1, 1]) { k.tube('matte', [[e * .19, .38, 0], [e * .23, .2, -.14], [e * .13, .24, -.36]], .042, '#39434f', { n: 5, seg: 6 }); k.ball('matte', e * .12, .25, -.38, .04, '#c99a78', { seg: 7 }) } return k })()
 // yur: g'ildiraklari aylanadi va ichida haydovchisi bor (1 - qahramonniki), 2 - ko'cha oqimidagi: faqat haydovchi
 export function mashina(tur, c = '#ecebe7', yur = 0) {
-  if (!bormi(tur)) return chizma(tur, c, yur); if (keldimi(tur)) return tayyor(tur, c, yur)
+  if (MOTO[tur]) return motosikl(tur, xira(c), yur); if (!bormi(tur)) return chizma(tur, c, yur); if (keldimi(tur)) return tayyor(tur, c, yur)
   const G = chizma(tur, c, yur); yukla(tur).then(bor => { if (!bor) return; const Y = tayyor(tur, c, yur), hay = G.userData.hay?.visible; G.remove(...G.children); G.add(...Y.children); Object.assign(G.userData, Y.userData); if (hay != null) G.userData.hay.visible = hay; if (G.userData.raqam) taq(G, tur, G.userData.raqam); G.userData.keyin?.(); if (G.parent) G.updateMatrixWorld(true) }); return G
 }
 const tayyor = (tur, c, yur) => { const G = model(tur, xira(c), yur === 1 ? 0 : 1, oynaMat()); if (yur) { const h = haydovchi().make(false); h.position.set(...haydovchiJoy(tur)); G.add(h); G.userData.hay = h } return G }

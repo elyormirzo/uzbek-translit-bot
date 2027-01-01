@@ -7,7 +7,7 @@ const PI = Math.PI, EN = 12.6, CH = 6.2, B = 3.9
 export const SALON = [
   { id: 'salonAT', nom: 'Avtosalon, Amir Temur', p: [98.4, -358.16, -1.736], M: ['malibu', 'jentra', 'kobalt'] },
   { id: 'salonNV', nom: 'Avtosalon, Navoiy', p: [-49.29, -237.62, 2.841], M: ['lasetti', 'neksiya3', 'matiz'] },
-  { id: 'salonBN', nom: 'Avtosalon, Bunyodkor', p: [-1343.37, 26.79, .546], M: ['damas', 'neksiya2', 'tiko'] },
+  { id: 'salonBN', nom: 'Avto va moto, Bunyodkor', p: [-1343.37, 26.79, .546], M: ['damas', 'neksiya2', 'yamaha'] },
   { id: 'salonFY', nom: 'Avtosalon, Farg‘ona yo‘li', p: [428.48, 709.02, -2.424], M: ['niva', 'devyatka', 'volga'] }
 ].map(s => ({ ...s, cx: s.p[0] + Math.sin(s.p[2]) * 8.4, cz: s.p[1] + Math.cos(s.p[2]) * 8.4 }))
 const OX = [-4.05, 0, 4.05], MZ = 3.15

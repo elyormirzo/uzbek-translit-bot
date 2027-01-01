@@ -3,6 +3,7 @@ import { togrimi, tasodif, narxi, oqi, tanlagich, peshtaxta } from './raqam.js'
 import { KIYIM } from './kiyim.js'
 import * as T from './vendor/three.module.min.js'
 import { Build } from './real.js'
+import { MOTO } from './moto.js'
 import { mashina, MODEL } from './mashina.js'
 import { zebra, kocha, ich, joyla, ustida } from './tarmoq.js'
 import { KORGAZMA, QATOR, SONI } from './obida.js'
@@ -131,14 +132,17 @@ export class Vazifalar {
   korik() { const m = this.sh.men, [lx, lz] = this.J.sergeli.l(m.x, m.z); if (!this.kor || lx < 28 || lx > 130) return null; for (const [t, x, z] of KORGAZMA) if (Math.abs(lx - x) < 1.6 && Math.abs(lz - z) < 4.7) return t; return null }
   // kira: mashinada yurganda yo'l chetida qo'l ko'targan yo'lovchi chiqadi, manziliga eltib qo'yilsa haq to'laydi
   kira(dt) {
-    const sh = this.sh, m = sh.men, v = m.tr, o = this.L.get('k'); if (v?.tur !== 'mashina' || sh.yh.v) { this.ketdi('k'); this.kt = 2.5; return }
+    const sh = this.sh, m = sh.men, v = m.tr, o = this.L.get('k'); if (v?.tur !== 'mashina' || MOTO[v.id] || sh.yh.v) { this.ketdi('k'); this.kt = 2.5; return }
     if (!o) { if ((this.kt -= dt) > 0 || sh.sek % 7) return; const fx = -Math.sin(v.a), fz = -Math.cos(v.a), d = 34 + Math.random() * 60, yon = (Math.random() - .5) * 50, X = m.x + fx * d - fz * yon, Z = m.z + fz * d + fx * yon, K = kocha(X, Z); if (!K || K.d > 60) return; const e = K.e, s = Math.random() < .5 ? 1 : -1, u = K.u, [x, z] = joyla(e, u, s * (e.c + 1)), l = Math.hypot(x - m.x, z - m.z); if (u < e.ra + 12 || u > e.L - e.rb - 12 || l < 26 || l > 105 || sh.odamBand(x, z, .15)) return
       const W = [1, 5, 6, 8, 9, 20, 21, 22, 23, 4, 7, 10].filter(w => w !== sh.kim); this.odam('k', W[Math.random() * W.length | 0], { x, z, y: .15 }, Math.atan2(s * e.uz, -s * e.ux), 'sariq', 'sot'); return }
-    const l = Math.hypot(o.x - m.x, o.z - m.z); if (!o.yur) { if (l > 125) { this.ketdi('k'); this.kt = 1 } else if (l < 8 && Math.abs(v.v) < .3) { o.yur = 1; o.vq = 0; sh.D.snd.fx('door') } return }
+    const l = Math.hypot(o.x - m.x, o.z - m.z); if (!o.yur) { if (l > 125) { this.ketdi('k'); this.kt = 1 } else if (o.sora) { if ($('dokon').hidden) this.kiraYoq() } else if (l < 8 && Math.abs(v.v) < .3 && $('dokon').hidden) { // avval so'raydi, rozi bo'lsangizgina o'tiradi
+        const A = Object.values(this.J).filter(J => Math.hypot(J.cx - m.x, J.cz - m.z) > 170), J = A[Math.random() * A.length | 0], p = this.nuqta(J.id, -14), uz = Math.hypot(p.x - m.x, p.z - m.z), pul = Math.round((9000 + uz * 38) / 1000) * 1000; o.sora = { J, pul }; v.v = 0
+        sh.tu.karta('Yo‘lovchi', `Assalomu alaykum! ${J.nom} tomonga olib borasizmi?`, `Haqi: ${som(pul)}`, [['O‘tiring, olib boraman', '', () => { sh.tu.yopK(); o.yur = 1; o.vq = 0; sh.D.snd.fx('door') }, 1], ['Kechirasiz, yo‘lim boshqa', '', () => { sh.tu.yopK(); this.kiraYoq() }]]) } return }
     // eshikka yurib keladi
     v.v = 0; o.vq += dt; const c = Math.cos(v.a), s = Math.sin(v.a), q = Math.sign((o.x - v.x) * c - (o.z - v.z) * s) || 1, ex = v.x + q * c * (v.W / 2 + .35), ez = v.z - q * s * (v.W / 2 + .35), dx = ex - o.x, dz = ez - o.z, L = Math.hypot(dx, dz), st = Math.min(L, 2 * dt); if (L > .15 && o.vq < 6) { o.x += dx / L * st; o.z += dz / L * st; o.f += st; o.y += (sh.asos(o.x, o.z) - o.y) * Math.min(1, dt * 8); o.a = burch(o.a + burch(Math.atan2(dx, dz) - o.a) * Math.min(1, dt * 8)); o.P.g.position.set(o.x, o.y, o.z); o.P.g.rotation.y = o.a; o.P.pose(sh.now, 1, o.f * 4.6); if (o.b) { o.b.removeFromParent(); o.b = null } return }
-    const A = Object.values(this.J).filter(J => Math.hypot(J.cx - m.x, J.cz - m.z) > 170), J = A[Math.random() * A.length | 0], p = this.nuqta(J.id, -14), pul = Math.round((9000 + Math.hypot(p.x - m.x, p.z - m.z) * 38) / 1000) * 1000, w = o.P.i; this.ketdi('k'); sh.D.snd.fx('door', 'yop'); this.f = { bos: 1, son: 0, ws: [w], d: { tur: 'kira', ga: J.id, pul, kim: 'Yo‘lovchi', ish: `Yo‘lovchi manzili: ${J.nom}`, rahmat: RAHMAT[Math.random() * RAHMAT.length | 0] } }; sh.D.say('Yo‘lovchi', `${J.nom} tomonga olib borasizmi? (${som(pul)})`); sh.gapT = 6
+    const { J, pul } = o.sora, w = o.P.i; this.ketdi('k'); sh.D.snd.fx('door', 'yop'); this.f = { bos: 1, son: 0, ws: [w], d: { tur: 'kira', ga: J.id, pul, kim: 'Yo‘lovchi', ish: `Yo‘lovchi manzili: ${J.nom}`, rahmat: RAHMAT[Math.random() * RAHMAT.length | 0] } }; sh.D.say('Yo‘lovchi', `Rahmat! ${J.nom} tomonga (${som(pul)}).`); sh.gapT = 6
   }
+  kiraYoq() { this.ketdi('k'); this.kt = 45 }
   terish(f) { const sh = this.sh, m = sh.men, p = this.nuqta(f.d.j, 26); if (!this.buy.length && f.son < f.d.n && !p.taxmin) { for (let u = 0; u < 400 && this.buy.length < f.d.n - f.son; u++) { const a = Math.random() * PI * 2, r = 2.5 + Math.random() * 8, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; let ok = this.J[f.d.j].l(x, z)[0] > this.J[f.d.j].c + .8 && !this.buy.some(b => Math.hypot(b.x - x, b.z - z) < 1.3); for (let e = .8; e <= r + .3 && ok; e += .3) if (sh.odamBand(p.x + Math.cos(a) * e, p.z + Math.sin(a) * e, .15)) ok = false; if (!ok) continue; const M = buyum(f.d.nar); M.position.set(x, sh.zamin(x, z, .15) + .01, z); sh.D.scene.add(M); this.buy.push({ m: M, x, z }) } if (!this.buy.length) f.son = f.d.n }
     if (!m.tr) for (const b of [...this.buy]) if (Math.hypot(b.x - m.x, b.z - m.z) < .85) { b.m.removeFromParent(); this.buy.splice(this.buy.indexOf(b), 1); f.son++; sh.D.snd.fx('clack'); if (f.son >= f.d.n) sh.D.note('Hammasi yig‘ildi, egasiga bering', 4) } }
   // haydab berish: uch bekatda to'xtab odam olish

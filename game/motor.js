@@ -3,12 +3,14 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 // n: silindr, sal/qiz: salt va eng yuqori aylanish, v: viteslar almashadigan tezlik (m/s), past: ovoz qalinligi, diz: dizel taqillashi
 const TUR = {
+  planeta: { n: 1, sal: 1000, qiz: 5200, V: [5, 9, 14, 19], past: 820, diz: .35, kuch: .95 }, // ikki taktli bitta silindr
+  yamaha: { n: 1, sal: 1400, qiz: 7800, V: [6, 11, 16, 22], past: 1050, diz: .1, kuch: .8 },
   kichik: { n: 3, sal: 950, qiz: 5200, V: [5, 9, 13, 18], past: 900, diz: 0, kuch: .8 }, // Tiko, Matiz, Damas
   yengil: { n: 4, sal: 820, qiz: 4600, V: [5.5, 10, 15, 21], past: 720, diz: 0, kuch: .85 },
   eski: { n: 4, sal: 780, qiz: 4300, V: [5, 9, 14], past: 560, diz: .15, kuch: 1 }, // Jiguli, Volga, Moskvich, Niva
   dizel: { n: 6, sal: 560, qiz: 2300, V: [3.5, 7, 10.5, 15], past: 420, diz: .6, kuch: 1.1 } // avtobus
 }
-export const motorTuri = id => ['tiko', 'matiz', 'damas'].includes(id) ? 'kichik' : ['jiguli', 'shestyorka', 'devyatka', 'volga', 'moskvich', 'aleko', 'niva', 'desyatka'].includes(id) ? 'eski' : id === 'bus' ? 'dizel' : 'yengil'
+export const motorTuri = id => id === 'planeta' || id === 'yamaha' ? id : ['tiko', 'matiz', 'damas'].includes(id) ? 'kichik' : ['jiguli', 'shestyorka', 'devyatka', 'volga', 'moskvich', 'aleko', 'niva', 'desyatka'].includes(id) ? 'eski' : id === 'bus' ? 'dizel' : 'yengil'
 // motor bir necha aylanishi: har portlash - so'nuvchi tebranish va shovqin. yuk: gaz bosilgandagi qattiqroq qavat
 const ASOS = 2000
 function halqa(ac, q, yuk) {

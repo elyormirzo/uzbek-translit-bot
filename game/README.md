@@ -52,6 +52,27 @@ Boshqaruv: ekrandagi pedallar yoki ↑ yurish, ↓ tormoz, Probel eshik, B signa
 
 Shahardagi rels va simlar (`TRAMLAR`, `TROL`, `tarmoq.js`) 1990-yillar o‘rtasidagi tarmoq xaritasiga moslangan. Tramvay: Navoiy – Amir Temur, Labzak, Rustaveli – Mirobod – Rashidov, vokzal, TashMI. Trolleybus: Abdulla Qodiriy, Sebzor – Olmazor, Kichik halqa, Buyuk Turon – vokzal, Beshyog‘och – Bobur, Qorasaroy, Rashidov shimoli, Mustaqillik. Soddalashtirish: rels bilan sim birga ketgan ko‘chalarda faqat rels; o‘yinda yo‘q ko‘chalar eng yaqiniga ko‘chirilgan (Mirobod, Afrosiyob, Shahrisabz). RVZ-6 pulti Ufa RVZ-6M2 kabinalari suratlariga qarab chizilgan (transphoto.org/photo/508787, 544867). Shahardagi tramvaylar raqami (1, 4, 10, 28) va oxirgi bekatlari uz-electro.narod.ru/year-tash.html dagi 1990–1999 jadvalidan, yo‘li xaritaga qarab tanlangan. Shahardagi trolleybuslar raqami (1, 4, 6, 14, 17) va oxirgi bekatlari uz-electro jadvalidagi 1990–2003 yo‘nalishlaridan; jadvalda ko‘chalar yo‘q, shuning uchun qaysi yo‘ldan yurishi xaritaga qarab tanlangan.
 
+### Saytga chiqarish (`server/`)
+
+Sayt, domen va birga o‘ynash bitta Cloudflare Worker’da: `worker.js` xonani boshqaradi, o‘yin fayllari `game/` dan beriladi.
+
+```bash
+cd server
+npx wrangler dev
+```
+
+Mahalliy sinov `http://localhost:8787` da ochiladi. Saytga chiqarish uchun Cloudflare akkaunti kerak:
+
+```bash
+npx wrangler login
+```
+
+```bash
+npx wrangler deploy
+```
+
+Domen Cloudflare panelida ulanadi: Workers → tashkent-vibe → Settings → Domains & Routes → Add custom domain. So‘ng domen `hisob.js` dagi `MANZIL` ro‘yxatiga qo‘shiladi, Google bilan kirish shundagina ishlaydi.
+
 ## Qoch, Jasur! (`index.html`)
 
 Toshkent haqidagi 3D yugurish o‘yini (Subway Surfers janrida). Brauzerda, telefonda va kompyuterda ishlaydi, yig‘ish (build) kerak emas.
@@ -128,6 +149,14 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`odam/0.js` 
 - `raqam.js`: davlat raqami. Mashina olinganda tasodifiy raqam beriladi, “Avtoraqam” stolida (Sergeli va Amir Temur xiyoboni) o‘yinchi o‘zi terib sotib oladi; narxi raqam chiroyliligiga qarab 10 000 – 200 000 so‘m (`narxi`). Saqlashda `araqam: { jentra: '01A777AA' }`. `taq()` lavhani kuzovga yopishtiradi, balandliklari `Y` jadvalida.
 - `patrul.js`: YPX Lasettisi, PPX UAZi, tez yordam mashinasi. `yopish()` yozuvli tasmani kuzov sirtiga yopishtiradi.
 - `avariya.js`: to‘qnashuv, pachoqlar, haydovchi, usta chaqirish.
+- `zarb.js`: urilish ovozi, kodda hisoblanadi (uch kuch, har biri uch xil).
+- `avtosalon.js`: yo‘l bo‘yidagi to‘rtta salon. Oldida turib mashinani ko‘rish va sotib olish mumkin. Joylari `SALON` da.
+- `moto.js`: IJ Planeta-5 va Yamaha YBR 125, kodda yasalgan. Haydovchi egarda ko‘rinadi (`egarda()`), burilishda yotadi, dubulg‘a kiyadi.
+- “Mashinalarim” (pauza menyusi, `vazifa.js`: `garaj`, `elon`, `sotish`): istalgan joyda o‘z mashinasini narxining 80 foiziga sotish (pachog‘i narxni tushiradi) va e’londan boshqasini olish.
+- Kira (`vazifa.js`: `kira`): yo‘lovchi avval so‘raydi, faqat rozilik berilsa o‘tiradi.
+- `birga.js`: birga o‘ynash. Faqat `server/` orqali ochilganda ishlaydi: `/birga` javob bermasa tugmasi ko‘rinmaydi. Erkin yozishma yo‘q, faqat tayyor iboralar.
+- Grafika darajasi (`bekat.js`: `daraja`): 0 to‘liq, 1 telefon, 2 yengil, 3 eng yengil. “Avtomatik” rejimda kadr vaqtiga qarab o‘zi tushadi.
+- `joylar.webp`: xaritadagi joy rasmlari (4 × 7 katak, o‘yinning o‘zidan olingan), tartibi `xarita.js` dagi `SURAT` da.
 - `kiyim.js`: tana ustiga kiyiladigan kiyimlar va xizmat formalari.
 - Quvvat kamaysa, eng yaqin yegulik rastalari va mehmonxona ro‘yxati ochiladi (`turmush.js` `toldir`), tanlanganiga navigator olib boradi
 - `tarmoq.js`: Toshkent markazining haqiqiy ko‘chalar tarmog‘i — 61 chorraha, burilish va ko‘cha boshi, 81 ko‘cha bo‘lagi (nomlari bilan), Anhor o‘zani, chorraha shakli, svetofor navbati, tramvay va trolleybus yo‘nalishlari, obidalar ramkasi. Burchaklar haqiqiy, masofalar 2,5 baravar qisqargan. Ippodrom, Sergeli bozori va TashMI aslida markazdan tashqarida, o‘yinda shu yo‘nalishdagi eng yaqin ko‘chaga qo‘yilgan
@@ -139,8 +168,8 @@ Yo'lovchilar MakeHuman aktivlaridan yig'ilgan 28 xil suyakli model (`odam/0.js` 
 - Kechki shahar (`save.kech`): Brodvey skameykasi, `N` tugmasi, pauza yoki bosh menyudan yoqiladi. Fonarlar nuri `real.js` dagi `TUNF` da hisoblanadi (qo‘shimcha chiroq manbai yo‘q), derazalarni `oynaTun` yoqadi. Har bo‘lakning tungi qatlami `k.tun` da: kunduzi ko‘rinmaydi. Obidalar devorini pastdan yorituvchi chiroqlar ham shu hisobda (`shahar.js` dagi `YORITMA`: qaysi joy, qancha), neon yozuvlar `oynaTun` ning 5-turi. Kechki bozorda rastalar ustida lampalar, mangal cho‘g‘i va uchqunlari bor (`bozor.js`: `k.tun`, `uchqun`). Senat oldidagi gitarachining kuyi `radio.js` da yasalgan.
 - `yangi.js`: Ippodrom bozori va TashMI klinikasi. `xona.js`: mehmonxona xonasi va shifokor qabuli.
 - `oshmarkazi.js`: “Besh Qozon” osh markazi (teleminora yonida): katta qozon va yana beshta qozon, likopchali devor, favvora, ayvon, ichki zal va taomlar. Ko‘rinishi [afisha.uz suratlariga](https://www.afisha.uz/ru/gorod/2024/11/21/plove) qarab chizilgan. Taomnoma va narxlar `turmush.js` dagi `OSHLAR` da.
-- `turmush.js`: quvvat va sog‘liq. Quvvat yurganda sekin, yugurganda tezroq kamayadi; ovqat, xaltadagi somsa va uyqu bilan to‘ladi, bir joyda tursa 50% gacha tiklanadi. Yegulik rastasi hamma 16 joyda bor; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
-- `localStorage` dagi `save`: `yhx {n, qarz}`, `kiyim {bor, kiy}`, `hol {k, s}`.
+- `turmush.js`: quvvat (bitta ko‘rsatkich: charchoq ham, avariya lati ham shundan kamayadi). Quvvat yurganda sekin, yugurganda tezroq kamayadi; ovqat, xaltadagi somsa va uyqu bilan to‘ladi, bir joyda tursa 50% gacha tiklanadi. Yegulik rastasi hamma 16 joyda bor; sog‘liq avariyada kamayadi, TashMI da tiklanadi. Ikkalasi ham o‘yinni tugatmaydi, faqat yugurishni to‘xtatadi.
+- `localStorage` dagi `save`: `yhx {n, qarz}`, `kiyim {bor, kiy}`, `hol {k}`.
 - `diqqat.js` va `tirik.js`: shahar xaritasidagi haqiqiy o‘rnida turgan yetti joy. Birinchisi binolarni quradi, ikkinchisi ularni jonlantiradi:
   - Xalqlar do‘stligi saroyi: hilpiragan bayroq, Shomahmudovlar oilasi haykali, kaptarlar;
   - Jasorat monumenti: 1966-yil zilzilasi soati, yoriq, bronza oila, bo‘rtma toshlar;

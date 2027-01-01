@@ -74,7 +74,7 @@ export class Xarita {
         if (kz > 1.3 && u[4] > 1) { g.strokeStyle = '#5b6b7a55'; g.beginPath(); for (let n = 1; n <= Math.min(u[4], 12); n++) { const y = H * (n - .45) / Math.min(u[4], 12); g.moveTo(a[0], a[1] - y); g.lineTo(b[0], b[1] - y) } g.stroke() } }
       g.fillStyle = rang(C, 1); g.strokeStyle = rang(C, .74); g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y - H) : g.moveTo(x, y - H)); g.closePath(); g.fill(); g.stroke() }
   }
-  kech() { const t = this.sh.D.soat() % 24; return t >= 19 || t < 6 }
+  kech() { const t = this.sh.D.soat() / 60 % 24; return t >= 19 || t < 6 }
   // rasmli nishon: joyning o'yindagi ko'rinishi, pastida turi
   surat(g, x, y, r, J, top, tan) { const o = orni(J.id), S = this.js; if (!o || !S?.width) return this.belgi(g, x, y, r * .6, J, top); const a = S.width / 4, b = S.height / 7, q = b * .9; g.save(); g.shadowColor = '#0007'; g.shadowBlur = r * .35; g.shadowOffsetY = r * .1; g.fillStyle = tan ? '#e53935' : '#fff'; g.beginPath(); g.arc(x, y, r * 1.1, 0, TAU); g.fill(); g.beginPath(); g.moveTo(x - r * .3, y + r); g.lineTo(x, y + r * 1.45); g.lineTo(x + r * .3, y + r); g.fill(); g.shadowColor = 'transparent'; g.beginPath(); g.arc(x, y, r * .97, 0, TAU); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(S, o[0] * a + (a - q) / 2, o[1] * b + b * .05, q, q, x - r, y - r, r * 2, r * 2); g.restore(); this.belgi(g, x + r * .8, y + r * .72, r * .36, J, top) }
   // tepadagi yaqin joylar tasmasi va tanlangan joy kartasi
