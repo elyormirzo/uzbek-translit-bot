@@ -1,5 +1,5 @@
 // Birga o'ynash: boshqa o'yinchilar shaharda va xaritada ko'rinadi, tayyor iboralar bilan chaqirishadi, bir-birining mashinasiga o'tiradi.
-// Server - server/worker.js. U bor saytdagina yoqiladi. Yuboriladigan narsa: taxallus, qahramon va o'yindagi joy. Erkin yozishma ataylab yo'q: o'yinni bolalar ham o'ynaydi.
+// Server - server/worker.js. U bor saytdagina yoqiladi. Yuboriladigan narsa: taxallus, qahramon va o'yindagi joy. Erkin yozishma faqat do'stlar xonasida (havola bilan): o'yinni bolalar ham o'ynaydi, umumiy shaharda begonalar yoza olmaydi.
 import * as T from './vendor/three.module.min.js'
 import { toldir, kiygiz, BUYUM } from './obraz.js'
 import { KIYIM, kiydir } from './kiyim.js'
@@ -12,11 +12,11 @@ export class Birga {
   constructor(sh, { QAHRAMON, TRAMNO, TROLNO }) {
     this.sh = sh; this.Q = QAHRAMON; this.RNO = TRAMNO; this.SNO = TROLNO; this.L = new Map(); this.holat = 'yoq'; this.yashirin = new Set()
     const x = new URLSearchParams(location.search).get('xona'); this.dost = /^[a-z0-9]{6,12}$/.test(x || '') ? x : ''
-    $('brB').onclick = () => this.oyna(); $('brGap').onclick = () => this.iboralar(); $('kBir').onclick = () => { sh.xarita(false); this.oyna() }
+    $('brB').onclick = () => this.oyna(); $('brGap').onclick = () => this.dost ? this.suhbat($('suh').hidden) : this.iboralar(); this.suhYasa(); $('kBir').onclick = () => { sh.xarita(false); this.oyna() }
     const u = globalThis.__birga || (/githack|claude|^file/.test(location.origin) ? '' : location.origin + '/birga'); if (u) fetch(u, { cache: 'no-store' }).then(r => r.json()).then(j => { if (j?.bor !== 1) return; this.manzil = u.replace(/^http/, 'ws'); this.tugma() }).catch(() => { })
   }
   get son() { return this.L.size }
-  tugma() { const b = !!this.manzil; $('brB').hidden = !b; $('kBir').hidden = !b; $('brGap').hidden = this.holat !== 'bor' || !this.son; $('brS').textContent = this.holat === 'bor' ? this.son + 1 : ''; $('brB').classList.toggle('bor', this.holat === 'bor'); $('kBir').textContent = this.holat === 'bor' ? `O‘yinchilar: ${this.son + 1}` : 'Birga o‘ynash' }
+  tugma() { const b = !!this.manzil; if (this.holat !== 'bor' || !this.son) $('suh').hidden = true; $('brB').hidden = !b; $('kBir').hidden = !b; $('brGap').hidden = this.holat !== 'bor' || !this.son; $('brS').textContent = this.holat === 'bor' ? this.son + 1 : ''; $('brB').classList.toggle('bor', this.holat === 'bor'); $('kBir').textContent = this.holat === 'bor' ? `O‘yinchilar: ${this.son + 1}` : 'Birga o‘ynash' }
   // ---------------- aloqa
   och() { if (this.manzil && this.sh.D.save.birga?.ha) this.ulan() }
   ulan(n = 1) {
@@ -37,7 +37,8 @@ export class Birga {
     const o = this.L.get(m.id); if (!o) return
     if (m.t === 'ket') { if (sh.men.tr === o.v && o.v) sh.tush(); if (sh.nishon?.bir === o.id) { sh.nishon = null; sh.nv.tozala() } this.olib(o); this.L.delete(o.id); return this.tugma() }
     if (m.t === 'p') return this.joy(o, m.p); if (m.t === 't') return this.ulov(o, m.tr)
-    if (m.t === 'g' && IBORA[m.i] && !this.yashirin.has(o.id)) { o.gap = IBORA[m.i]; o.gT = sh.now + 5; o.sal = sh.now; this.yozuv(o); const d = o.p ? Math.hypot(o.p[0] - sh.men.x, o.p[1] - sh.men.z) : 1e9; if (m.sizga || d > 45) sh.D.note(`${o.ism}: ${o.gap}`, 5); sh.D.snd.fx('good') }
+    if (m.t === 'y' && this.dost && typeof m.y === 'string' && !this.yashirin.has(o.id)) { o.gap = m.y.slice(0, 160); o.gT = sh.now + 8; this.yozuv(o); this.yozdi(o.ism, o.gap); if ($('suh').hidden) { sh.D.note(`${o.ism}: ${o.gap}`, 6); $('brGap').classList.add('yangi') } return sh.D.snd.fx('good') }
+    if (m.t === 'g' && IBORA[m.i] && !this.yashirin.has(o.id)) { o.gap = IBORA[m.i]; if (this.dost) this.yozdi(o.ism, o.gap); o.gT = sh.now + 5; o.sal = sh.now; this.yozuv(o); const d = o.p ? Math.hypot(o.p[0] - sh.men.x, o.p[1] - sh.men.z) : 1e9; if (m.sizga || d > 45) sh.D.note(`${o.ism}: ${o.gap}`, 5); sh.D.snd.fx('good') }
   }
   qosh(m) { if (typeof m?.id !== 'string' || m.id === this.men) return; const o = { id: m.id, ism: String(m.ism || 'Mehmon').slice(0, 14), q: this.Q.some(q => q[0] === m.q) ? m.q : this.Q[0][0], k: (Array.isArray(m.k) ? m.k : []).filter(i => Object.hasOwn(KIYIM, i) || Object.hasOwn(BUYUM, i)), x: 0, z: 0, y: 0, a: 0, f: 0, w: 0 }; this.L.set(o.id, o); if (m.tr) this.ulov(o, m.tr); if (m.p) this.joy(o, m.p); return o }
   joy(o, p) { if (!Array.isArray(p) || p.length !== 5 || !p.every(Number.isFinite)) return; const uz = !o.p || Math.hypot(p[0] - o.x, p[1] - o.z) > 30; o.p = p; o.pT = this.sh.now; if (uz) { [o.x, o.z, o.y, o.a] = p } }
@@ -52,7 +53,7 @@ export class Birga {
     else { [L, W, H] = olcham(id); m = mashina(id, /^#[0-9a-f]{6}$/i.test(o.tr.r) ? o.tr.r : MODEL[id][3], 1); tur = 'mashina'; nom = MODEL[id][0] }
     o.v = { m, L, W, H, id, tur, nom: `${o.ism}: ${nom}`, x: o.x, z: o.z, y: o.y, a: o.a, v: 0, st: 0, bir: o, yl: 1 }; D.scene.add(m)
   }
-  yozuv(o) { const c = o.c ||= Object.assign(document.createElement('canvas'), { width: 512, height: 148 }), g = c.getContext('2d'), gap = o.gT > this.sh.now && o.gap; g.clearRect(0, 0, 512, 148); g.textAlign = 'center'; g.textBaseline = 'middle'; const b = (m, y, F, f, r) => { g.font = `700 ${F}px "PT Sans",sans-serif`; while (F > 20 && g.measureText(m).width > 470) g.font = `700 ${--F}px "PT Sans",sans-serif`; const w = g.measureText(m).width + F; g.fillStyle = f; g.beginPath(); g.roundRect(256 - w / 2, y - F * .8, w, F * 1.6, F * .45); g.fill(); g.fillStyle = r; g.fillText(m, 256, y + 2) }; if (gap) b(gap, 42, 42, '#fff8e8', '#2b1a24'); b(o.ism, 114, 36, '#1a73e8', '#fff'); if (!o.s) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; o.s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); o.s.center.set(.5, 0) } o.s.material.map.needsUpdate = true; o.gB = !!gap }
+  yozuv(o) { const c = o.c ||= Object.assign(document.createElement('canvas'), { width: 512, height: 148 }), g = c.getContext('2d'), gap = o.gT > this.sh.now && o.gap; g.clearRect(0, 0, 512, 148); g.textAlign = 'center'; g.textBaseline = 'middle'; const b = (m, y, F, f, r) => { g.font = `700 ${F}px "PT Sans",sans-serif`; while (F > 20 && g.measureText(m).width > 470) g.font = `700 ${--F}px "PT Sans",sans-serif`; const w = g.measureText(m).width + F; g.fillStyle = f; g.beginPath(); g.roundRect(256 - w / 2, y - F * .8, w, F * 1.6, F * .45); g.fill(); g.fillStyle = r; g.fillText(m, 256, y + 2) }; if (gap) { const q = this.ikki(gap); q.length > 1 ? (b(q[0], 26, 32, '#fff8e8', '#2b1a24'), b(q[1], 70, 32, '#fff8e8', '#2b1a24')) : b(gap, 42, 42, '#fff8e8', '#2b1a24') } b(o.ism, 114, 36, '#1a73e8', '#fff'); if (!o.s) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; o.s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); o.s.center.set(.5, 0) } o.s.material.map.needsUpdate = true; o.gB = !!gap }
   kadr(dt) {
     if (this.holat !== 'bor') return; const sh = this.sh, D = sh.D, m = sh.men, t = sh.now; this.yuborish(dt); const Y = []
     for (const o of this.L.values()) if (o.p && !this.yashirin.has(o.id)) { o.d = Math.hypot(o.p[0] - m.x, o.p[1] - m.z); Y.push(o) } Y.sort((a, b) => a.d - b.d); const N = D.TEL ? TELDA : KOMPDA
@@ -81,10 +82,19 @@ export class Birga {
     const sh = this.sh, m = sh.men, v = m.tr; if (v?.bir) return Math.abs(v.v) < .8 ? { t: 'Tushish', f: () => sh.tush() } : { t: 'Shu yerda tushaman', f: () => this.ayt(5, v.bir.id) }
     if (v || this.holat !== 'bor') return null; for (const o of this.L.values()) { const c = o.v; if (c && Math.abs(c.v) < .5 && Math.hypot(c.x - m.x, c.z - m.z) < c.L / 2 + 2.2) return { t: `${o.ism} bilan ketish`, f: () => { m.tr = c; sh.ul.chiqdi(); sh.cp = null; sh.erk = 9; sh.zum = 1; sh.yaw = c.a; sh.pit = .2; sh.D.snd.fx('door', 'yop'); sh.D.note(`${o.ism} haydaydi. Tushish uchun tugmani bosing`, 5) } } } return null
   }
-  ayt(i, kim) { const t = this.sh.now; if (t - (this.aT || -9) < 1.3) return; this.aT = t; this.yubor({ t: 'g', i, ...(kim && { kim }) }); this.sh.D.note(`Siz: ${IBORA[i]}`, 2.5) }
+  ayt(i, kim) { const t = this.sh.now; if (t - (this.aT || -9) < 1.3) return; this.aT = t; this.yubor({ t: 'g', i, ...(kim && { kim }) }); if (this.dost) this.yozdi('Siz', IBORA[i], 1); if ($('suh').hidden) this.sh.D.note(`Siz: ${IBORA[i]}`, 2.5) }
   boshla() { const D = this.sh.D; D.save.birga = { ...D.save.birga, ha: 1 }; D.store(); this.kutish = 0; this.ulan() }
+  // ---------------- yozishuv (do'stlar xonasi)
+  ikki(s) { if (s.length < 26) return [s]; const o = s.length / 2; let j = -1; for (let i = 0; i < s.length; i++) if (s[i] === ' ' && (j < 0 || Math.abs(i - o) < Math.abs(j - o))) j = i; if (j < 0) j = o | 0; return [s.slice(0, j).trim(), s.slice(j).trim()] }
+  suhYasa() {
+    const f = $('suh'), i = $('suhI'); i.onkeydown = e => { e.stopPropagation(); if (e.code === 'Escape') this.suhbat(false) }; i.onkeyup = e => e.stopPropagation(); i.onfocus = () => { this.sh.K = {} }; $('suhX').onclick = () => this.suhbat(false)
+    f.onsubmit = e => { e.preventDefault(); const y = i.value.replace(/\s+/g, ' ').trim(), t = performance.now(); if (!y || t - (this.yzT || -9e9) < 1000) return; this.yzT = t; if (this.ws?.readyState !== 1 || this.holat !== 'bor') return this.sh.D.note('Aloqa uzildi, birozdan keyin yozing', 3); this.yubor({ t: 'y', y }); this.yozdi('Siz', y, 1); i.value = '' }
+    $('suhT').append(...[0, 1, 2, 3, 4, 7, 8].map(n => { const b = el('button', '', IBORA[n]); b.onclick = () => this.ayt(n); return b }))
+  }
+  suhbat(och) { $('suh').hidden = !och; if (!och) return $('suhI').blur(); $('brGap').classList.remove('yangi'); const l = $('suhL'); l.scrollTop = l.scrollHeight; $('suhI').focus() }
+  yozdi(kim, gap, men) { const l = $('suhL'), p = el('p', men ? 'men' : ''); p.append(el('b', '', kim + ': '), gap); l.append(p); while (l.children.length > 40) l.firstChild.remove(); l.scrollTop = l.scrollHeight }
   // ---------------- oynalar
-  iboralar() { const t = this.sh.tu; t.karta('Nima deymiz?', 'Atrofingizdagi o‘yinchilar eshitadi.', '', IBORA.map((m, i) => [m, '', () => { t.yopK(); this.ayt(i) }])) }
+  iboralar() { const t = this.sh.tu; t.karta('Nima deymiz?', 'Atrofingizdagi o‘yinchilar eshitadi.', '', [['Yozib gaplashish', 'do‘stlar xonasida', () => { t.yopK(); this.chaqir() }, 1], ...IBORA.map((m, i) => [m, '', () => { t.yopK(); this.ayt(i) }])]) }
   oyna() {
     const sh = this.sh, t = sh.tu, s = sh.D.save, qayta = () => { t.yopK(); setTimeout(() => this.oyna(), 250) }
     const ism = s.ism || this.nomi(), m = sh.men
