@@ -1,5 +1,6 @@
 // Toshkent ko'chasidagi mashinalar: Neksiya 1 va 2, Lasetti, Jentra, Malibu, Matiz, Tiko, Damas, Kobalt, Volga, Jiguli, VAZ 2106, 2109, 2110, Niva, Moskvich shakliga o'xshash (belgisiz)
 import * as T from './vendor/three.module.min.js'
+import { taq } from './raqam.js'
 import { model, bormi, keldimi, yukla, haydovchiJoy } from './model3d.js'
 import { Build, sifat, grid, patch } from './real.js'
 import { yuzMat, YA, Y0, Y1 } from './yuz.js'
@@ -15,7 +16,7 @@ const TUR = {
 // yangi: hoshiyasi kuzov rangida, tit: quyma disk (2 - ko'p kegayli)
 TUR.neksiya2 = { ...TUR.neksiya, r: .56, k: .18, yangi: 1, tit: 1 }
 TUR.lasetti = { L: 4.5, W: 1.73, y0: .25, r: .64, k: .2, cr: .045, tum: .36, R: .3, top: [[-2.25, .76], [-2.21, .82], [-1.98, .9], [-1.12, 1.0], [-.28, 1.41], [.12, 1.45], [.86, 1.41], [1.56, 1.09], [2.1, 1.05], [2.21, 1.0], [2.25, .93]], bel: [[-2.25, .78], [-1.12, .97], [1.56, 1.05], [2.25, .97]], old: [-1.12, -.28], orqa: [.86, 1.56], yon: [[-.8, .1, -.26, .1], [.18, .98, .18, .84], [1.04, 1.4, .9, 1.0]], g: [-1.33, 1.28], esh: [-.94, .14, 1.05], yangi: 1, tit: 1 }
-TUR.jentra = { ...TUR.lasetti }
+TUR.jentra = { ...TUR.lasetti, g: [-1.4, 1.2] }
 TUR.malibu = { L: 4.9, W: 1.86, y0: .24, r: .78, k: .25, cr: .05, tum: .42, R: .335, top: [[-2.45, .8], [-2.41, .87], [-2.12, .95], [-1.2, 1.04], [-.2, 1.42], [.24, 1.47], [.92, 1.43], [1.86, 1.13], [2.28, 1.11], [2.41, 1.05], [2.45, .96]], bel: [[-2.45, .82], [-1.2, 1.0], [1.86, 1.09], [2.45, 1.0]], old: [-1.2, -.2], orqa: [.92, 1.86], yon: [[-.88, .12, -.16, .12], [.2, 1.14, .2, .98], [1.2, 1.62, 1.04, 1.16]], g: [-1.44, 1.4], esh: [-1.02, .16, 1.2], yangi: 1, tit: 2 }
 // Volga GAZ-3110, VAZ-2107 (Jiguli) va VAZ-2110: tekis kuzovli, bam - oldi-orqasidagi alohida bamper rangi
 TUR.volga = { L: 4.87, W: 1.8, y0: .27, r: .42, k: .11, cr: .04, tum: .3, R: .32, top: [[-2.435, .8], [-2.4, .87], [-2.2, .93], [-1.0, 1.02], [-.34, 1.42], [.05, 1.46], [.86, 1.43], [1.42, 1.09], [2.25, 1.04], [2.4, .99], [2.435, .92]], bel: [[-2.435, .78], [-1.0, .97], [1.42, 1.0], [2.435, .9]], old: [-1.0, -.34], orqa: [.86, 1.42], yon: [[-.74, .15, -.28, .15], [.23, .92, .23, .8], [.98, 1.27, .86, .96]], g: [-1.42, 1.38], esh: [-.88, .19, 1.06], bam: '#1c1e20' }
@@ -56,7 +57,7 @@ let HAY; const haydovchi = () => HAY ||= (() => { const k = new Build(); k.ball(
 // yur: g'ildiraklari aylanadi va ichida haydovchisi bor (1 - qahramonniki), 2 - ko'cha oqimidagi: faqat haydovchi
 export function mashina(tur, c = '#ecebe7', yur = 0) {
   if (!bormi(tur)) return chizma(tur, c, yur); if (keldimi(tur)) return tayyor(tur, c, yur)
-  const G = chizma(tur, c, yur); yukla(tur).then(bor => { if (!bor) return; const Y = tayyor(tur, c, yur), hay = G.userData.hay?.visible; G.remove(...G.children); G.add(...Y.children); Object.assign(G.userData, Y.userData); if (hay != null) G.userData.hay.visible = hay; G.userData.keyin?.(); if (G.parent) G.updateMatrixWorld(true) }); return G
+  const G = chizma(tur, c, yur); yukla(tur).then(bor => { if (!bor) return; const Y = tayyor(tur, c, yur), hay = G.userData.hay?.visible; G.remove(...G.children); G.add(...Y.children); Object.assign(G.userData, Y.userData); if (hay != null) G.userData.hay.visible = hay; if (G.userData.raqam) taq(G, tur, G.userData.raqam); G.userData.keyin?.(); if (G.parent) G.updateMatrixWorld(true) }); return G
 }
 const tayyor = (tur, c, yur) => { const G = model(tur, xira(c), yur === 1 ? 0 : 1, oynaMat()); if (yur) { const h = haydovchi().make(false); h.position.set(...haydovchiJoy(tur)); G.add(h); G.userData.hay = h } return G }
 const xira = c => { const q = new T.Color(c), l = Math.max(q.r, q.g, q.b); if (l > .55) q.multiplyScalar((.55 + (l - .55) * .15) / l); return '#' + q.getHexString() } // och bo'yoq quyoshda oqarib ketmasin

@@ -21,6 +21,7 @@ import { Yhx, Ppx } from './yhx.js'
 import { Belgilar, TEZ } from './belgilar.js'
 import { uaz, UAZ, milt } from './patrul.js'
 import { yech, kiydir, forma_ } from './kiyim.js'
+import { taq, togrimi } from './raqam.js'
 import { toldir, kiygiz } from './obraz.js'
 import { buildOsh, oshOdam, BUG } from './oshmarkazi.js'
 import { buildSayilgoh, sayilOdam, GITARA } from './sayilgoh.js'
@@ -66,7 +67,7 @@ export const JOYLAR = [
   { id: 'chorsu', nom: 'Chorsu va Ko‘kaldosh', t: 'chorsu', bz: 'chorsu', metro: ['metro', 'Chorsu'], gap: 'Ko‘k gumbaz tagida bozor, ro‘parasida XVI asrda qurilgan Ko‘kaldosh madrasasi.' },
   { id: 'anhor', nom: 'Anhor bo‘yi', t: 'anhor', gap: 'Shahar o‘rtasidan oqadigan salqin anhor. Bu yerda shoshilmasdan yurishadi.' },
   { id: 'mustaqil', nom: 'Mustaqillik maydoni', t: 'bog', metro: ['qizil', 'Mustaqillik maydoni'], gap: 'Ezgulik arkasi ustida laylaklar uchadi, atrofida favvoralar.' },
-  { id: 'xiyobon', nom: 'Amir Temur xiyoboni', t: 'bog', metro: ['qizil', 'Amir Temur xiyoboni'], joy: { 26: [13, 12], '-8': [13, -14], '-14': [13, -24], '-34': [13, -36] }, gap: 'Sohibqiron haykali va ochiq kitobga o‘xshagan “O‘zbekiston” mehmonxonasi.' },
+  { id: 'xiyobon', nom: 'Amir Temur xiyoboni', t: 'bog', metro: ['qizil', 'Amir Temur xiyoboni'], joy: { 26: [13, 12], '-8': [13, -14], '-14': [13, -24], '-34': [13, -36], 44: [13, -19] }, gap: 'Sohibqiron haykali va ochiq kitobga o‘xshagan “O‘zbekiston” mehmonxonasi.' },
   { id: 'imom', nom: 'Hazrati Imom majmuasi', t: 'bog', gap: 'Shaharning ma’naviy yuragi. Mashhur Usmon Mushafi shu yerda saqlanadi.' },
   { id: 'qodiriy', nom: 'Planetariy', t: 'bog', metro: ['yashil', 'Abdulla Qodiriy'], gap: 'Bu yerda yulduzlarni kunduzi ham ko‘rsa bo‘ladi.' },
   { id: 'minor', nom: 'Minor masjidi', t: 'bog', metro: ['yashil', 'Minor'], gap: 'Oq marmar masjid. Quyoshda qordek yaltiraydi.' },
@@ -270,7 +271,8 @@ export class Shahar {
     this.yukla(s.x, s.z, 0); D.minora.visible = true; D.minora.rotation.y = 0; D.minora.scale.setScalar(1); this.boshi = this.navbat; this.kart()
   }
   moshina(id, rang, x, z, a, q) { const M = MODEL[id], [L, W, H] = olcham(id); return this.erkin(M[0], mashina(id, rang || M[3], 1), L, W, H, x, z, a, M[2], { tur: 'mashina', id, ...q }) }
-  ozMashina(id, J) { const n = this.tr.filter(v => v.oz).length, S = J.id === 'sergeli', p = this.D.save.mjoy?.[id] || joyT(J, S ? -34 - n * 6.5 : 54 + n * 6.5) || joyT(XIYOBON, 54 + n * 6.5), v = this.moshina(id, (this.D.save.rang || {})[id], ...p, { oz: 1 }); v.id = id; v.nom = 'O‘zingizning ' + MODEL[id][0]; return v }
+  ozMashina(id, J) { const n = this.tr.filter(v => v.oz).length, S = J.id === 'sergeli', p = this.D.save.mjoy?.[id] || joyT(J, S ? -34 - n * 6.5 : 54 + n * 6.5) || joyT(XIYOBON, 54 + n * 6.5), v = this.moshina(id, (this.D.save.rang || {})[id], ...p, { oz: 1 }); v.id = id; v.nom = 'O‘zingizning ' + MODEL[id][0]; this.raqamTaq(v); return v }
+  raqamTaq(v) { const s = this.D.save.araqam?.[v.id]; if (togrimi(s)) taq(v.m, v.id, s) }
   kimni(w) { if (this.P) this.qoyib(this.P); this.kim = w; this.P = this.D.person(w); this.P.st = 0; this.P.show = true }
   // qahramon va mashinalari qolgan joyida turadi: chiqib qayta kirganda ham o'sha yerda
   eslab() { if (!this.yurdi) return; const s = this.D.save, m = this.men, r = v => [Math.round(v.x * 10) / 10, Math.round(v.z * 10) / 10, Math.round(v.a * 100) / 100]; s.mjoy ||= {}; for (const v of this.tr) if (v.oz) s.mjoy[v.id] = r(v); s.turgan = r(m); this.D.store() }
@@ -283,7 +285,7 @@ export class Shahar {
   boshqaruv() {
     this.rul = new Rul(() => this.signal())
     const on = () => this.D.faol(), M = { KeyW: 'o', ArrowUp: 'o', KeyS: 'q', ArrowDown: 'q', KeyA: 'c', ArrowLeft: 'c', KeyD: 'n', ArrowRight: 'n', ShiftLeft: 'y', ShiftRight: 'y', Space: 't' }
-    addEventListener('keydown', e => { if (!on()) return; if (M[e.code]) { this.K[M[e.code]] = 1; e.preventDefault(); return } if (e.repeat) return; if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'Enter') { if (document.activeElement?.tagName === 'BUTTON' && e.code === 'Enter') return; e.preventDefault(); this.amal() } if (e.code === 'KeyB' || e.code === 'KeyH') this.signal(); if (e.code === 'KeyM') this.xarita(); if (e.code === 'KeyR') this.radio(); if (e.code === 'KeyN' && !this.tu.x && $('dokon').hidden) this.qora(() => this.D.tunQil()); if (e.code === 'Escape' && !$('dokon').hidden) { e.stopImmediatePropagation(); this.vz.dokonYop(); return } if (e.code === 'Escape' && !$('katta').hidden) { e.stopImmediatePropagation(); this.xarita(false) } }, true)
+    addEventListener('keydown', e => { if (!on() || e.target?.tagName === 'SELECT' && e.code !== 'Escape') return; if (M[e.code]) { this.K[M[e.code]] = 1; e.preventDefault(); return } if (e.repeat) return; if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'Enter') { if (document.activeElement?.tagName === 'BUTTON' && e.code === 'Enter') return; e.preventDefault(); this.amal() } if (e.code === 'KeyB' || e.code === 'KeyH') this.signal(); if (e.code === 'KeyM') this.xarita(); if (e.code === 'KeyR') this.radio(); if (e.code === 'KeyN' && !this.tu.x && $('dokon').hidden) this.qora(() => this.D.tunQil()); if (e.code === 'Escape' && !$('dokon').hidden) { e.stopImmediatePropagation(); this.vz.dokonYop(); return } if (e.code === 'Escape' && !$('katta').hidden) { e.stopImmediatePropagation(); this.xarita(false) } }, true)
     addEventListener('keyup', e => { if (M[e.code]) this.K[M[e.code]] = 0 }); addEventListener('blur', () => { this.K = {} })
     const j = $('joy'), nub = $('nub'); let jid = null, r = 1; const jm = e => { const b = j.getBoundingClientRect(); r = b.width / 2; let x = (e.clientX - b.left - r) / (r * .8), y = (e.clientY - b.top - r) / (r * .8), l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l } this.jx = x; this.jy = y; nub.style.transform = `translate(${x * r * .62}px,${y * r * .62}px)` }, je = () => { jid = null; this.jx = this.jy = 0; nub.style.transform = '' }
     j.addEventListener('pointerdown', e => { e.preventDefault(); jid = e.pointerId; j.setPointerCapture(jid); jm(e) }); j.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e) }); for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) j.addEventListener(u, je)
