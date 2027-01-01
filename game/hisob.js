@@ -3,7 +3,7 @@
 const SOZ = globalThis.__hisobSoz || { apiKey: '', authDomain: '', projectId: '', appId: '' }
 // Kirish majburiy: SOZ to'ldirilgach, akkauntsiz o'yin ochilmaydi. Bir marta kirilgandan keyin internetsiz ham o'ynasa bo'ladi, yutuq internet kelganda yuboriladi.
 // Faqat o'z manzilimiz: githack kabi umumiy saytda xotirani boshqa odamlarning sahifalari ham o'qiy oladi
-const MANZIL = ['https://elyormirzo.github.io', 'http://localhost:8123']
+const MANZIL = ['https://tashkentvibe.uz', 'https://www.tashkentvibe.uz', 'http://localhost:8123']
 const $ = i => document.getElementById(i), YOZ = 'oxirgi-bekat', H = 'oxirgi-bekat-hisob', E = H + '-eski', KUTISH = globalThis.__hisobKut ?? 60000, API = (globalThis.__hisobBaza || 'https://firestore.googleapis.com') + '/v1/', HUJ = `projects/${SOZ.projectId}/databases/(default)/documents`
 const oqi = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, yoz = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)) } catch { } }
 // so'rov xatosi: ESKI - boshqa qurilma yozib ulgurgan
@@ -23,7 +23,7 @@ export class Hisob {
   get yopmi() { return !!SOZ.apiKey && (!this.bor || !this.h) }
   darvoza(matn, ish) { const y = this.yopmi, d = $('kirOyna'); d.hidden = !y; for (const e of document.body.children) if (e !== d && e.id !== 'hOyna') e.inert = y; if (!y) return; $('kirM').textContent = matn || 'Yutug‘ingiz, pulingiz va mashinalaringiz hisobingizda saqlanadi. Boshqa telefonda ham shu joydan davom etasiz.'; $('kirB').hidden = !!ish }
   // eski manzilda: yangi manzilga havola, yutuq ham birga o'tadi (# dan keyingi qismi serverga yuborilmaydi)
-  kochir() { this.darvoza('O‘yin endi yangi manzilda, Google hisobi bilan. Shu telefondagi yutug‘ingiz ham birga o‘tadi.', 1); const a = $('kirK'), m = this.olish(); a.hidden = false; a.href = MANZIL[0] + '/uzbek-translit-bot/game/bekat.html' + (bormi(m) ? '#olib=' + encodeURIComponent(JSON.stringify(m)) : '') }
+  kochir() { this.darvoza('O‘yin endi yangi manzilda, Google hisobi bilan. Shu telefondagi yutug‘ingiz ham birga o‘tadi.', 1); const a = $('kirK'), m = this.olish(); a.hidden = false; a.href = MANZIL[0] + '/' + (bormi(m) ? '#olib=' + encodeURIComponent(JSON.stringify(m)) : '') }
   olibOl() { const k = '#olib='; if (!location.hash.startsWith(k)) return; let m; try { m = JSON.parse(decodeURIComponent(location.hash.slice(k.length))) } catch { } history.replaceState(null, '', location.pathname + location.search); if (!m || typeof m !== 'object' || Array.isArray(m) || !bormi(m) || bormi(this.olish()) || this.h) return; this.dar('Eski yutug‘ingizni olib o‘tamizmi?', qisqa(m), [['Ha, olib o‘tamiz', () => { this.yopiq = true; yoz(YOZ, m); location.reload() }], ['Yo‘q, yangidan boshlayman', () => { }]]) }
   kor(xato) { const h = this.h; this.darvoza(xato && xato + '.'); $('hisob').textContent = xato || (h ? h.nom || 'Akkaunt' : 'Google orqali kirish') }
   saqla(q) { this.h = q && { ...this.h, ...q }; yoz(H, this.h); this.kor() }

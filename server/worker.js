@@ -6,6 +6,7 @@ const son = (v, a, b) => typeof v === 'number' && v >= a && v <= b, ism = s => S
 export default {
   async fetch(q, env) {
     const u = new URL(q.url)
+    if (u.hostname.startsWith('www.')) { u.hostname = u.hostname.slice(4); return Response.redirect(u, 301) } // saqlangan o'yin bitta manzilda tursin
     if (u.pathname === '/birga') {
       if (q.headers.get('Upgrade') !== 'websocket') return Response.json({ bor: 1 }, { headers: { 'Cache-Control': 'no-store' } })
       const o = q.headers.get('Origin'); if (o !== u.origin) return new Response('begona sayt', { status: 403 })
