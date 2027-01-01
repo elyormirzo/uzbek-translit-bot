@@ -6,7 +6,7 @@ import { yolka } from './yolka.js'
 import * as T from './vendor/three.module.min.js'
 import { panno, apartment, house, UY, BOYOQ } from './uylar.js'
 export const LEN = 40
-export const sifat = { q: 1 } // telefonda egri sirtlar sal kamroq bo'lakli
+export const sifat = { q: 1, d: 0, mat: new Set() } // telefonda egri sirtlar sal kamroq bo'lakli
 const sg = (n, d) => { n ||= d; return sifat.q < 1 && n > 11 ? Math.max(10, Math.round(n * sifat.q / 2) * 2) : n }
 const HP = Math.PI / 2, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 export const bend = { value: new T.Vector2(0, 0) }
@@ -33,7 +33,9 @@ if(uTun.x>0.){vec3 kN=inverseTransformDirection(normal,viewMatrix),kc=vec3(1.,.6
 if(uTun.y>0.){vec2 dq=vTw.xz-uBr.xy;vec3 kL=vec3(dq.x*uBr.z-dq.y*uBr.w,vTw.y,dq.x*uBr.w+dq.y*uBr.z);if(abs(kL.x-52.)<48.&&abs(kL.z+16.)<27.){vec3 kn=vec3(kN.x*uBr.z-kN.z*uBr.w,kN.y,kN.x*uBr.w+kN.z*uBr.z);float lx=clamp(floor((kL.x-32.)/12.5+.5),-1.,4.)*12.5+32.;for(int i=0;i<2;i++){vec3 kd=vec3(lx,5.25,i==0?-20.95:-11.05)-kL;float kr=dot(kd,kd);kE+=kc*uTun.y*max(0.,.38+.62*dot(kn,kd)/sqrt(kr+.01))/(kr+4.);}}}
 for(int i=0;i<3;i++)if(uOb[i].w>0.){float od=distance(vTw.xz,uOb[i].xy)/uOb[i].z;if(od<1.)kE+=vec3(1.,.77,.5)*uOb[i].w*(1.-smoothstep(.72,1.,od))*sqrt(max(0.,1.-kN.y*kN.y))*(kN.y<.5?1.:.35)*smoothstep(.3,2.6,kh)*(.5*exp(-kh*.09)+.1);}
 totalEmissiveRadiance+=diffuseColor.rgb*kE;}`
-export const patch = m => { m.onBeforeCompile = s => {
+// past darajada (d) lok va relyef o'chadi: bir pikselning narxi kamayadi
+export const yengilMat = m => { const c = sifat.d > 0, n = sifat.d > 1, u = m.userData; if (m.clearcoat || u.lok) { u.lok ??= m.clearcoat; m.clearcoat = c ? 0 : u.lok } if (m.normalMap || u.rel) { const e = m.normalMap; u.rel ??= m.normalMap; m.normalMap = n ? null : u.rel; if (e !== m.normalMap) m.needsUpdate = true } }
+export const patch = m => { sifat.mat.add(m); if (sifat.d) yengilMat(m); m.onBeforeCompile = s => {
   Object.assign(s.uniforms, { uBend: bend, uNurY: nurY, uNurR: nurR, uTun: kech, uBr: brod, uOb: obnur })
   s.vertexShader = 'uniform vec2 uBend;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvTw=transpose(mat3(viewMatrix))*(mvPosition.xyz-viewMatrix[3].xyz);vUy=floor(modelMatrix[3].x*3.+modelMatrix[3].z*7.);\n#ifdef USE_INSTANCING\nvUy+=floor(instanceMatrix[3].x*3.+instanceMatrix[3].z*7.);\n#endif\nfloat bz=max(0.,-mvPosition.z-14.);mvPosition.xy+=vec2(uBend.x,-uBend.y)*bz*bz;vKoz=mvPosition.xyz;gl_Position=projectionMatrix*mvPosition;')
   s.fragmentShader = 'uniform vec3 uNurY;uniform vec4 uNurR,uBr;uniform vec4 uOb[3];uniform vec2 uTun;varying vec3 vKoz;varying vec3 vTw;flat varying float vUy;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', TUNF).replace('#include <fog_fragment>', `#ifdef USE_FOG
@@ -184,15 +186,22 @@ const mt = new T.Matrix4(), qt = new T.Quaternion(), eu = new T.Euler(), v = new
 export const SC = { asphalt: 6, paving: 2.2, plaster: 4, brick: 1.6, grass: 3, marble: 4, granite: 1.2, terr: 1.6, onyx: 1.9, white: 2.4, majolica: 2.2, smalt: .9, ganch: 1.6, bark: 1.1, tile: 1.6, panelhouse: 6.4, glasshouse: 6 }
 // devorga yopishgan tekis sirtlar soya bermaydi: orqasidagi devor beradi
 const SOYASIZ = new Set(['asphalt', 'grass', 'blade', 'xazon', 'oqhouse', 'ghisht', 'panhouse', 'panelhouse', 'glasshouse', 'dokon', 'yozuv', 'darvoza', 'friz', 'mozaika', 'gilam', 'dark', 'gate'])
+const QUTI = []
 export class Build {
   b = new Map()
   add(m, geo, x = 0, y = 0, z = 0, c = '#fff', o = {}) {
     let t = this.b.get(m); if (!t) this.b.set(m, t = { p: [], n: [], u: [], c: [] }); const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, own = o.uv || !SC[m], s = SC[m] || 1
     mt.compose(new T.Vector3(x, y, z), qt.setFromEuler(eu.set(o.rx || 0, o.ry || 0, o.rz || 0, o.ord || 'XYZ')), new T.Vector3(...(o.s || [1, 1, 1]))); n3.getNormalMatrix(mt); col.set(c); if (o.glow) col.multiplyScalar(o.glow)
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(mt); nn.fromBufferAttribute(N, i).applyMatrix3(n3).normalize(); t.p.push(v.x, v.y, v.z); t.n.push(nn.x, nn.y, nn.z); t.c.push(col.r, col.g, col.b); if (own) t.u.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); else { const f = i - i % 3; N3.fromBufferAttribute(N, f).applyMatrix3(n3); const ax = Math.abs(N3.x), ay = Math.abs(N3.y), az = Math.abs(N3.z); ay > ax && ay > az ? t.u.push(v.x / s, -v.z / s) : ax > az ? t.u.push(-v.z / s, v.y / s) : t.u.push(v.x / s, v.y / s) } }
+    // ichki sikl sof sonlarda: ko'cha yasash kadrni to'xtatib qo'ymasin
+    const E = mt.elements, F = n3.elements, oz = P.isInterleavedBufferAttribute || P.normalized || N.normalized, pa = oz ? null : P.array, na = oz ? null : N.array, { p: tp, n: tn, u: tu, c: tc } = t, { r: cr, g: cg, b: cb } = col; let ax = 0, ay = 0, az = 0
+    for (let i = 0, k = 0, n = P.count; i < n; i++, k += 3) {
+      const a = pa ? pa[k] : P.getX(i), b = pa ? pa[k + 1] : P.getY(i), d = pa ? pa[k + 2] : P.getZ(i), f = na ? na[k] : N.getX(i), h = na ? na[k + 1] : N.getY(i), l = na ? na[k + 2] : N.getZ(i), X = E[0] * a + E[4] * b + E[8] * d + E[12], Y = E[1] * a + E[5] * b + E[9] * d + E[13], Z = E[2] * a + E[6] * b + E[10] * d + E[14], nx = F[0] * f + F[3] * h + F[6] * l, ny = F[1] * f + F[4] * h + F[7] * l, nz = F[2] * f + F[5] * h + F[8] * l, q = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
+      tp.push(X, Y, Z); tn.push(nx * q, ny * q, nz * q); tc.push(cr, cg, cb)
+      if (own) tu.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); else { if (i % 3 === 0) { ax = Math.abs(nx); ay = Math.abs(ny); az = Math.abs(nz) } ay > ax && ay > az ? tu.push(X / s, -Z / s) : ax > az ? tu.push(-Z / s, Y / s) : tu.push(X / s, Y / s) }
+    }
     return this
   }
-  box(m, x, y, z, w, h, d, c, o) { return this.add(m, new T.BoxGeometry(w, h, d, 1, 1, Math.max(1, Math.ceil(d / 5))), x, y, z, c, o) }
+  box(m, x, y, z, w, h, d, c, o) { const q = Math.max(1, Math.ceil(d / 5)); if (!(w > 0 && h > 0 && d > 0)) return this.add(m, new T.BoxGeometry(w, h, d, 1, 1, q), x, y, z, c, o); const r = o?.s, g = QUTI[q] ||= new T.BoxGeometry(1, 1, 1, 1, 1, q).toNonIndexed(); return this.add(m, g, x, y, z, c, { ...o, s: r ? [w * r[0], h * r[1], d * r[2]] : [w, h, d] }) }
   cyl(m, x, y, z, a, b, h, c, o = {}) { return this.add(m, new T.CylinderGeometry(a, b, h, sg(o.seg, 14)), x, y, z, c, o) }
   ball(m, x, y, z, r, c, o = {}) { return this.add(m, new T.SphereGeometry(r, sg(o.seg, 14), sg(o.seg, 14) * .7 | 0), x, y, z, c, o) }
   plane(m, x, y, z, w, h, c, o = {}) { return this.add(m, new T.PlaneGeometry(w, h, 1, Math.max(1, Math.ceil(h / 5))), x, y, z, c, o) }

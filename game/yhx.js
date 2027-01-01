@@ -29,7 +29,8 @@ export class Yhx {
   // yo'ldan o'tkazishni so'raydigan odamlar turgan burchakka post qo'yilmaydi
   bosh({ n, B }) { const Z = ISHLAR.filter(d => d.tur === 'otkaz').map(d => zebra(this.sh.vz.J[d.j], 1)); return B.find(q => { const [x, z] = burchak(n, q, 1.9); return Z.every(p => Math.hypot(p.x - x, p.z - z) > 8) }) || B[0] }
   qidir() { const m = this.sh.men; let b = null, d = 105; for (const o of POST) { const { n } = o, l = Math.hypot(n.x - m.x, n.z - m.z); if (l < d) { const q = o.b ||= this.bosh(o); d = l; const [x, z] = burchak(n, q, 1.9); b = { q: q.p, x, z, a: Math.atan2(n.x - x, n.z - z), k: n.n } } } return b }
-  joyla(p) { const D = this.sh.D; this.post = p; const P = this.P ||= D.person(W); P.st = 0; if (!P.g.parent) D.scene.add(P.g); P.g.visible = true; this.o = { P, x: p.x, z: p.z, y: .15, a: 0, f: 0, ish: 1 }; this.navb = (this.navb || 0) + 1; const mt = this.navb % 2 ? 'neksiya3' : 'lasetti'; this.car?.m.removeFromParent(); const c = this.car = (this.carlar ||= {})[mt] ||= { m: ypxMashina(mt), L: olcham(mt)[0], W: 1.76 }, q = p.q; if (q) { const u = q.s + 27; [c.x, c.z] = joyla(q.e, q.d > 0 ? u : q.e.L - u, q.d * (q.e.c - 1.15)); c.a = yonal(q.e, q.d) } else { c.x = p.x; c.z = p.z; c.a = 0 } c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; D.scene.add(c.m) }
+  mashinasi(mt) { return (this.carlar ||= {})[mt] ||= { m: ypxMashina(mt), L: olcham(mt)[0], W: 1.76 } }
+  joyla(p) { const D = this.sh.D; this.post = p; const P = this.P ||= D.person(W); P.st = 0; if (!P.g.parent) D.scene.add(P.g); P.g.visible = true; this.o = { P, x: p.x, z: p.z, y: .15, a: 0, f: 0, ish: 1 }; this.navb = (this.navb || 0) + 1; const mt = this.navb % 2 ? 'neksiya3' : 'lasetti'; this.car?.m.removeFromParent(); const c = this.car = this.mashinasi(mt), q = p.q; if (q) { const u = q.s + 27; [c.x, c.z] = joyla(q.e, q.d > 0 ? u : q.e.L - u, q.d * (q.e.c - 1.15)); c.a = yonal(q.e, q.d) } else { c.x = p.x; c.z = p.z; c.a = 0 } c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; D.scene.add(c.m) }
   // ---------------- qoida buzilishini sezish
   tekshir(v, dt) {
     const sh = this.sh, L = this.L, V = Math.abs(v.v), K = kocha(v.x, v.z); let r = null; if (!K) return r
@@ -38,7 +39,7 @@ export class Yhx {
       const N = d > 0 ? e.b : e.a, o = oldi(e, d).f, q = (oxir(e, d) - u) * d - v.L / 2, yol = N.svet && Math.abs(l) < e.c + .5, k = e.id + '/' + d, yon = !sh.yashil(o)
       if (yol && L.k === k && L.q > 0 && q <= 0 && V > 1.4 && yon && !sh.yashil(o, 1.4)) r = 'qizil'; if (yol && yon && q > 6 && q < 30 && V > 6 && this.ogoh !== k) { this.ogoh = k; if (!this.v) sh.D.note('Oldinda qizil chiroq', 2.5) } if (q > 45 || q < 0) this.ogoh = null; L.k = k; L.q = q } else L.k = null
     const vaqt = (n, ha, s) => { L[n] = ha ? (L[n] || 0) + dt : 0; if (L[n] > s) { L[n] = -6; return true } }
-    if (vaqt('tz', V * 3.6 > (sh.chgK = this.chg = sh.bl.chek(e, d, u)) + 4, .8)) r ||= 'tez'
+    if (vaqt('tz', V * 3.6 > (sh.chgK = this.chg = sh.bl.chek(e, d, u)) + 10, .8)) r ||= 'tez'
     const yo = !box && K.d > e.c + 1 && !bozor && V > 2; if (vaqt('yl', yo, 1.2)) r ||= 'yolka'
     const qar = !box && v.v > 3 && togri && Math.abs(l) < e.c + .5 && l * d < -1; if (vaqt('qr', qar, 2)) r ||= 'qarshi'
     return r
@@ -105,11 +106,12 @@ export class Yhx {
 // PPX: bozor va maydonlarda juft bo'lib yuradigan patrul, yonida UAZ
 const PPXJOY = ['eskijova', 'chorsu', 'vokzal', 'mustaqil', 'ippodrom', 'sergeli', 'xiyobon'], PPXGAP = ['Assalomu alaykum! Tartib joyida, bemalol sayr qiling.', 'Bozorda hamyoningizga ehtiyot bo‘ling.', 'Yo‘l yo‘qotgan bo‘lsangiz, xaritani oching yoki bizdan so‘rang.', 'Bola yoki keksa odam adashib qolsa, bizga ayting. 102 ga ham qo‘ng‘iroq qilsa bo‘ladi.', 'Yo‘lni piyodalar yo‘lagidan, yashil chiroqda kesib o‘ting.']
 export class Ppx {
+  tayyor() { this.car ||= { m: uaz(), L: UAZ[0], W: UAZ[1] }; return this.car.m }
   constructor(sh) { this.sh = sh; this.L = [] }
   yop() { this.car?.m.removeFromParent(); this.J = null; this.L = [] }
   kadr() {
     const sh = this.sh, m = sh.men; if (sh.sek % 20 === 0) { let b = null, d = 120; for (const id of PPXJOY) { const J = sh.vz.J[id]; if (!J) continue; const l = Math.hypot(J.X - m.x, J.Z - m.z); if (l < d) { d = l; b = J } }
-      if (b !== this.J) { this.yop(); this.J = b; if (b) { const c = this.car ||= { m: uaz(), L: UAZ[0], W: UAZ[1] }; [c.x, c.z] = b.k(b.e.c - 1.15, -86); c.a = b.a; c.v = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; sh.D.scene.add(c.m); milt(c.m, 0, 0) } }
+      if (b !== this.J) { this.yop(); this.J = b; if (b) { const c = (this.tayyor(), this.car); [c.x, c.z] = b.k(b.e.c - 1.15, -86); c.a = b.a; c.v = 0; c.m.position.set(c.x, 0, c.z); c.m.rotation.y = c.a; sh.D.scene.add(c.m); milt(c.m, 0, 0) } }
       if (b && !sh.yur.some(c => c.ppx)) { const e = b.e, u = b.u + b.d * 20, l0 = e.c + (b.c > 13 ? 2.4 : 4.6), y = Math.random() < .5 ? 1 : -1, [x0, z0] = joyla(e, u, b.d * l0); if (Math.hypot(x0 - m.x, z0 - m.z) < 80) this.L = [18, 9, 15].filter(w => w !== sh.kim && !sh.yur.some(c => c.P.i === w)).slice(0, 2).map((w, i) => { const P = sh.D.person(w), l = b.d * (l0 + i * .95), [x, z] = joyla(e, u, l), c = { P, k: 1, ppx: 1, o: true, e, s: b.d, u, l, l0: l, x, z, y, v: .95, f: 0, ry: 0, sal: 0 }; sh.yur.push(c); return c }) } }
     const [a, c] = this.L; for (const q of this.L) if (q.P.b && !q.P.kiy && sh.yur.includes(q)) forma_(q.P, 'ppx'); if (a && c) { if (c.y !== a.y) c.y = a.y; { const g = this.J ? a.u - this.J.u - this.J.d * 20 : 0; if (Math.abs(g) > 45 && g * a.y > 0) a.y *= -1 } if (a.sal > 0 || c.sal > 0) a.sal = c.sal = Math.max(a.sal, c.sal); c.v = .95 + Math.max(-.3, Math.min(.3, (a.u - c.u) * a.y)) }
   }
