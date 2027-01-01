@@ -8,7 +8,7 @@ const suzana = () => rasm(512, 512, g => { g.fillStyle = '#efe6d2'; g.fillRect(0
 const asos = (k, W, D, H, dev, pol) => { k.box('bark', 0, -.05, D / 2 - 2.6, W, .1, D, pol); k.box('plaster', 0, H / 2, -2.65, W, H, .1, dev); for (const e of [-1, 1]) k.box('plaster', e * W / 2, H / 2, D / 2 - 2.6, .1, H, D, dev); k.box('plaster', 0, H + .05, D / 2 - 2.6, W, .1, D, '#f4f1ea'); k.box('bark', 0, .07, -2.58, W, .14, .04, '#8a6a4a') }
 export const XONA = {
   osh: { cam: [[1.75, 1.75, 3], [-.45, .95, -1.1]], tik: [[.9, 1.85, 3.9], [0, .45, -1]], orin: [0, -.62, 0], qur: zal },
-  mehmon: { cam: [[1.9, 1.75, 4.9], [-.35, .75, -.9]], tik: [[1.4, 1.9, 6.6], [-.5, .2, -.9]], orin: [-.62, .13, PI * .28], qur(manzara) {
+  mehmon: { cam: [[1.9, 1.75, 4.9], [-.35, .75, -.9]], tik: [[1.4, 1.9, 6.6], [-.5, .2, -.9]], orin: [-.62, .13, PI * .28], qur(manzara, uy) {
     const k = new Build(); asos(k, 6.4, 10, 2.9, '#e9dcc3', '#a87a4f'); k.add(suzana(), new T.PlaneGeometry(1.5, 1.5), -1.9, 1.95, -2.58, '#fff')
     // karavot: boshi orqa devorda
     k.box('bark', -1.9, .3, -.95, 1.9, .34, 3.1, '#7a4f30'); k.box('bark', -1.9, .75, -2.5, 2, 1.1, .1, '#6a4228'); k.box('cloth', -1.9, .52, -.95, 1.8, .2, 3, '#f6f3ec'); k.box('cloth', -1.9, .63, -.35, 1.86, .06, 1.9, '#9a2436'); k.box('cloth', -1.9, .665, .35, 1.88, .03, .4, '#e2b64a'); for (const e of [-.45, .45]) k.add('cloth', new T.SphereGeometry(.34, 14, 8), -1.9 + e, .7, -2.05, '#fbf9f4', { s: [1.1, .34, .72] })
@@ -20,7 +20,7 @@ export const XONA = {
     // stol, choynak, gilam, shkaf
     k.box('bark', 1.6, .72, -1.4, 1.1, .05, .7, '#8a5c38'); for (const [a, b] of [[-.48, -.28], [.48, -.28], [-.48, .28], [.48, .28]]) k.box('bark', 1.6 + a, .36, -1.4 + b, .05, .7, .05, '#7a4f30'); k.ball('white', 1.55, .84, -1.4, .1, '#1f5fa8', { seg: 14 }); k.tube('white', [[1.64, .84, -1.4], [1.72, .87, -1.4], [1.75, .93, -1.4]], .016, '#1f5fa8', { n: 5, seg: 6 }); for (const [a, b] of [[-.3, .12], [.28, .14]]) k.cyl('white', 1.6 + a, .775, -1.4 + b, .055, .03, .05, '#f1f0e8', { seg: 14 })
     k.box('cloth', 2.35, .45, -.35, .8, .16, .8, '#2f5a6e'); k.box('cloth', 2.68, .85, -.35, .16, .8, .8, '#2f5a6e'); k.box('bark', 2.35, .2, -.35, .7, .36, .7, '#6a4228'); k.add('gilam', new T.PlaneGeometry(2.4, 3.2), .45, .006, .6, '#fff', { rx: -HP, uv: 1 }); k.box('bark', -2.85, 1.15, 1.9, .6, 2.3, 1.5, '#8a5c38'); for (const z of [1.86, 1.94]) k.box('metal', -2.53, 1.15, z, .03, .18, .02, '#d9b65a')
-    k.add(textMat('O‘ZBEKISTON MEHMONXONASI', '#3f3a34', '#e8d4a0', false, 768, 96), new T.PlaneGeometry(1.3, .17), -1.9, 2.79, -2.57, '#fff'); return k } },
+    if (!uy) k.add(textMat('O‘ZBEKISTON MEHMONXONASI', '#3f3a34', '#e8d4a0', false, 768, 96), new T.PlaneGeometry(1.3, .17), -1.9, 2.79, -2.57, '#fff'); return k } },
   shifokor: { cam: [[2.1, 1.7, 4.6], [-.1, .85, -.9]], tik: [[1.5, 1.9, 6.4], [0, .3, -.9]], orin: [.75, -.35, -HP * .85], dok: [-.75, -.75, HP * .75], qur() {
     const k = new Build(); asos(k, 6.4, 10, 2.9, '#dfeaec', '#c9cdca'); k.box('plaster', 0, .75, -2.585, 6.3, 1.5, .02, '#b5d2d8'); k.box('plaster', 0, 1.52, -2.57, 6.3, .05, .04, '#f4f6f6')
     // stol, kompyuter, qog'ozlar

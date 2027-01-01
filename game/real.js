@@ -364,12 +364,14 @@ let WH; function wheel(R = .5) { if (WH) return WH; const k = WH = new Build(); 
 // ---------------------------------------------------------------- Oddiy shahar mashinasi (o'ylab topilgan model)
 
 // ---------------------------------------------------------------- Ko'cha
-export function tree(k, r, x, z, h = 9) {
+const DR = [] // bo'lakdagi daraxtlar (kechki gulchiroqlar uchun)
+export function tree(k, r, x, z, h = 9, z_ = 1) { // z_: barg zichligi (uzoqdagi daraxtlar uchun kamroq)
+  DR.push([x, z, h]);
   if (KUZ) BARG = r() < .62 ? 'sarg' : 'leaf'
   const lean = (r() - .5) * .9, top = [x + lean, h * .56, z + (r() - .5) * .6], R = .17 + h * .011
   k.add('plaster', new T.CylinderGeometry(R * 1.02, R * 1.28, 1.35, 12), x, .67, z, '#efeadd'); k.tube('bark', [[x, 1.2, z], [x + lean * .35, h * .34, z], top], R * .92, '#fff', sifat.q < 1 ? { n: 3, seg: 7 } : { n: 6, seg: 9 })
   const cl = []; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r(), d = h * (.15 + r() * .17), e = [top[0] + Math.cos(a) * d, h * (.68 + r() * .24), top[2] + Math.sin(a) * d]; k.tube('bark', [[x + lean * .6, h * (.36 + r() * .1), z], [(top[0] + e[0]) / 2, h * .57, (top[2] + e[2]) / 2], e], R * .34, '#ddd', sifat.q < 1 ? { n: 2, seg: 4 } : { n: 4, seg: 5 }); cl.push(e) } cl.push([top[0], h * .93, top[2]])
-  const g = new T.PlaneGeometry(1, 1), nr = g.attributes.normal; for (const c of cl) for (let i = 0; i < (sifat.q < 1 ? 16 : 19); i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u), d = h * .17 * Math.cbrt(.25 + r() * .75), n = [Math.cos(a) * q, u, Math.sin(a) * q]; for (let j = 0; j < 4; j++) nr.setXYZ(j, 0, 0, 1); const s = (sifat.q < 1 ? 1.42 : 1.3) + r() * 1.0, l = .5 + (u + 1) * .25 + r() * .1; leafCard(k, c[0] + n[0] * d, c[1] + n[1] * d * .75, c[2] + n[2] * d, s, r() * TAU, r() * TAU, n, new T.Color(l, l, l * .92)) }
+  const g = new T.PlaneGeometry(1, 1), nr = g.attributes.normal; for (const c of cl) for (let i = 0; i < (sifat.q < 1 ? 16 : 19) * z_; i++) { const u = r() * 2 - 1, a = r() * TAU, q = Math.sqrt(1 - u * u), d = h * .17 * Math.cbrt(.25 + r() * .75), n = [Math.cos(a) * q, u, Math.sin(a) * q]; for (let j = 0; j < 4; j++) nr.setXYZ(j, 0, 0, 1); const s = ((sifat.q < 1 ? 1.42 : 1.3) + r() * 1.0) / Math.sqrt(z_), l = .5 + (u + 1) * .25 + r() * .1; leafCard(k, c[0] + n[0] * d, c[1] + n[1] * d * .75, c[2] + n[2] * d, s, r() * TAU, r() * TAU, n, new T.Color(l, l, l * .92)) }
 }
 function leafCard(k, x, y, z, s, a, b, n, c) { let t = k.b.get(BARG); if (!t) k.b.set(BARG, t = { p: [], n: [], u: [], c: [] }); qt.setFromEuler(eu.set(a, b, a * 1.7, 'XYZ')); for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { v.set((u - .5) * s, (w - .5) * s, 0).applyQuaternion(qt); t.p.push(x + v.x, y + v.y, z + v.z); t.n.push(n[0], n[1] * .7 + .5, n[2]); t.u.push(u, w); t.c.push(c.r, c.g, c.b) } }
 // keksa chinor: yo'g'on, ola-bula po'stloqli tana, baland va keng shox-shabba
@@ -407,10 +409,14 @@ function kechki(k, kind, i, stop, rails, yo, q) {
   const r = rng(i * 37 + 5), curb = rails ? 13.2 : 7, LZ = yo ? -24 : -30
   for (const s of [-1, 1]) { const x = s * (curb + 1.5); k.box('lamp', x - s * 2, 9.07, LZ, .62, .03, .2, '#ffc27a', { glow: 1.5 }); nur(k, x - s * 2.6, .215, LZ, 17, 24, '#a8733a'); nur(k, x - s * 2, 9.0, LZ, 2.6, 2.6, '#8a5c2a'); nur(k, s * (curb + 9), .22, -10, 11, 22, '#5a4a30') }
   for (const [t, s, x, z, w, y, h] of UY) if (r() < (t ? .42 : .6) && !(q && t)) k.add('lamp', new T.PlaneGeometry(w, h), x - s * .05, y, z, ['#e8b266', '#f0cd8e', '#c9d6dc', '#d99a4e'][r() * 4 | 0], { ry: -s * HP, glow: .75 })
+  // gulchiroqlar: ko'cha daraxtlari tanasiga o'ralgan mayda chiroqlar; uylar etagidan tepaga qaragan yorug'lik; birinchi qavat do'konlari
+  if (q) { const G = ['#ffd08a', '#ffd08a', '#9fd0ff', '#ffc27a'][i & 3]; DR.forEach(([x, z, h], n) => { if (Math.abs(Math.abs(x) - curb - 3.4) > .1 || (n + i) % 2) return; for (let j = 0; j < 26; j++) { const t = j / 26, a = j * 1.15, R = .2 + h * .012; k.box('lamp', x + Math.cos(a) * R, 1.4 + t * h * .42, z + Math.sin(a) * R, .042, .042, .042, G, { glow: 1.7 }) } yogdu(k, x - Math.sign(x) * .3, 1.4 + h * .2, z, 1.7, h * .62, G === '#9fd0ff' ? '#1f3a56' : '#5a3d18', HP); yogdu(k, x, 1.4 + h * .2, z + .3, 1.7, h * .62, G === '#9fd0ff' ? '#1f3a56' : '#5a3d18'); nur(k, x, .24, z, 4.4, 4.4, G === '#9fd0ff' ? '#14283c' : '#3d2a12') })
+    for (const s of [-1, 1]) { const D = UY.filter(u => u[0] && u[1] === s), z0 = Math.max(...D.map(u => u[3])), z1 = Math.min(...D.map(u => u[3])); if (!D.length) continue; const x = D[0][2], sov = (i + s) % 3 === 0; for (let z = z0 - 2; z > z1; z -= 6.4) { yogdu(k, x - s * .3, 3.4, z, 5.2, 11, sov ? '#1d3350' : '#55391a', -s * HP); k.box('lamp', x - s * .7, .3, z, .22, .12, .5, sov ? '#a9d4ff' : '#ffd9a0', { glow: 1.3 }) } nur(k, x - s * 2.4, .225, (z0 + z1) / 2, 8, Math.abs(z0 - z1) * 1.25, '#4b3720')
+      for (const [z, d] of [[z0 + 2.3, 1], [z1 - 2.3, -1]]) { yogdu(k, x + s * 6, 9, z, 15, 23, sov ? '#3a4f6e' : '#7a5a30'); for (const e of [3, 9]) k.box('lamp', x + s * e, .3, z + d * .6, .5, .12, .22, '#ffe2b0', { glow: 1.3 }) } } }
   if (stop && rails) { k.box('lamp', 5.6, 2.69, -20, .16, .03, 5.6, '#fff0d0', { glow: 1.2 }); nur(k, 5.2, .235, -20, 9, 15, '#7a6644') }
 }
 function kocha(kind, i, stop, rails, kes, yo) {
-  UY.length = 0; const k = new Build(), r = rng(i * 131 + kind.length * 17 + 3), curb = rails ? 13.2 : 7
+  UY.length = DR.length = 0; const k = new Build(), r = rng(i * 131 + kind.length * 17 + 3), curb = rails ? 13.2 : 7
   const flat = (m, x, y, w, z0, z1, c) => k.add(m, new T.PlaneGeometry(w, z1 - z0, 1, 10), x, y, -(z0 + z1) / 2, c, { rx: -HP })
   const CH = kind.startsWith('chorsu'), och = ['maydon', 'bog', 'anhor'].includes(kind); if (rails) medyan(k, r, flat, stop, kes, CH || och, yo)
   else { flat('asphalt', 0, 0, 14, 0, LEN, '#fff'); for (const x of [-3.5, 3.5]) for (let z = 1; z < LEN; z += 5) flat('plaster', x, .008, .13, z, z + 2.4, '#fff'); for (const x of [-.12, .12]) flat('plaster', x, .008, .1, 0, LEN, '#fff') }
@@ -645,6 +651,7 @@ float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}float n(
 float fb(vec2 q){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(q);q=q*2.03+7.1;a*=.5;}return s;}
 void main(){vec3 d=normalize(p);float e=max(d.y,0.);vec3 c=mix(hor,top,1.-exp(-e*3.4));float s=max(dot(d,sunD),0.);c+=sunC*(pow(s,900.)*18.+pow(s,24.)*.28+pow(s,5.)*.14);
 if(yul>0.&&d.y>.05){vec2 y=d.xz/(d.y+.5)*95.,f=fract(y)-.5;float o=h(floor(y));c+=vec3(.9,.93,1.)*yul*smoothstep(.985,1.,o)*smoothstep(.32,.05,length(f))*smoothstep(.05,.4,d.y);}
+if(yul>0.){vec3 oy=normalize(vec3(-.55,.52,-.62));float m=dot(d,oy);vec3 o2=normalize(oy+vec3(.016,.008,0.));float disk=smoothstep(.99962,.99968,m)*(1.-.97*smoothstep(.99958,.99966,dot(d,o2)));c+=vec3(1.,.95,.82)*yul*(disk*2.2+pow(max(m,0.),420.)*.16+pow(max(m,0.),40.)*.05);}
 if(d.y>.01){vec2 q=d.xz/(d.y+.12)*1.25;float k=fb(q),k2=fb(q+sunD.xz*.16);float a=smoothstep(1.-cl,1.-cl+.28,k)*smoothstep(.01,.16,d.y);vec3 w=mix(hor*.72,(vec3(1.)*.55+sunC*.55)*yor,clamp(.55+(k-k2)*3.2,0.,1.));c=mix(c,w,a*.88);}
 if(d.y<0.)c=mix(hor,gr,smoothstep(0.,-.08,d.y));c=mix(c,vec3(1.05,1.,.92)*dot(c,vec3(.3,.55,.15)),xira);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>

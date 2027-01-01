@@ -12,7 +12,7 @@ const otil = (k, x, z, h, R = .5, n = 7) => { for (let i = 0; i < n; i++) { cons
 
 // Sergeli mashina bozori joylashuvi: qatorda 14 ta joy, x = JX(n). Ko'rgazma [tur, x, z, burilish], to'ldiruvchi mashinalar [x, z, burilish]
 const JX = n => 32.1 + 3.3 * n, SHIM = -30, JAN = -10
-export const KORGAZMA = [...[['tiko', 1], ['jiguli', 2], ['shestyorka', 3], ['matiz', 4], ['damas', 6], ['volga', 7], ['moskvich', 8], ['neksiya', 9], ['neksiya2', 11], ['niva', 12]].map(([t, n]) => [t, JX(n), SHIM, Math.PI]), ...[['kobalt', 2], ['devyatka', 4], ['lasetti', 5], ['aleko', 7], ['jentra', 8], ['desyatka', 9], ['malibu', 11]].map(([t, n]) => [t, JX(n), JAN, 0])]
+export const KORGAZMA = [...[['tiko', 1], ['jiguli', 2], ['shestyorka', 3], ['matiz', 4], ['damas', 6], ['volga', 7], ['moskvich', 8], ['neksiya', 9], ['neksiya2', 11], ['niva', 12]].map(([t, n]) => [t, JX(n), SHIM, Math.PI]), ...[['neksiya3', 12], ['kobalt', 2], ['devyatka', 4], ['lasetti', 5], ['aleko', 7], ['jentra', 8], ['desyatka', 9], ['malibu', 11]].map(([t, n]) => [t, JX(n), JAN, 0])]
 export const QATOR = [[JX(12), JAN, 0], [JX(13), SHIM, Math.PI], ...Array.from({ length: 28 }, (_, n) => [JX(n >> 1), n & 1 ? JAN : SHIM, n & 1 ? 0 : Math.PI]).filter(([x, z]) => !(x === JX(12) && z === JAN) && !(x === JX(13) && z === SHIM) && !KORGAZMA.some(q => q[1] === x && q[2] === z)), ...[0, 2, 3, 5, 8, 9, 12].flatMap(n => [[JX(n), -44, 0], [JX(13 - n), 4, Math.PI]])]
 export const SONI = tel => tel ? 13 : QATOR.length
 export function bozorTosiq(tel) { const k = new Build(); for (const [t, x, z] of KORGAZMA) { const [L, W, H] = olcham(t); k.box('matte', x, H / 2, z, W, H, L, '#fff') } for (const [x, z] of QATOR.slice(0, SONI(tel))) k.box('matte', x, .7, z, 1.7, 1.4, 4.4, '#fff'); return k }

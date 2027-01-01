@@ -1,6 +1,7 @@
 // Ulanma: shaharda bir transportdan tushib boshqasiga o'tish. Yaqindagi metro, bekat va mashinalar ro'yxati; tanlansa, navigator yetaklaydi.
 // Reysdan (bekat.js) tushilgan bekat ham shu yerda shahardagi joyiga bog'lanadi.
 import { metr } from './navi.js'
+import { vaqt as soatY } from './jadval.js'
 import { raqamlar } from './marshrut.js'
 const $ = i => document.getElementById(i), uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 const BELGI = { metro: ['M', '#1a5fc0'], tram: ['T', '#c8372d'], trolleybus: ['Tr', '#2a7fb8'], avtobus: ['A', '#2f8f4e'], mashina: ['', '#6b4a30'], hayda: ['', '#8a6d1f'] }
@@ -17,7 +18,7 @@ export class Ulanma {
   royxat() {
     const sh = this.sh, m = sh.men, L = [], q = (tur, nom, izoh, x, z) => L.push({ tur, nom, izoh, x, z, d: Math.hypot(x - m.x, z - m.z) }), eng = (S, k = b => b) => S.reduce((a, b) => !a || uz(k(b), m) < uz(k(a), m) ? b : a, null)
     const M = eng(sh.metrolar, b => ({ x: b.ex, z: b.ez })); if (M) q('metro', 'Metro', M.nom, M.ex, M.ez)
-    for (const tur of ['tram', 'trolleybus']) { const b = eng(sh.relBek().filter(b => b.tur === tur && sh.nv.vagon(b.Y))); if (b) { const P = b.Y[b.dir > 0 ? 0 : 1].P.at(-1), v = sh.nv.vagon(b.Y); q(tur, v.nom[0].toUpperCase() + v.nom.slice(1), `${sh.bekNom({ x: P[0], z: P[1], e: b.e })} tomonga`, b.x, b.z) } }
+    for (const tur of ['tram', 'trolleybus']) { const b = eng(sh.relBek().filter(b => b.tur === tur && sh.nv.vagon(b.Y))); if (b) { const P = b.Y[b.dir > 0 ? 0 : 1].P.at(-1), v = sh.nv.vagon(b.Y); q(tur, v.nom[0].toUpperCase() + v.nom.slice(1), `${soatY(sh.jadval(b, 1)[0] ?? 330)} · ${sh.bekNom({ x: P[0], z: P[1], e: b.e })} tomon`, b.x, b.z) } }
     const a = eng(sh.hammaBekat()); if (a) q('avtobus', 'Avtobus', raqamlar(a.e, a.d).slice(0, 5).join(', ') + '-raqamlar', a.x, a.z)
     const T = sh.tr.filter(v => v.iz == null && !v.men), oz = eng(T.filter(v => v.oz)), k = eng(T.filter(v => !v.oz && v.tur === 'mashina')), av = eng(T.filter(v => v.tur === 'avtobus'))
     if (oz) q('mashina', oz.nom.replace('O‘zingizning ', ''), 'o‘z mashinangiz', oz.x, oz.z); if (k && (!oz || uz(k, m) < uz(oz, m))) q('mashina', k.nom, 'haydash uchun', k.x, k.z); if (av && uz(av, m) < 500) q('hayda', av.nom, 'o‘zingiz haydaysiz', av.x, av.z)

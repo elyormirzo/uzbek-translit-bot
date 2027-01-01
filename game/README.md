@@ -34,6 +34,12 @@ Odamlar, yegulik rastasi, bozor aravachasi va hovli daraxtlari ham to‘siq (`sh
 
 `tegish.js`: transportlar kuzov to‘rtburchagi bo‘yicha qattiq, bir-biriga kirmaydi. Mashinalar chorrahaga burilish yo‘li bo‘sh bo‘lsagina kiradi (`ruxsat`), yo‘l chetida turgan mashinani chapdan aylanib o‘tadi (`aylanma`).
 
+`jadval.js`: qatnov jadvali. O‘yin soati (shaharda haqiqiy 1 soniya = 12 soniya, reysda 4), tramvay, trolleybus va metro oraliqlari, bekatdagi tablo, haydovchining yo‘l varaqasi. Metroning tig‘iz paytdagi oraliqlari 2026-yil dekabr e’lonidan. 28, 10, 4, 1-tramvay va trolleybuslarning haqiqiy oralig‘i topilmadi, ular 2007-yildagi boshqa tramvaylar oralig‘i (5–17 daqiqa) ichida taxminiy olingan.
+
+`uy.js`: o‘z uyi. Xaritada uy belgilanib, “Uyim qilish” bosiladi; uyda uxlash bepul va quvvatni to‘ldiradi.
+
+Navigator (`navi.js`) piyoda yo‘lni asosiy ko‘chalar va xaritadagi mahalla ko‘chalari bo‘ylab topadi, tanlangan yo‘ldan 14 m chetga chiqilmaguncha uni o‘zgartirmaydi.
+
 `motor.js`: mashina va avtobus motori, vites almashishi, tormoz shig‘illashi va g‘ildirak chiyillashi. Hammasi kodda yasaladi, yozuv ishlatilmagan.
 
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).

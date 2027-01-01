@@ -16,10 +16,11 @@ const chiroq = (G, x, y, z, qizil, geo) => { const o = new T.Mesh(geo, new T.Mes
 // migalka: v - tezligi (0 - o'chiq)
 export function milt(G, t, v) { for (const [i, q] of G.ch.entries()) { const f = (t * v + i * .5) % 1, yoq = v > 0 && f < .5 && f % .17 < .1; q.material.color.set(yoq ? q.qizil ? '#ff5a60' : '#6aa4ff' : q.qizil ? '#8c1a22' : '#143a8c'); q.nur.visible = yoq } }
 const uzunMigalka = (G, y, z) => { const k = new Build(); k.box('metal', 0, y, z, 1.2, .04, .2, '#8d9296'); k.box('matte', 0, y + .08, z, .3, .11, .23, '#b9bec2'); G.add(k.make()); const g = new T.CapsuleGeometry(.075, .34, 4, 12).rotateZ(HP).scale(1, .8, 1.5); G.ch = [-1, 1].map(s => chiroq(G, s * .37, y + .08, z, s < 0, g)) }
-export function ypxMashina() {
-  const G = mashina('lasetti', '#ecebe7'), y = z => .83 + Math.max(-.07, Math.min(.05, (z + .2) * .045)); for (const s of [-1, 1]) yopish(G, s, -1.62, 2.02, y, .17, yol(s > 0 ? [['102', .1], ['XIZMATI', .27], ['PATRUL', .53], ['YO‘L', .75]].map(([q, x]) => [q, 1 - x]).reverse().map(([q, x]) => [q, x]) : [['YO‘L', .25], ['PATRUL', .47], ['XIZMATI', .73], ['102', .9]]), 28, .021)
+// YPX patrul mashinalari: Lasetti va Neksiya 3
+export function ypxMashina(tur = 'lasetti') {
+  const n3 = tur === 'neksiya3', G = mashina(tur, '#ecebe7'), y = z => .83 + Math.max(-.07, Math.min(.05, (z + .2) * .045)); for (const s of [-1, 1]) yopish(G, s, n3 ? -1.5 : -1.62, n3 ? 1.92 : 2.02, y, .17, yol(s > 0 ? [['102', .1], ['XIZMATI', .27], ['PATRUL', .53], ['YO‘L', .75]].map(([q, x]) => [q, 1 - x]).reverse().map(([q, x]) => [q, x]) : [['YO‘L', .25], ['PATRUL', .47], ['XIZMATI', .73], ['102', .9]]), 28, .021)
   for (const s of [-1, 1]) yopish(G, s, -.42, -.02, () => .6, .13, once('n353', () => { const [c, g] = canvas(256, 84); g.fillStyle = '#ecebe7'; g.fillRect(0, 0, 256, 84); g.fillStyle = '#1b1d20'; g.font = 'italic 700 74px "PT Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('353', 128, 46); return patch(new T.MeshStandardMaterial({ map: tex(c), roughness: .35 })) }), 4)
-  uzunMigalka(G, 1.505, .1); return G
+  uzunMigalka(G, n3 ? 1.565 : 1.505, .1); return G
 }
 // tez yordam: oq Damas, qizil yo'lak, tomida ko'k chiroq
 export function tezYordam() { const G = mashina('damas', '#ecebe7'), bezak = () => { const r = G.rotation.clone(), p = G.position.clone(); G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); for (const s of [-1, 1]) yopish(G, s, -1.35, 1.6, () => .78, .2, yol([['TEZ YORDAM', .3], ['103', .8]], 2048, 128, '#c4242c')); uzunMigalka(G, 1.88, -.6); for (const q of G.ch) q.qizil = false; G.position.copy(p); G.rotation.copy(r) }; bezak(); G.userData.keyin = bezak; return G } // tayyor model kelganda yozuvlar yangi kuzovga qayta yopishadi

@@ -19,7 +19,7 @@ export function chiz(s, W = 512) { // lavha rasmi: qora hoshiya, oq yuz, chapda 
   for (const [i, f] of ['#2a8fd0', '#ffffff', '#2f9a4c'].entries()) { g.fillStyle = f; g.fillRect(478, 30 + i * 12, 42, 12) } g.fillStyle = '#15181a'; g.font = '700 26px "PT Sans", Arial, sans-serif'; g.fillText('UZ', 499, 92); return c
 }
 // lavha balandligi: [old, orqa], metr. Chuqurligi kuzovning o'zidan o'lchanadi
-const Y = { neksiya: [.42, .7], neksiya2: [.47, .745], lasetti: [.5, .78], kobalt: [.47, .795], desyatka: [.43, .56], damas: [.47, .76], matiz: [.44, .74], tiko: [.36, .6], malibu: [.47, .72], volga: [.4, .72], jiguli: [.4, .62], shestyorka: [.37, .65], devyatka: [.42, .75], niva: [.5, .68], moskvich: [.51, .63], aleko: [.43, .5], jentra: [.43, .69] }
+const Y = { neksiya3: [.47, .785], neksiya: [.42, .7], neksiya2: [.47, .745], lasetti: [.5, .78], kobalt: [.47, .795], desyatka: [.43, .56], damas: [.47, .76], matiz: [.44, .74], tiko: [.36, .6], malibu: [.47, .72], volga: [.4, .72], jiguli: [.4, .62], shestyorka: [.37, .65], devyatka: [.42, .75], niva: [.5, .68], moskvich: [.51, .63], aleko: [.43, .5], jentra: [.43, .69] }
 const MAT = new Map(), mat = s => { if (!MAT.has(s)) { if (MAT.size > 8) MAT.clear(); MAT.set(s, patch(new T.MeshStandardMaterial({ map: tex(chiz(s)), roughness: .45, envMapIntensity: .7 }))) } return MAT.get(s) }
 let GEO; const geo = () => GEO ||= new T.PlaneGeometry(.545, .1335), ray = new T.Raycaster()
 export function taq(G, tur, s) { // G: mashina guruhi, asl raqami ustiga yangisini yopishtiradi
