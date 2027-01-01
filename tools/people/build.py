@@ -348,9 +348,6 @@ if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     ids=[int(x) for x in sys.argv[1].split(',')] if len(sys.argv)>1 else range(len(C))
     with ProcessPoolExecutor(4) as ex: r=list(ex.map(make,[dict(C[i],seed=i) for i in ids]))
-    old={}
-    for i,x in zip(ids,r): json.dump(x,open(f'c{i}.json','w'))
-    g=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/')
-    for f,a,b in(('people.js',0,12),('people2.js',12,20),('people3.js',20,28)): # faqat o'zgargan fayl yoziladi
-        if not any(a<=i<b for i in ids): continue
-        l=[json.load(open(f'c{i}.json')) for i in range(a,b)]; x="// Odamlar: MakeHuman (makehumancommunity.org, CC0) aktivlaridan yig'ilgan. Suyaklar: "+' '.join(RB)+"\nexport const PEOPLE = "+json.dumps(l,separators=(',',':'))+"\n"; open(g+f,'w').write(x); print(f,len(x)//1024,'KB')
+    g=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/odam/'); os.makedirs(g,exist_ok=True)
+    for i,x in zip(ids,r): # har odam alohida fayl: o'yin faqat keragini yuklaydi
+        t="// MakeHuman (makehumancommunity.org, CC0) aktivlaridan yig'ilgan odam. tools/people/build.py yasaydi\nexport default "+json.dumps(x,separators=(',',':'))+"\n"; open(f'{g}{i}.js','w').write(t); print(i,len(t)//1024,'KB')

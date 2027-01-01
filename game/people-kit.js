@@ -1,15 +1,14 @@
-// Suyakli odamlar: people.js dagi modellarni ochadi, yurish va turish harakatini beradi
+// Suyakli odamlar: odam/ dagi modellarni ochadi, yurish va turish harakatini beradi
 import * as T from './vendor/three.module.min.js'
 const bin = (s, C) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new C(a.buffer) }
 const TAU = Math.PI * 2, PAR = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15], kit = []
 let blobG, blobM; const blob = patch => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(.45, 'rgba(0,0,0,.26)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }); if (patch) patch(m); return m }
-// Birinchi 12 kishi o'yin bilan, qolganlari (12-19) keyinroq yuklanadi
-const PEOPLE = [], queue = [], open = (m, o) => { m.PEOPLE.forEach((d, i) => { PEOPLE[o + i] = d }); for (const [i, f] of queue.splice(0)) PEOPLE[i] ? f() : queue.push([i, f]); return true }
-export const COUNT = 28
-export const has = i => !!PEOPLE[i]
-export const ready = import('./people.js').then(m => open(m, 0))
-export const rest = ready.then(() => import('./people2.js')).then(m => open(m, 12)).catch(() => false)
-export const yosh = rest.then(() => import('./people3.js')).then(m => open(m, 20)).catch(() => false) // 20-23 talaba qizlar, 24-27 bolalar
+// Har odam alohida faylda (odam/0..27.js) va kerak bo'lganda yuklanadi: bir vaqtda ko'pi bilan 4 tasi. Uzilsa, qayta uriniladi
+// 20-23 talaba qizlar, 24-27 bolalar
+const PEOPLE = [], kut = new Map(), navbat = []; let band = 0, hal; export const ready = new Promise(r => { hal = r })
+const keyingi = () => { while (band < 4 && navbat.length) ol(navbat.shift(), 0) }
+const ol = (i, n) => { const K = kut.get(i); K.yurdi = 1; band++; import(`./odam/${i}.js${n ? '?' + n : ''}`).then(m => { PEOPLE[i] = m.default; kut.delete(i); for (const f of K.splice(0)) f() }, () => { if (n < 6) setTimeout(ol, 1500 * (n + 1), i, n + 1); else K.yurdi = 0 /* yana kerak bo'lsa, boshidan */ }).finally(() => { band--; keyingi(); if (!band && !navbat.length) hal(true) }) }
+const kerak = (i, f) => { if (PEOPLE[i] || kit[i]) return f(); let K = kut.get(i); if (!K) { kut.set(i, K = []); navbat.push(i) } else if (!K.yurdi && !navbat.includes(i)) navbat.push(i); K.push(f); keyingi() }
 // Teri mayin yaltiraydi, ko'z nam: varaqdagi joyiga qarab (tools/people/build.py dagi CELL)
 const teri = m => { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); for (const [k, c] of [['vertexShader', 'uv_pars_vertex'], ['fragmentShader', 'uv_pars_fragment']]) s[k] = s[k].replace(`#include <${c}>`, T.ShaderChunk[c].replace('varying vec2 vMapUv', 'centroid varying vec2 vMapUv')); /* chetdagi piksel qo'shni katakdan rang olmasin */ s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 {vec2 q=vMapUv*vec2(1024.,1280.);if(q.x>768.&&q.y>896.&&q.y<1152.)roughnessFactor=.16;else if(q.x<512.&&q.y>640.&&q.y<1152.||q.x>640.&&q.y<256.||q.x>512.&&q.y>896.&&q.y<1024.)roughnessFactor=.56;}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -25,12 +24,12 @@ export function loadPerson(i, patch) {
   if (d.qi) { const ix = bin(d.qi, Uint16Array), v = bin(d.qd, Int16Array), n = pos.length, M = [new Float32Array(n), new Float32Array(n)]; for (let k = 0; k < ix.length; k++) for (let a = 0; a < 6; a++) M[a / 3 | 0][ix[k] * 3 + a % 3] = v[k * 6 + a] / 32767 * d.qk; geo[0].morphAttributes.position = M.map(m => new T.BufferAttribute(m, 3)); geo[0].morphTargetsRelative = true }
   const map = new T.Texture(), im = new Image(); map.flipY = false; map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; im.onload = () => { map.image = im; map.needsUpdate = true }; im.src = d.t
   const mat = new T.MeshStandardMaterial({ map, roughness: .82, alphaTest: .3, alphaToCoverage: true, side: T.DoubleSide }); if (patch) patch(mat); teri(mat)
-  return kit[i] = { geo, mat, j: d.j }
+  PEOPLE[i] = null; return kit[i] = { geo, mat, j: d.j } // matn holidagi nusxasi xotiradan bo'shatiladi
 }
 // Turish holatlari: 0 erkin, 1 bir oyoqqa suyanib, 2 qo'l orqada, 3 qo'l qovushtirib, 4 sumka bog'ichini ushlab
 const STAND = [[0, 3], [0, 1], [0, 1], [2], [1, 4], [0, 1], [1, 2], [1], [1, 2], [0, 1], [3, 4], [1, 2], [0, 4], [0, 4], [1, 3], [2], [2], [3, 4], [1, 2], [0, 3], [4, 1], [4, 1], [0, 1], [0, 1], [0, 2], [0, 1], [4, 0], [4, 0]]
 export class Person {
-  constructor(i, patch) { this.g = new T.Group(); this.i = i; this.ph = Math.random() * 6.28; this.b = null; this.far = false; this.st = STAND[i][Math.random() * STAND[i].length | 0]; this.g.scale.setScalar(.97 + Math.random() * .06); const go = () => this.build(patch); PEOPLE[i] ? go() : queue.push([i, go]) }
+  constructor(i, patch) { this.g = new T.Group(); this.i = i; this.ph = Math.random() * 6.28; this.b = null; this.far = false; this.st = STAND[i][Math.random() * STAND[i].length | 0]; this.g.scale.setScalar(.97 + Math.random() * .06); kerak(i, () => this.build(patch)) }
   build(patch) {
     const k = loadPerson(this.i, patch), B = k.j.map(() => new T.Bone()); k.j.forEach((p, n) => { const a = PAR[n]; if (a < 0) B[n].position.set(...p); else { const o = k.j[a]; B[n].position.set(p[0] - o[0], p[1] - o[1], p[2] - o[2]); B[a].add(B[n]) } }); for (const n of [5, 6, 8, 9]) B[n].rotation.order = 'YXZ'
     const inv = k.j.map(p => new T.Matrix4().makeTranslation(-p[0], -p[1], -p[2])), sk = new T.Skeleton(B, inv); this.g.add(B[0]); this.hip = k.j[0][1]

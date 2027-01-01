@@ -1,6 +1,6 @@
 # Odamlarni yig'ish
 
-`game/people.js`, `people2.js` va `people3.js` shu dastur bilan yasaladi. Kerak: Python (`numpy`, `scipy`, `pillow`), Node (`meshoptimizer`).
+`game/odam/0.js` .. `27.js` shu dastur bilan yasaladi. Kerak: Python (`numpy`, `scipy`, `pillow`), Node (`meshoptimizer`).
 
 - `MH_DATA` - [makehuman](https://github.com/makehumancommunity/makehuman) ombori ichidagi `makehuman/data`
 - `MH_ASSETS` - Ubuntu `makehuman-data` 1.1.1 paketidagi `usr/share/makehuman/data` (kiyim, soch, teri)
