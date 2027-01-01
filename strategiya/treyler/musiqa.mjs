@@ -55,6 +55,8 @@ qosh(0, guvillash(38, 8.4), .5, -.2, .4); qosh(0, guvillash(26, 8.4), .5, .2, .2
 zarb(8, .8); qosh(8, bosim(26, 3.2), .55, 0, .4); qosh(8.4, erkaklar(38, 3.2), .3, -.3, .7); qosh(8.4, erkaklar(45, 3.2), .22, .3, .7); qosh(9.2, kotar(2.2), .4, 0, .3); for (let i = 0; i < 6; i++) tov(8.5 + i * .5, qadam, .25 + i * .06, 0, .4); zarb(11.45, 1); qosh(11.45, bosim(27, 1.7, 1.5), .75, 0, .5)
 // 13-16.5 temir to'da
 for (let i = 0; i < 7; i++) { const t = 13 + i * .5; tov(t, qadam, .6, i % 2 ? .2 : -.2, .3); qosh(t, dum(i), .5, 0, .3); qosh(t + .25, temir, .2, i % 2 ? .5 : -.5, .4) } for (const [t, n, d] of [[13, 26, 1.8], [15, 27, 1.4]]) qosh(t, bosim(n, d), .55, 0, .3); qosh(13, erkaklar(38, 3.3), .25, 0, .7); qosh(14.9, kotar(1.55), .5)
+// darvozaxona do'mbiralari: xavf xabari
+for (let i = 0; i < 24; i++) { const c = 'B.kkB.kkB.kkB.kkBkkkBBBB'[i]; if (c === 'B') qosh(13 + i * .125, tak(i), .62, -.25, .5); if (c === 'k') qosh(13 + i * .125, doira, .55, .3, .45) }
 // 16.5-37.5 jang: og'ir zarb, torlar kesik-kesik, har 8 soniyada kuchayadi
 const ildiz = [38, 38, 34, 36, 38, 38, 34, 33, 38, 39], NAQSH = [0, 0, 12, 0, 0, 10, 0, 0, 12, 0, 0, 7, 0, 8, 7, 0]
 zarb(16.5, 1); KU = 1.15; for (let b = 0; b < 10; b++) { const t = 16.5 + b * 2, r = ildiz[b], k = Math.min(1, .82 + b * .02)
