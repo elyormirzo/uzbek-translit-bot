@@ -64,6 +64,7 @@ Shtab: Buxoro Arki uslubidagi qo‘rg‘on-saroy. Elektr stansiya: Kalta Minor s
 - `sahna.js`: kamera, tuman, effektlar; `shahar.js`: yer, ko‘p qavatli uylar, obidalar; `tabiat.js`: mahalla uylari, hovlilar va daraxtlar; `shakl.js`: qo‘shin va bino modellari; `memor.js`: milliy memorchilik bo‘laklari (peshtoq, gumbaz, burj, ravoq, girih koshin)
 - `darvoza.js`: 12 darvozaning tarixiy ma’lumoti; modellari `memor.js` dagi `darvozaYasa` da
 - `oyin.js`: boshqaruv, panel, kichik xarita; `voqea.js`: kirish voqeasi va darvozalar chizmasi; `ovoz.js`: tovushlar (WebAudio, yozuvsiz)
+- `mashq.js`: o‘rganish mashqi (11 qadam, Chorsu xaritasida, robotlar hujum qilmaydi); `qoida.js`: “Qoidalar” sahifasi, raqamlari `jang.js` dan olinadi
 
 `shahar.js` (game) import qilinmaydi: u butun Tashkent Vibe’ni yuklab yuboradi. `JOYLAR` ning nomi va joylashuvi o‘sha `joylash()` dan olinadi.
 
