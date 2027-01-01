@@ -30,6 +30,12 @@ Yurish va yugurish `people-kit.js` dagi `qadam` da: oyoq kafti yo‘lidan son va
 
 Odamlar, yegulik rastasi, bozor aravachasi va hovli daraxtlari ham to‘siq (`shahar.js`: `tegish`, `gandir`): turtilgan odam gandiraklab, o‘girilib qaraydi. Piyodalar bir-birini aylanib o‘tadi.
 
+`ulanma.js`: bir transportdan boshqasiga o‘tish. Har qanday reysdan bekatda “Tushish” mumkin: qahramon shahardagi o‘sha bekatda turadi (xaritadan tashqaridagi bekatdan eng yaqin joyga avtobus olib keladi, `ICHKI` va `CHET`). “Transport” tugmasi (T) yaqindagi tramvay, trolleybus, avtobus, metro va mashinalarni ko‘rsatadi, tanlansa navigator yetaklaydi. Metroda Do‘stlik – Halqa va Paxtakor – Sergeli yo‘li orasida ham o‘tiladi (oradagi bekatlar o‘yinda yo‘q).
+
+`tegish.js`: transportlar kuzov to‘rtburchagi bo‘yicha qattiq, bir-biriga kirmaydi. Mashinalar chorrahaga burilish yo‘li bo‘sh bo‘lsagina kiradi (`ruxsat`), yo‘l chetida turgan mashinani chapdan aylanib o‘tadi (`aylanma`).
+
+`motor.js`: mashina va avtobus motori, vites almashishi, tormoz shig‘illashi va g‘ildirak chiyillashi. Hammasi kodda yasaladi, yozuv ishlatilmagan.
+
 Metro yo‘llari haqiqiy sxema tartibida: O‘zbekiston, Chilonzor, Yunusobod (yer osti) va Halqa hamda Sergeli (yer usti).
 
 To‘rt xil poyezd: yangi oq-ko‘k, eski moviy 81-717, oq-to‘q ko‘k va Chilonzor yo‘lidagi qora yuzli 8755 (`CARS`, `buildCar`). Kamera uch holatda: tashqari, kabina, salon.
